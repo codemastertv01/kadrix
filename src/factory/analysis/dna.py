@@ -62,14 +62,24 @@ def download(video_id: str, out_dir: Path, timeout: int = 300) -> Path | None:
         log.warning("yt-dlp yo'q: kanal videolari tahlil qilinmaydi")
         return None
     cmd = ["yt-dlp", "-q", "--no-playlist", "-f", "b[height<=480]/bv*[height<=480]+ba/b"]
-    if shutil.which("node"):
-        cmd += ["--js-runtimes", "node"]
+    node = _node()
+    if node:
+        cmd += ["--js-runtimes", f"node:{node}"]
     cmd += ["--merge-output-format", "mp4", "-o", str(out), f"https://www.youtube.com/watch?v={video_id}"]
     try:
         subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, check=False)
     except subprocess.TimeoutExpired:
         log.warning("yt-dlp %s: vaqt tugadi", video_id)
     return out if out.exists() else None
+
+
+def _node() -> str | None:
+    """yt-dlp needs a JS runtime for YouTube; nvm installs are not on a service's PATH."""
+    found = shutil.which("node")
+    if found:
+        return found
+    cands = sorted(Path.home().glob(".nvm/versions/node/*/bin/node"), reverse=True)
+    return str(cands[0]) if cands else None
 
 
 def sample_frames(video: Path, out_dir: Path, tag: str, n: int = 4) -> tuple[Path, list[Path]]:
