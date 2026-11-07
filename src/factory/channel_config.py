@@ -43,6 +43,19 @@ class BudgetConfig(BaseModel):
     monthly_cap_usd: float = 0.0  # 0 = no paid calls at all
 
 
+class MontajStyle(BaseModel):
+    """Montaj Pro options (used when editor == "montaj_pro")."""
+
+    subs: str = "auto"  # subtitle template: karaoke, hormozi, beast, boxed, ...
+    pack: str = "auto"  # edit style: minimal, documentary, cinematic, dynamic, ...
+    look: str = "auto"  # colour look
+    transitions: str = "auto"  # cuts / few / many
+    accent: str = "#F4B740"
+    progress_bar: Literal["none", "top", "bottom"] = "none"
+    hook: bool = False  # big headline over the first seconds
+    cta: str = ""  # call to action in the last seconds, e.g. "Obuna bo'ling!"
+
+
 class ChannelConfig(BaseModel):
     id: str
     name: str = ""
@@ -60,6 +73,8 @@ class ChannelConfig(BaseModel):
     # Extra languages for YouTube title/description translations (localizations) -> search reach
     seo_languages: list[str] = Field(default_factory=list)
     category_id: str = "27"  # 27 Education, 28 Science & Tech, 24 Entertainment, 22 People & Blogs
+    editor: Literal["builtin", "montaj_pro"] = "builtin"
+    montaj: MontajStyle = Field(default_factory=MontajStyle)
     # veo = AI footage (paid Veo), motion = free animated code/text scenes, image = still images
     visual_mode: Literal["veo", "motion", "image"] = "motion"
     competitors: list[str] = Field(default_factory=list)  # @handles or UC... ids

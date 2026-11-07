@@ -304,6 +304,8 @@ CLIENT_FIELDS = {
     "voice_rate",
     "seo_languages",
     "category_id",
+    "editor",
+    "montaj",
 }
 
 PREVIEW_TEXT = {
@@ -323,6 +325,13 @@ def voices(user: User = Depends(active_user)) -> dict[str, Any]:
     from factory.media.voices import catalog
 
     return catalog()
+
+
+@app.get("/api/montaj")
+def montaj_options(user: User = Depends(active_user)) -> dict[str, Any]:
+    from factory.media.montaj_pro import options
+
+    return options()
 
 
 class VoicePreview(BaseModel):

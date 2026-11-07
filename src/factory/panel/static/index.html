@@ -507,13 +507,13 @@ async function Report(cid, name) {
   v.append($(`<div class="card"><pre class="doc">${esc(r.text)}</pre></div>`));
 }
 
-let VOICES = null;
+let VOICES = null, MONTAJ = null;
 const RATES = [["-10%", "rate_slow"], ["", "rate_normal"], ["+10%", "rate_fast"], ["+20%", "rate_vfast"]];
 const CATS = ["27", "28", "26", "24", "22", "1", "10", "20"];
 
 async function SettingsTab(body, cid, cfg) {
   const isAdmin = ME.role === "admin";
-  VOICES = VOICES || await api("/api/voices");
+  [VOICES, MONTAJ] = await Promise.all([VOICES || api("/api/voices"), MONTAJ || api("/api/montaj")]);
   const opts = (arr) => arr.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("");
 
   const f = $(`<div>
@@ -540,6 +540,25 @@ async function SettingsTab(body, cid, cfg) {
     <select id="rate">${opts(RATES.map(([v, k]) => [v, t(k)]))}</select>
     </div>
 
+    <div class="sect">${esc(t("sect_editor"))}</div>
+    <div class="card">
+    <label class="f" style="margin-top:0" for="ed">${esc(t("editor"))}</label>
+    <select id="ed"><option value="builtin">${esc(t("editor_builtin"))}</option><option value="montaj_pro" ${MONTAJ.available ? "" : "disabled"}>${esc(t("editor_montaj"))}</option></select>
+    ${MONTAJ.available ? "" : `<div class="hint">${esc(t("editor_unavailable"))}</div>`}
+    <div id="mj" hidden>
+      <div class="hint" id="mjwarn" hidden style="color:var(--gold)">${esc(t("editor_motion_warn"))}</div>
+      <div class="row"><div class="grow"><label class="f" for="msubs">${esc(t("m_subs"))}</label><select id="msubs">${opts(MONTAJ.subs.map((v) => [v, v === "auto" ? t("opt_auto") : v[0].toUpperCase() + v.slice(1)]))}</select></div>
+      <div class="grow"><label class="f" for="mpack">${esc(t("m_pack"))}</label><select id="mpack">${opts(MONTAJ.packs.map((v) => [v, v === "auto" ? t("opt_auto") : v[0].toUpperCase() + v.slice(1)]))}</select></div></div>
+      <div class="row"><div class="grow"><label class="f" for="mlook">${esc(t("m_look"))}</label><select id="mlook">${opts(MONTAJ.looks.map((v) => [v, v === "auto" ? t("opt_auto") : v[0].toUpperCase() + v.slice(1)]))}</select></div>
+      <div class="grow"><label class="f" for="mtr">${esc(t("m_trans"))}</label><select id="mtr">${opts(MONTAJ.transitions.map((v) => [v, v === "auto" ? t("opt_auto") : v[0].toUpperCase() + v.slice(1)]))}</select></div></div>
+      <div class="row"><div class="grow"><label class="f" for="mpb">${esc(t("m_progress"))}</label><select id="mpb">${opts([["none", t("opt_none")], ["top", t("opt_top")], ["bottom", t("opt_bottom")]])}</select></div>
+      <div><label class="f" for="macc">${esc(t("m_accent"))}</label><input id="macc" type="color" style="width:64px;height:44px;padding:4px"></div></div>
+      <label class="f" for="mcta">${esc(t("m_cta"))}</label><input id="mcta" maxlength="60" placeholder="${esc(t("m_cta_ph"))}">
+      <label class="switchrow" style="margin-top:12px;cursor:pointer"><input type="checkbox" id="mhook" style="width:20px;height:20px"><span class="grow">${esc(t("m_hook"))}</span></label>
+      <div class="hint">${esc(t("editor_fallback"))}</div>
+    </div>
+    </div>
+
     <div class="sect">${esc(t("sect_seo"))}</div>
     <div class="card">
     <label class="f" style="margin-top:0">${esc(t("seo_languages"))}</label>
@@ -557,6 +576,13 @@ async function SettingsTab(body, cid, cfg) {
   $f("lang").value = cfg.language || "uz"; $f("rate").value = RATES.some(([v]) => v === (cfg.voice_rate || "")) ? (cfg.voice_rate || "") : "";
   $f("cat").value = CATS.includes(cfg.category_id) ? cfg.category_id : "27";
 
+  const m = cfg.montaj || {};
+  $f("ed").value = cfg.editor === "montaj_pro" && MONTAJ.available ? "montaj_pro" : "builtin";
+  $f("msubs").value = m.subs || "auto"; $f("mpack").value = m.pack || "auto"; $f("mlook").value = m.look || "auto";
+  $f("mtr").value = m.transitions || "auto"; $f("mpb").value = m.progress_bar || "none"; $f("macc").value = m.accent || "#F4B740";
+  $f("mcta").value = m.cta || ""; $f("mhook").checked = !!m.hook;
+  const syncEd = () => { $f("mj").hidden = $f("ed").value !== "montaj_pro"; $f("mjwarn").hidden = $f("vm").value !== "motion"; };
+  $f("ed").onchange = syncEd; $f("vm").addEventListener("change", syncEd); syncEd();
   const seo = new Set(cfg.seo_languages || []);
   const fillVoices = () => {
     const lang = $f("lang").value, list = VOICES.voices[lang] || [];
@@ -583,7 +609,9 @@ async function SettingsTab(body, cid, cfg) {
     const data = { name: $f("name").value, niche: $f("niche").value, style: $f("style").value, audience: $f("aud").value, visual_mode: $f("vm").value,
       short_target_s: +$f("st").value, long_target_s: +$f("lt").value, competitors: $f("comp").value.split(",").map((x) => x.trim()).filter(Boolean),
       language: lang, voice: $f("voice").value, voice_rate: $f("rate").value, category_id: $f("cat").value,
-      seo_languages: [...seo].filter((c) => c !== lang) };
+      seo_languages: [...seo].filter((c) => c !== lang), editor: $f("ed").value,
+      montaj: { subs: $f("msubs").value, pack: $f("mpack").value, look: $f("mlook").value, transitions: $f("mtr").value,
+        progress_bar: $f("mpb").value, accent: $f("macc").value, cta: $f("mcta").value.trim(), hook: $f("mhook").checked } };
     if (isAdmin) data.budget = { monthly_cap_usd: +$f("cap").value };
     await api(`/api/channels/${cid}/config`, { method: "PUT", body: JSON.stringify({ data }) }); toast(t("saved"));
     Object.assign(cfg, data);

@@ -38,6 +38,8 @@ class Settings(BaseSettings):
     gemini_tts_style: str = "O'zbek tilida, tabiiy, quvnoq va tez gapir:"
     gemini_tts_price_per_1m: float = 10.0
     piper_model: str = ""
+    montaj_pro_dir: str = "~/PROJECTS/montaj_pro"  # alternative editor (channel editor: montaj_pro)
+    montaj_python: str = "python3"
     font_path: str = "/usr/share/fonts/liberation-sans-fonts/LiberationSans-Bold.ttf"
     mono_font_path: str = "/usr/share/fonts/liberation-mono-fonts/LiberationMono-Bold.ttf"
 

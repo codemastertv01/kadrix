@@ -178,14 +178,59 @@ class Production:
         edit.concat_audio(parts, self.dir / "voice.wav")
         _save(self.dir / "words.json", words)
 
+    # ---- edit ----------------------------------------------------------
+    def montaged(self) -> bool:
+        """True when Montaj Pro produced final.mp4 (captions/audio/render are then already done)."""
+        return (self.dir / "montaj.json").exists() and (self.dir / "final.mp4").exists()
+
     def step_assemble(self) -> None:
+        if self.cfg.editor == "montaj_pro" and not self.montaged():
+            try:
+                self._montaj()
+                return
+            except Exception as e:  # noqa: BLE001 - never lose a video because of the external editor
+                log.warning("%s: Montaj Pro ishlamadi, ichki montaj ishlatiladi: %s", self.slot.id, e)
+                (self.dir / "final.mp4").unlink(missing_ok=True)
+        if self.montaged():
+            return
         out = self.dir / "video_raw.mp4"
         if not out.exists():
             clips = [self.dir / "clips" / f"norm_{sc['n']:02d}.mp4" for sc in self.storyboard()["scenes"]]
             edit.concat_video(clips, out)
 
+    def _montaj(self) -> None:
+        from factory.media import montaj_pro
+
+        scenes = self.storyboard()["scenes"]
+        texts_dir = self.dir / "voice"
+        texts = []
+        for sc in scenes:
+            tp = texts_dir / f"text_{sc['n']:02d}.txt"
+            tp.write_text(sc["voiceover"], "utf-8")
+            texts.append(tp)
+        music = audio.pick_music(get_settings().music_dir, self.slot.id)
+        out = self.dir / "final.mp4"
+        cmd = montaj_pro.build_cmd(
+            clips=[self.dir / "clips" / f"norm_{sc['n']:02d}.mp4" for sc in scenes],
+            voices=[texts_dir / f"vo_{sc['n']:02d}.wav" for sc in scenes],
+            texts=texts,
+            out=out,
+            fmt=self.slot.format,
+            language=self.cfg.language,
+            style=self.cfg.montaj.model_dump(),
+            seed=montaj_pro.seed_for(self.slot.id),
+            music=music,
+            title=self.idea().get("title", ""),
+            motion=self.cfg.visual_mode == "motion",
+        )
+        man = montaj_pro.render(cmd, out)
+        srt = self.dir / "final.srt"
+        if srt.exists():
+            srt.replace(self.dir / "captions.srt")
+        _save(self.dir / "montaj.json", {"style": man.get("style", {}), "duration": man.get("duration")})
+
     def step_captions(self) -> None:
-        if (self.dir / "captions.ass").exists():
+        if (self.dir / "captions.ass").exists() or self.montaged():
             return
         words = _load(self.dir / "words.json")
         if not get_settings().dry_run:
@@ -195,7 +240,7 @@ class Production:
 
     def step_audio(self) -> None:
         out = self.dir / "audio.wav"
-        if not out.exists():
+        if not out.exists() and not self.montaged():
             music = audio.pick_music(get_settings().music_dir, self.slot.id)
             total = sum(float(sc["duration_s"]) for sc in self.storyboard()["scenes"])
             audio.mix_and_normalize(self.dir / "voice.wav", music, total, out)
@@ -237,7 +282,10 @@ class Production:
         bg = self.dir / "clips" / "thumb_bg.jpg"
         from factory.media import ffmpeg
 
-        ffmpeg.run(["-ss", "1.0", "-i", str(self.dir / "video_raw.mp4"), "-frames:v", "1", str(bg)])
+        src = self.dir / "video_raw.mp4"
+        if not src.exists():
+            src = self.dir / "final.mp4"  # Montaj Pro edit
+        ffmpeg.run(["-ss", "1.0", "-i", str(src), "-frames:v", "1", str(bg)])
         tsize = (1280, 720)  # YouTube thumbnail is 16:9 for both formats
         n = 1 if self.slot.format == "short" else 3  # long: A/B candidates
         for v in range(n):

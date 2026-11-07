@@ -201,3 +201,15 @@ def test_language_voice_seo_settings(client, monkeypatch):
         and cfg["seo_languages"] == ["uz", "ru"]
         and cfg["voice"] == "en-GB-RyanNeural"
     )
+
+
+def test_montaj_settings(client):
+    k = {"X-Panel-Key": "localkey"}
+    o = client.get("/api/montaj", headers=k).json()
+    assert "hormozi" in o["subs"] and "available" in o
+    data = {"editor": "montaj_pro", "montaj": {"subs": "hormozi", "cta": "Obuna!", "hook": True}}
+    assert client.put("/api/channels/moribitefood/config", headers=k, json={"data": data}).status_code == 200
+    cfg = client.get("/api/channels/moribitefood", headers=k).json()["config"]
+    assert (
+        cfg["editor"] == "montaj_pro" and cfg["montaj"]["subs"] == "hormozi" and cfg["montaj"]["hook"] is True
+    )
