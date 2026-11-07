@@ -1,0 +1,21 @@
+id: codemastertv
+name: CodeMasterTv
+language: uz
+niche: dasturlash, AI va texnologiya bo'yicha qisqa darslar   # <- o'zingizga moslang
+style: tez, aniq, ekranda kod va sxemalar, do'stona ovoz
+audience: 16-30 yosh, O'zbekiston, dasturlashni o'rganayotganlar
+short_target_s: 35
+long_target_s: 540
+voice: Charon
+competitors: []          # masalan: ["@kanal1", "@kanal2"]
+budget:
+  monthly_cap_usd: 0     # 0 = pullik yopiq. Gemini ovoz+Veo uchun masalan 10 qiling
+schedule:
+  timezone: Asia/Tashkent
+  approval: manual       # har bir video Telegramda siz tasdiqlaysiz
+  approval_fallback: skip
+  rules:
+    - format: short
+      weekdays: [1, 2, 3, 4, 5, 6, 7]
+      times: ["18:00"]
+learnings: []

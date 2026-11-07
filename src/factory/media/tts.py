@@ -30,6 +30,11 @@ def synth_raw(text: str, out: Path, lang: str, channel_id: str) -> tuple[Path, l
     if not text.strip():
         ffmpeg.run(["-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", "0.5", str(out)])
         return out, []
+    if engine == "gemini" and not s.dry_run:
+        try:
+            return _gemini(text, out, channel_id)
+        except PaidCallRefused as e:
+            log.info("gemini tts refused, bepul TTS: %s", e)
     if engine == "elevenlabs" and not s.dry_run:
         try:
             return _elevenlabs(text, out, channel_id)
@@ -44,7 +49,7 @@ def synth_raw(text: str, out: Path, lang: str, channel_id: str) -> tuple[Path, l
             capture_output=True,
         )
         return out, None
-    if engine in ("auto", "espeak", "piper", "elevenlabs") and shutil.which("espeak-ng"):
+    if engine in ("auto", "espeak", "piper", "elevenlabs", "gemini") and shutil.which("espeak-ng"):
         subprocess.run(
             ["espeak-ng", "-v", _espeak_voice(lang), "-s", "165", "-w", str(out), text],
             check=True,
@@ -65,6 +70,40 @@ def synth_raw(text: str, out: Path, lang: str, channel_id: str) -> tuple[Path, l
             str(out),
         ]
     )
+    return out, None
+
+
+def gemini_cost(text: str) -> float:
+    """~2.5 words/s, 25 audio tokens/s, $10 per 1M output tokens (+ tiny input cost)."""
+    secs = max(len(text.split()) / 2.5, 1.0)
+    return round(secs * 25 * get_settings().gemini_tts_price_per_1m / 1_000_000 + 0.001, 4)
+
+
+def _gemini(text: str, out: Path, channel_id: str) -> tuple[Path, list[Word] | None]:
+    s = get_settings()
+    cost = gemini_cost(text)
+    budget.authorize(channel_id, "gemini-tts", cost)
+    from google import genai
+    from google.genai import types
+
+    client = genai.Client(api_key=s.gemini_api_key)
+    prompt = f"{s.gemini_tts_style}\n\n{text}" if s.gemini_tts_style else text
+    r = client.models.generate_content(
+        model=s.gemini_tts_model,
+        contents=prompt,
+        config=types.GenerateContentConfig(
+            response_modalities=["AUDIO"],
+            speech_config=types.SpeechConfig(
+                voice_config=types.VoiceConfig(
+                    prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=s.gemini_tts_voice)
+                )
+            ),
+        ),
+    )
+    pcm = out.with_suffix(".pcm")
+    pcm.write_bytes(r.candidates[0].content.parts[0].inline_data.data)  # s16le 24 kHz mono
+    ffmpeg.run(["-f", "s16le", "-ar", "24000", "-ac", "1", "-i", str(pcm), str(out)])
+    budget.record(channel_id, "gemini-tts", cost, text[:60])
     return out, None
 
 

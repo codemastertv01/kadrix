@@ -29,7 +29,11 @@ class Settings(BaseSettings):
     veo_price_per_s: float = 0.10
     elevenlabs_price_per_1k_chars: float = 0.30
 
-    tts_engine: Literal["auto", "piper", "espeak", "elevenlabs"] = "auto"
+    tts_engine: Literal["auto", "piper", "espeak", "elevenlabs", "gemini"] = "auto"
+    gemini_tts_model: str = "gemini-2.5-flash-preview-tts"
+    gemini_tts_voice: str = "Charon"  # Kore, Puck, Charon, Fenrir, Aoede, ...
+    gemini_tts_style: str = "O'zbek tilida, tabiiy, quvnoq va tez gapir:"
+    gemini_tts_price_per_1m: float = 10.0
     piper_model: str = ""
     font_path: str = "/usr/share/fonts/liberation-sans-fonts/LiberationSans-Bold.ttf"
 
