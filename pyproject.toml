@@ -8,10 +8,21 @@ dependencies = [
   "pydantic-settings>=2.3",
   "sqlmodel>=0.0.21",
   "cryptography>=42",
+  "pyyaml>=6.0.3",
+  "google-api-python-client>=2.201.0",
+  "google-auth-oauthlib>=1.5.0",
+  "google-genai>=3.0.0",
+  "pillow>=13.0.0",
+  "jsonschema>=4.26.0",
 ]
 
 [project.scripts]
 factory = "factory.cli:app"
+
+[project.optional-dependencies]
+media = [
+    "faster-whisper>=1.2.1",
+]
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.5"]
@@ -24,7 +35,7 @@ build-backend = "hatchling.build"
 packages = ["src/factory"]
 
 [tool.ruff]
-line-length = 100
+line-length = 110
 src = ["src", "tests"]
 
 [tool.ruff.lint]
@@ -32,3 +43,6 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/factory/media/subtitles.py" = ["E501"]  # ASS header lines are fixed format

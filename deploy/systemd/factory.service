@@ -1,0 +1,10 @@
+[Unit]
+Description=YouTube AI Factory - run due slots
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/PROJECTS/AI_AGENT
+ExecStart=%h/.local/bin/uv run factory run-due
+TimeoutStartSec=3h
+Nice=10

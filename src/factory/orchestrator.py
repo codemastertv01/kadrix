@@ -1,0 +1,183 @@
+"""Slot state machine: planned -> producing -> review -> scheduled -> published | failed | skipped.
+
+Resumable: progress is stored in slot.step and every pipeline step is idempotent.
+"""
+
+import fcntl
+import logging
+from contextlib import contextmanager
+from datetime import timedelta
+from pathlib import Path
+
+from sqlmodel import select
+
+from factory import budget
+from factory.channel_config import load_config
+from factory.db import AlertLog, PublishSlot, session
+from factory.notify.telegram import notify
+from factory.pipeline import Production, QAFailed, get_slot, save_slot
+from factory.publish.approval import poll_telegram, send_for_review
+from factory.publish.publisher import publish_slot
+from factory.schedule.slots import regenerate
+from factory.settings import get_settings
+from factory.timeutil import fmt_local, utcnow
+
+log = logging.getLogger("factory")
+LEAD = {"short": timedelta(hours=6), "long": timedelta(hours=24)}
+MAX_ATTEMPTS = 3
+
+
+class AlreadyRunning(RuntimeError):
+    pass
+
+
+@contextmanager
+def run_lock(path: Path = Path("data/run.lock")):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w") as f:
+        try:
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise AlreadyRunning("factory run-due allaqachon ishlayapti") from None
+        yield
+
+
+def alert_once(key: str, text: str) -> bool:
+    with session() as s:
+        if s.exec(select(AlertLog).where(AlertLog.key == key)).first():
+            return False
+        s.add(AlertLog(key=key))
+        s.commit()
+    notify(text)
+    return True
+
+
+def check_budget(channel_id: str) -> bool:
+    """Returns True when economy mode (no Veo) must be used."""
+    cfg = load_config(channel_id)
+    if cfg.budget.monthly_cap_usd <= 0:
+        return False
+    ratio = budget.usage_ratio(channel_id)
+    month = utcnow().strftime("%Y-%m")
+    spent = budget.month_spent(channel_id)
+    if ratio >= 1.0:
+        alert_once(
+            f"budget100:{channel_id}:{month}",
+            f"🛑 {channel_id}: oylik limit tugadi (${spent:.2f}/"
+            f"${cfg.budget.monthly_cap_usd:.2f}). Ekonom rejim: Veo o'chirildi.",
+        )
+        return True
+    if ratio >= 0.8:
+        alert_once(
+            f"budget80:{channel_id}:{month}",
+            f"⚠️ {channel_id}: oylik limitning {ratio:.0%} ishlatildi (${spent:.2f}).",
+        )
+    return False
+
+
+def produce(slot: PublishSlot, economy: bool = False) -> None:
+    slot.status = "producing"
+    slot.economy = slot.economy or economy
+    save_slot(slot)
+    prod = Production(slot)
+    try:
+        prod.run(on_step=lambda _n: save_slot(slot))
+    except QAFailed as e:
+        slot.status, slot.error = "failed", "QA: " + str(e)[:500]
+        save_slot(slot)
+        notify(
+            f"❌ QA o'tmadi: {slot.id} ({slot.channel_id}, {fmt_local(slot.publish_at)})\n"
+            + "\n".join(f"• {r}" for r in e.reasons)
+        )
+        return
+    except Exception as e:  # noqa: BLE001
+        slot.attempts += 1
+        slot.error = f"{type(e).__name__}: {str(e)[:400]}"
+        slot.status = "failed" if slot.attempts >= MAX_ATTEMPTS else "producing"
+        save_slot(slot)
+        log.exception("produce %s", slot.id)
+        if slot.status == "failed":
+            notify(f"❌ {slot.id} tayyorlanmadi ({MAX_ATTEMPTS} urinish): {slot.error}")
+        return
+    slot.status = "review"
+    save_slot(slot)
+
+
+def advance(slot_id: str, lead: timedelta | None = None) -> str:
+    """Move one slot forward as far as possible right now. Returns the new status."""
+    slot = get_slot(slot_id)
+    cfg = load_config(slot.channel_id)
+    now = utcnow()
+    lead = lead or LEAD[slot.format]
+    if slot.status in ("planned", "producing") and slot.publish_at - now <= lead:
+        if slot.publish_at <= now:
+            slot.status, slot.error = "failed", "vaqt o'tib ketdi"
+            save_slot(slot)
+            alert_once(f"late:{slot.id}", f"⏰ {slot.id} vaqtida tayyor bo'lmadi, o'tkazildi.")
+            return slot.status
+        produce(slot, economy=check_budget(slot.channel_id))
+        slot = get_slot(slot_id)
+    if slot.status == "review":
+        if cfg.schedule.approval == "auto":
+            slot.approval = "approved"
+            save_slot(slot)
+        elif slot.approval == "":
+            send_for_review(slot.id)
+            slot = get_slot(slot_id)
+        if slot.approval == "pending" and now >= slot.publish_at - timedelta(hours=1):
+            if cfg.schedule.approval_fallback == "auto":
+                slot.approval = "approved"
+                notify(f"⌛ {slot.id}: javob bo'lmadi, avtomatik tasdiqlandi (fallback=auto).")
+            else:
+                slot.status, slot.approval = "skipped", "skipped"
+                notify(f"⌛ {slot.id}: javob bo'lmadi, o'tkazildi (fallback=skip).")
+            save_slot(slot)
+        if slot.approval == "approved" and slot.status == "review":
+            try:
+                publish_slot(slot.id)
+            except Exception as e:  # noqa: BLE001
+                slot.attempts += 1
+                slot.error = f"upload: {type(e).__name__}: {str(e)[:300]}"
+                if slot.attempts >= MAX_ATTEMPTS:
+                    slot.status = "failed"
+                save_slot(slot)
+                alert_once(f"upload:{slot.id}:{slot.attempts}", f"❌ Yuklash xatosi {slot.id}: {slot.error}")
+            slot = get_slot(slot_id)
+    if slot.status == "scheduled" and slot.publish_at <= now:
+        slot.status = "published"
+        save_slot(slot)
+    return slot.status
+
+
+def run_due(lead_override_h: float | None = None) -> dict[str, int]:
+    """One scheduler tick (systemd timer, every 10 min)."""
+    with run_lock():
+        from factory.channels import list_channels
+
+        stats = {"decisions": poll_telegram(), "advanced": 0}
+        channel_ids = [c.id for c in list_channels()]
+        if not get_settings().youtube_upload:
+            channel_ids += _config_only_channels(set(channel_ids))
+        for cid in channel_ids:
+            regenerate(cid)
+        lead = timedelta(hours=lead_override_h) if lead_override_h else None
+        horizon = lead or max(LEAD.values())
+        now = utcnow()
+        with session() as s:
+            q = select(PublishSlot).where(
+                PublishSlot.channel_id.in_(channel_ids),
+                PublishSlot.status.in_(["planned", "producing", "review", "scheduled"]),
+                PublishSlot.publish_at < now + horizon,
+            )
+            ids = [x.id for x in s.exec(q.order_by(PublishSlot.publish_at))]
+        for sid in ids:
+            before = get_slot(sid).status
+            if advance(sid, lead) != before:
+                stats["advanced"] += 1
+        return stats
+
+
+def _config_only_channels(known: set[str]) -> list[str]:
+    """In dry runs a channel may exist only as YAML (no OAuth yet)."""
+    d = get_settings().config_dir
+    return sorted(p.stem for p in d.glob("*.yaml") if p.stem not in known and not p.stem.startswith("_"))

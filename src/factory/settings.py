@@ -1,4 +1,6 @@
 from functools import lru_cache
+from pathlib import Path
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -7,14 +9,41 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     dry_run: bool = True
+    # Real YouTube upload (always private). Off by default so dry runs never touch the channel.
+    youtube_upload: bool = False
+    # Owner's explicit permission for paid calls ("ruxsat"). Set per command with --allow-paid.
+    allow_paid: bool = False
+    # claude = real `claude -p` (owner's subscription); fake = offline templates (tests, quick dry runs)
+    llm_mode: Literal["claude", "fake"] = "claude"
+    claude_bin: str = "claude"
+    claude_timeout_s: int = 600
+
     fernet_key: str = ""
     telegram_bot_token: str = ""
     telegram_chat_id: str = ""
     gemini_api_key: str = ""
     elevenlabs_api_key: str = ""
+    elevenlabs_voice_id: str = ""
+
+    veo_model: str = "veo-3.1-fast-generate-preview"
+    veo_price_per_s: float = 0.10
+    elevenlabs_price_per_1k_chars: float = 0.30
+
+    tts_engine: Literal["auto", "piper", "espeak", "elevenlabs"] = "auto"
+    piper_model: str = ""
+    font_path: str = "/usr/share/fonts/liberation-sans-fonts/LiberationSans-Bold.ttf"
+
     database_url: str = "sqlite:///data/factory.db"
     google_client_secret_path: str = "secrets/client_secret.json"
     log_file: str = "logs/factory.log"
+    config_dir: Path = Path("config/channels")
+    production_dir: Path = Path("production")
+    reports_dir: Path = Path("reports")
+    music_dir: Path = Path("assets/music")
+
+    @property
+    def paid_enabled(self) -> bool:
+        return (not self.dry_run) and self.allow_paid
 
     @property
     def secret_values(self) -> list[str]:

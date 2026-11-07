@@ -1,0 +1,21 @@
+from typing import Any
+
+from factory.channel_config import ChannelConfig
+from factory.db import PublishSlot
+from factory.timeutil import fmt_local
+
+
+def slot_context(cfg: ChannelConfig, slot: PublishSlot) -> dict[str, Any]:
+    target = cfg.short_target_s if slot.format == "short" else cfg.long_target_s
+    return {
+        "channel": cfg.model_dump(
+            include={"id", "name", "language", "niche", "style", "audience", "learnings"}
+        ),
+        "slot": {
+            "id": slot.id,
+            "format": slot.format,
+            "target_s": target,
+            "aspect": "9:16" if slot.format == "short" else "16:9",
+            "publish_at_tashkent": fmt_local(slot.publish_at),
+        },
+    }

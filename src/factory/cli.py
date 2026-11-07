@@ -1,3 +1,11 @@
+import json
+import os
+import subprocess
+import tempfile
+from datetime import datetime
+from pathlib import Path
+from typing import Annotated
+
 import typer
 
 from factory.doctor import run_checks
@@ -5,12 +13,30 @@ from factory.logging import setup_logging
 from factory.settings import get_settings
 
 app = typer.Typer(help="YouTube AI Factory", no_args_is_help=True)
+channel_app = typer.Typer(help="Kanallar (multi-account)", no_args_is_help=True)
+schedule_app = typer.Typer(help="Jadval", no_args_is_help=True)
+slot_app = typer.Typer(help="Slotlar", no_args_is_help=True)
+app.add_typer(channel_app, name="channel")
+app.add_typer(schedule_app, name="schedule")
+app.add_typer(slot_app, name="slot")
 
 
 @app.callback()
-def main() -> None:
+def main(
+    allow_paid: Annotated[
+        bool,
+        typer.Option("--allow-paid", help="Egasining ruxsati: pullik API (DRY_RUN=false bo'lsa ham kerak)"),
+    ] = False,
+) -> None:
     s = get_settings()
+    if allow_paid:
+        s.allow_paid = True
     setup_logging(s.log_file, s.secret_values)
+
+
+def _err(msg: str) -> None:
+    typer.secho(msg, fg="red", err=True)
+    raise typer.Exit(1)
 
 
 @app.command()
@@ -28,3 +54,224 @@ def doctor() -> None:
         typer.echo(f" {mark} {c.name}" + (f"  ({c.detail})" if c.detail else ""))
         failed |= (not c.ok) and c.required
     raise typer.Exit(1 if failed else 0)
+
+
+# ---------------- channels ----------------
+@channel_app.command("add")
+def channel_add(id: Annotated[str | None, typer.Option(help="Lokal nom (slug)")] = None) -> None:
+    """Brauzer orqali Google OAuth -> kanalni ulash."""
+    from factory.channels import add_channel
+
+    try:
+        ch = add_channel(id)
+    except FileNotFoundError as e:
+        _err(str(e))
+    typer.secho(f"Ulandi: {ch.title} ({ch.youtube_channel_id}) -> id={ch.id}", fg="green")
+    typer.echo(f"Sozlamalar: config/channels/{ch.id}.yaml")
+
+
+@channel_app.command("list")
+def channel_list() -> None:
+    from factory.channels import list_channels
+
+    rows = list_channels()
+    if not rows:
+        typer.echo("Kanal yo'q. `factory channel add`")
+    for c in rows:
+        typer.echo(f"{c.id:20} {c.youtube_channel_id:26} {c.title}")
+
+
+@channel_app.command("remove")
+def channel_remove(channel_id: str) -> None:
+    """Faqat lokal bazadan o'chiradi (YouTube'da hech narsa o'zgarmaydi)."""
+    from factory.channels import remove_channel
+
+    if not typer.confirm(f"{channel_id} lokal bazadan o'chirilsinmi?"):
+        raise typer.Exit()
+    typer.echo("O'chirildi" if remove_channel(channel_id) else "Topilmadi")
+
+
+# ---------------- audit ----------------
+@app.command()
+def audit(channel_id: str) -> None:
+    """Kanal auditi -> reports/<kanal>/audit-YYYY-MM-DD.{json,md}"""
+    from factory.analysis.audit import run_audit
+
+    jp, mp = run_audit(channel_id)
+    typer.secho(f"JSON: {jp}\nHisobot: {mp}", fg="green")
+
+
+# ---------------- schedule ----------------
+@schedule_app.command("show")
+def schedule_show(channel_id: str, days: int = 14) -> None:
+    from factory.channel_config import load_config
+    from factory.schedule.slots import upcoming
+    from factory.timeutil import fmt_local
+
+    cfg = load_config(channel_id).schedule
+    typer.echo(f"Tasdiqlash: {cfg.approval} (fallback: {cfg.approval_fallback}), {cfg.timezone}")
+    for r in cfg.rules:
+        typer.echo(f"  {r.format:5} kunlar={r.weekdays} vaqt={r.times}")
+    for x in upcoming(channel_id, days):
+        typer.echo(
+            f"{x.id}  {fmt_local(x.publish_at, cfg.timezone)}  {x.format:5} {x.status:10} {x.title[:50]}"
+        )
+
+
+@schedule_app.command("regen")
+def schedule_regen(channel_id: str, days: int = 14) -> None:
+    from factory.schedule.slots import regenerate
+
+    typer.echo(regenerate(channel_id, days))
+
+
+@schedule_app.command("edit")
+def schedule_edit(channel_id: str) -> None:
+    """$EDITOR da YAML ni ochadi, saqlashda tekshiradi, keyin slotlarni yangilaydi."""
+    from factory.channel_config import config_path, parse_config_text
+    from factory.schedule.slots import regenerate
+
+    p = config_path(channel_id)
+    text = p.read_text("utf-8")
+    editor = os.environ.get("EDITOR", "nano")
+    while True:
+        with tempfile.NamedTemporaryFile("w+", suffix=".yaml", delete=False) as f:
+            f.write(text)
+        subprocess.run([editor, f.name], check=False)
+        new = Path(f.name).read_text("utf-8")
+        os.unlink(f.name)
+        try:
+            parse_config_text(new, channel_id)
+            break
+        except Exception as e:  # noqa: BLE001
+            typer.secho(f"Xato: {e}", fg="red")
+            if not typer.confirm("Qayta tahrirlaysizmi?", default=True):
+                raise typer.Exit(1) from None
+            text = new
+    p.write_text(new, "utf-8")
+    typer.echo(regenerate(channel_id))
+
+
+# ---------------- slots / production ----------------
+@slot_app.command("create")
+def slot_create(
+    channel_id: str,
+    at: Annotated[str, typer.Option(help="'YYYY-MM-DD HH:MM' Toshkent")],
+    format: str = "short",
+) -> None:
+    """Qo'lda bitta slot (sinov uchun)."""
+    from factory.db import PublishSlot, session
+    from factory.timeutil import TASHKENT, to_utc_naive
+
+    local = datetime.strptime(at, "%Y-%m-%d %H:%M").replace(tzinfo=TASHKENT)
+    slot = PublishSlot(channel_id=channel_id, format=format, publish_at=to_utc_naive(local))
+    with session() as s:
+        s.add(slot)
+        s.commit()
+    typer.echo(slot.id)
+
+
+@slot_app.command("list")
+def slot_list(channel_id: str | None = None, days: int = 14) -> None:
+    from factory.schedule.slots import upcoming
+    from factory.timeutil import fmt_local
+
+    for x in upcoming(channel_id, days):
+        typer.echo(
+            f"{x.id}  {x.channel_id:16} {fmt_local(x.publish_at)}  {x.format:5} "
+            f"{x.status:10} {x.step:10} {x.error[:60]}"
+        )
+
+
+@app.command()
+def produce(
+    slot_id: str,
+    until: Annotated[str | None, typer.Option(help="Shu qadamgacha (masalan storyboard)")] = None,
+) -> None:
+    """Bitta slot uchun videoni tayyorlash."""
+    from factory.pipeline import STEPS, Production, QAFailed, get_slot, save_slot
+
+    if until and until not in STEPS:
+        _err(f"--until quyidagilardan biri: {', '.join(STEPS)}")
+    slot = get_slot(slot_id)
+    if slot.status == "planned":
+        slot.status = "producing"
+    try:
+        Production(slot).run(until=until, on_step=lambda n: (save_slot(slot), typer.echo(f"  ✔ {n}")))
+    except QAFailed as e:
+        slot.status, slot.error = "failed", str(e)
+        save_slot(slot)
+        _err(f"QA o'tmadi: {e}")
+    if not until or until == STEPS[-1]:
+        slot.status = "review"
+    save_slot(slot)
+    typer.secho(f"Tayyor: production/{slot_id}/", fg="green")
+
+
+@app.command()
+def review(slot_id: str) -> None:
+    """Telegramga tasdiqlash uchun yuborish."""
+    from factory.publish.approval import send_for_review
+
+    send_for_review(slot_id)
+    typer.echo("Yuborildi")
+
+
+@app.command()
+def approve(slot_id: str, decision: str = "approved") -> None:
+    """Telegramsiz qaror: approved | regenerate | skipped"""
+    from factory.publish.approval import apply_decision
+
+    typer.echo(apply_decision(slot_id, decision))
+
+
+@app.command()
+def publish(slot_id: str) -> None:
+    """Private + publishAt bilan yuklash (YOUTUBE_UPLOAD=true bo'lsa real)."""
+    from factory.publish.publisher import publish_slot
+
+    typer.echo(publish_slot(slot_id))
+
+
+@app.command("run-due")
+def run_due_cmd(
+    lead_hours: Annotated[
+        float | None, typer.Option(help="Sinov: shu soat ichidagi hamma slotlarni tayyorlash")
+    ] = None,
+) -> None:
+    """Jadval bo'yicha bitta 'tick' (systemd timer har 10 daqiqada)."""
+    from factory.channels import list_channels
+    from factory.orchestrator import AlreadyRunning, run_due
+    from factory.reports.alerts import run_alerts, run_scheduled_reports
+
+    try:
+        stats = run_due(lead_hours)
+    except AlreadyRunning as e:
+        typer.echo(str(e))
+        raise typer.Exit(0) from None
+    real = [c.id for c in list_channels()]
+    if real:
+        stats["reports"] = len(run_scheduled_reports(real))
+        run_alerts(real)
+    typer.echo(json.dumps(stats))
+
+
+@app.command()
+def report(kind: str, channel_id: str, send: bool = False) -> None:
+    """Hisobot: daily | weekly | monthly | yearly"""
+    from factory.reports.base import run_report
+
+    if kind not in ("daily", "weekly", "monthly", "yearly"):
+        _err("kind: daily | weekly | monthly | yearly")
+    p = run_report(channel_id, kind, send=send)  # type: ignore[arg-type]
+    typer.echo(p.read_text("utf-8"))
+
+
+@app.command()
+def budget(channel_id: str) -> None:
+    from factory import budget as b
+    from factory.channel_config import load_config
+
+    cap = load_config(channel_id).budget.monthly_cap_usd
+    spent = b.month_spent(channel_id)
+    typer.echo(f"Bu oy: ${spent:.2f} / ${cap:.2f}  ({'ekonom' if b.economy_mode(channel_id) else 'normal'})")

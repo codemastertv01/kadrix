@@ -1,0 +1,114 @@
+"""Minimal Telegram Bot API client (stdlib only, safe to call from cron ticks)."""
+
+import json
+import logging
+import mimetypes
+import urllib.parse
+import urllib.request
+import uuid
+from pathlib import Path
+from typing import Any
+
+from factory.settings import get_settings
+
+log = logging.getLogger("factory")
+
+
+class TelegramError(RuntimeError):
+    pass
+
+
+class TelegramClient:
+    def __init__(self, token: str | None = None, chat_id: str | None = None):
+        s = get_settings()
+        self.token = token if token is not None else s.telegram_bot_token
+        self.chat_id = chat_id if chat_id is not None else s.telegram_chat_id
+
+    @property
+    def enabled(self) -> bool:
+        return bool(self.token and self.chat_id)
+
+    def _url(self, method: str) -> str:
+        return f"https://api.telegram.org/bot{self.token}/{method}"
+
+    def _call(self, method: str, params: dict[str, Any], files: dict[str, Path] | None = None):
+        if files:
+            boundary = uuid.uuid4().hex
+            body = bytearray()
+            for k, v in params.items():
+                val = json.dumps(v) if isinstance(v, (dict, list)) else str(v)
+                body += f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n'.encode()
+                body += val.encode() + b"\r\n"
+            for k, path in files.items():
+                ctype = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+                body += (
+                    f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"; '
+                    f'filename="{path.name}"\r\nContent-Type: {ctype}\r\n\r\n'
+                ).encode()
+                body += path.read_bytes() + b"\r\n"
+            body += f"--{boundary}--\r\n".encode()
+            req = urllib.request.Request(
+                self._url(method),
+                data=bytes(body),
+                headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+            )
+        else:
+            data = {k: json.dumps(v) if isinstance(v, (dict, list)) else v for k, v in params.items()}
+            req = urllib.request.Request(self._url(method), data=urllib.parse.urlencode(data).encode())
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                out = json.loads(r.read())
+        except Exception as e:  # noqa: BLE001
+            raise TelegramError(f"Telegram {method} xato: {type(e).__name__}") from None
+        if not out.get("ok"):
+            raise TelegramError(f"Telegram {method}: {out.get('description')}")
+        return out["result"]
+
+    def send(self, text: str, buttons: list[list[tuple[str, str]]] | None = None) -> dict | None:
+        if not self.enabled:
+            log.info("telegram o'chirilgan, xabar: %s", text[:200])
+            return None
+        params: dict[str, Any] = {"chat_id": self.chat_id, "text": text[:4096], "parse_mode": "HTML"}
+        if buttons:
+            params["reply_markup"] = _kb(buttons)
+        return self._call("sendMessage", params)
+
+    def send_file(
+        self, path: Path, caption: str = "", buttons: list[list[tuple[str, str]]] | None = None
+    ) -> dict | None:
+        if not self.enabled:
+            log.info("telegram o'chirilgan, fayl: %s", path)
+            return None
+        kind = (
+            "video" if path.suffix == ".mp4" else "photo" if path.suffix in (".jpg", ".png") else "document"
+        )
+        method = {"video": "sendVideo", "photo": "sendPhoto", "document": "sendDocument"}[kind]
+        params: dict[str, Any] = {"chat_id": self.chat_id, "caption": caption[:1024], "parse_mode": "HTML"}
+        if buttons:
+            params["reply_markup"] = _kb(buttons)
+        if path.stat().st_size > 49 * 1024 * 1024:  # bot upload limit
+            return self.send(caption + f"\n(fayl katta: {path})", buttons)
+        return self._call(method, params, files={kind: path})
+
+    def get_updates(self, offset: int) -> list[dict]:
+        if not self.enabled:
+            return []
+        return self._call(
+            "getUpdates", {"offset": offset, "timeout": 0, "allowed_updates": ["callback_query"]}
+        )
+
+    def answer_callback(self, callback_id: str, text: str) -> None:
+        if self.enabled:
+            self._call("answerCallbackQuery", {"callback_query_id": callback_id, "text": text})
+
+
+def _kb(buttons: list[list[tuple[str, str]]]) -> dict:
+    return {"inline_keyboard": [[{"text": t, "callback_data": d} for t, d in row] for row in buttons]}
+
+
+def notify(text: str) -> None:
+    """Best-effort alert; never raises."""
+    try:
+        TelegramClient().send(text)
+    except TelegramError as e:
+        log.warning("telegram xabar yuborilmadi: %s", e)

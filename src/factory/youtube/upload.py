@@ -1,0 +1,54 @@
+"""Upload: ALWAYS private (+ publishAt). Never public, never delete."""
+
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+from googleapiclient.discovery import build
+from googleapiclient.http import MediaFileUpload
+
+from factory.timeutil import rfc3339, utcnow
+
+
+class UploadError(RuntimeError):
+    pass
+
+
+def build_body(meta: dict[str, Any], publish_at: datetime | None, synthetic: bool) -> dict[str, Any]:
+    status: dict[str, Any] = {
+        "privacyStatus": "private",
+        "selfDeclaredMadeForKids": False,
+        "containsSyntheticMedia": synthetic,
+    }
+    if publish_at and publish_at > utcnow():
+        status["publishAt"] = rfc3339(publish_at)
+    assert status["privacyStatus"] == "private"
+    return {
+        "snippet": {
+            "title": meta["title"][:100],
+            "description": meta.get("description", "")[:5000],
+            "tags": meta.get("tags", [])[:30],
+            "categoryId": str(meta.get("category_id", "22")),
+            "defaultLanguage": meta.get("language", "uz"),
+        },
+        "status": status,
+    }
+
+
+class YouTubeUploader:
+    def __init__(self, creds=None, service=None):
+        self.yt = service or build("youtube", "v3", credentials=creds, cache_discovery=False)
+
+    def upload(self, video: Path, meta: dict[str, Any], publish_at: datetime | None, synthetic: bool) -> str:
+        body = build_body(meta, publish_at, synthetic)
+        media = MediaFileUpload(str(video), chunksize=8 * 1024 * 1024, resumable=True, mimetype="video/mp4")
+        req = self.yt.videos().insert(part="snippet,status", body=body, media_body=media)
+        resp = None
+        while resp is None:
+            _, resp = req.next_chunk()
+        if "id" not in resp:
+            raise UploadError(f"upload javobida id yo'q: {resp}")
+        return resp["id"]
+
+    def set_thumbnail(self, video_id: str, thumb: Path) -> None:
+        self.yt.thumbnails().set(videoId=video_id, media_body=MediaFileUpload(str(thumb))).execute()
