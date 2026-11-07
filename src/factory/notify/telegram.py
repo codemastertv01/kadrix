@@ -99,6 +99,12 @@ class TelegramClient:
             "getUpdates", {"offset": offset, "timeout": timeout, "allowed_updates": list(kinds)}
         )
 
+    def set_menu_button(self, url: str, text: str = "📱 Panel") -> None:
+        """Bot chat menu button that opens the Mini App."""
+        self._call(
+            "setChatMenuButton", {"menu_button": {"type": "web_app", "text": text, "web_app": {"url": url}}}
+        )
+
     def get_me(self) -> dict:
         return self._call("getMe", {})
 
@@ -108,7 +114,16 @@ class TelegramClient:
 
 
 def _kb(buttons: list[list[tuple[str, str]]]) -> dict:
-    return {"inline_keyboard": [[{"text": t, "callback_data": d} for t, d in row] for row in buttons]}
+    """(text, data) -> callback button; data starting with https:// -> Mini App button."""
+
+    def btn(t: str, d: str) -> dict:
+        return (
+            {"text": t, "web_app": {"url": d}}
+            if d.startswith("https://")
+            else {"text": t, "callback_data": d}
+        )
+
+    return {"inline_keyboard": [[btn(t, d) for t, d in row] for row in buttons]}
 
 
 def notify(text: str) -> None:

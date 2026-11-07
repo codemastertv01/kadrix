@@ -117,7 +117,29 @@ Timer har 10 daqiqada `factory run-due` ni chaqiradi. U quyidagilarni bajaradi:
 
 Haftalik hisobot `config/channels/<id>.yaml` dagi `learnings:` ro'yxatini yangilaydi. G'oya bosqichi shu ro'yxatdan foydalanadi.
 
-## 10. Sinov: pulsiz bir hafta
+## 10. Boshqaruv paneli va Telegram Mini App
+
+```bash
+uv run factory panel            # kompyuterda: chiqqan http://127.0.0.1:8000/?key=... havolani oching
+uv run factory panel --tunnel   # + Telegram ichida: botdagi "📱 Panel" tugmasi
+```
+
+Panelda: kanallar, har bir video (player, ssenariy, QA), ✅/🔁/⏭ tugmalari, "Hozir tayyorlash",
+jadval muharriri (Short/Long, kunlar, kuniga bir nechta vaqt), sozlamalar (mavzu, uslub, video turi, limit),
+audit va hisobotlar.
+
+Telegram Mini App uchun HTTPS kerak — bepul `cloudflared` (bir marta o'rnatiladi):
+
+```bash
+curl -fsSL -o ~/.local/bin/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+chmod +x ~/.local/bin/cloudflared
+```
+
+Xavfsizlik: panelga faqat `TELEGRAM_CHAT_ID` dagi akkaunt (Telegram imzosi tekshiriladi) yoki `PANEL_KEY`
+bilan kirish mumkin. Qo'shimcha odamlar: `.env` → `PANEL_ALLOWED_IDS=123,456`.
+Quick tunnel manzili har qayta ishga tushganda o'zgaradi — panel uni botga avtomatik qayta o'rnatadi.
+
+## 11. Sinov: pulsiz bir hafta
 
 ```bash
 # .env: DRY_RUN=true, YOUTUBE_UPLOAD=false. Tez sinov uchun: LLM_MODE=fake
@@ -126,7 +148,7 @@ uv run factory run-due --lead-hours 168      # 7 kunlik slotlarni tayyorlab "joy
 uv run factory slot list
 ```
 
-## 11. Zaxira
+## 12. Zaxira
 
 ```bash
 ./scripts/backup.sh               # backups/factory-SANA.tar.gz (data/ + config/), oxirgi 30 tasi saqlanadi
@@ -134,7 +156,7 @@ uv run factory slot list
 
 `.env` faylini (ayniqsa `FERNET_KEY` ni) alohida, xavfsiz joyda saqlang. Bu kalitsiz tokenlarni ochib bo'lmaydi.
 
-## 12. Dasturchi uchun
+## 13. Dasturchi uchun
 
 ```bash
 uv run pytest        # testlar (tashqi API'lar mock qilingan)

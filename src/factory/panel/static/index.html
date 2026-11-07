@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Factory</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: var(--tg-theme-bg-color, #0d1117);
+    --bg2: var(--tg-theme-secondary-bg-color, #161b22);
+    --text: var(--tg-theme-text-color, #e6edf3);
+    --hint: var(--tg-theme-hint-color, #8b949e);
+    --link: var(--tg-theme-link-color, #58a6ff);
+    --btn: var(--tg-theme-button-color, #2f81f7);
+    --btn-text: var(--tg-theme-button-text-color, #ffffff);
+    --ok: #2ea043; --warn: #d29922; --bad: #f85149;
+    --r: 14px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--bg);
+           padding: 12px 16px; display: flex; align-items: center; gap: 10px;
+           border-bottom: 1px solid color-mix(in srgb, var(--hint) 20%, transparent); }
+  header h1 { font-size: 17px; margin: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  main { padding: 12px 16px 90px; max-width: 760px; margin: 0 auto; }
+  .card { background: var(--bg2); border-radius: var(--r); padding: 14px; margin-bottom: 12px; }
+  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .grow { flex: 1; min-width: 0; }
+  .muted { color: var(--hint); font-size: 13px; }
+  .title { font-weight: 600; font-size: 16px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px;
+           background: color-mix(in srgb, var(--hint) 22%, transparent); }
+  .b-review { background: color-mix(in srgb, var(--warn) 30%, transparent); }
+  .b-scheduled, .b-published { background: color-mix(in srgb, var(--ok) 30%, transparent); }
+  .b-failed { background: color-mix(in srgb, var(--bad) 30%, transparent); }
+  .b-producing { background: color-mix(in srgb, var(--link) 30%, transparent); }
+  button, .btn { border: 0; border-radius: 10px; padding: 10px 14px; font: inherit; font-weight: 600;
+           background: var(--btn); color: var(--btn-text); cursor: pointer; }
+  button.ghost { background: color-mix(in srgb, var(--hint) 18%, transparent); color: var(--text); }
+  button.ok { background: var(--ok); color: #fff; } button.bad { background: var(--bad); color: #fff; }
+  button:disabled { opacity: .5; }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; margin: 0 0 12px; scrollbar-width: none; }
+  .tabs button { flex: none; background: transparent; color: var(--hint); padding: 8px 12px; }
+  .tabs button.on { background: var(--bg2); color: var(--text); }
+  .back { background: transparent; color: var(--link); padding: 6px 4px; }
+  video { width: 100%; max-height: 70vh; border-radius: var(--r); background: #000; }
+  pre { white-space: pre-wrap; word-break: break-word; font: 13px/1.5 ui-monospace, monospace;
+        background: var(--bg); padding: 10px; border-radius: 10px; margin: 8px 0 0; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { min-width: 40px; padding: 8px 10px; border-radius: 999px; text-align: center;
+          background: color-mix(in srgb, var(--hint) 18%, transparent); color: var(--text); font-weight: 500; }
+  .chip.on { background: var(--btn); color: var(--btn-text); }
+  input, select, textarea { width: 100%; background: var(--bg); color: var(--text); font: inherit;
+          border: 1px solid color-mix(in srgb, var(--hint) 30%, transparent); border-radius: 10px; padding: 9px 10px; }
+  input[type=time] { width: auto; }
+  label { display: block; margin: 10px 0 4px; font-size: 13px; color: var(--hint); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; margin-top: 10px; }
+  .stat { background: var(--bg); border-radius: 10px; padding: 8px; text-align: center; }
+  .stat b { display: block; font-size: 18px; }
+  .qa li { margin: 2px 0; } .qa .p { color: var(--ok); } .qa .f { color: var(--bad); }
+  .toast { position: fixed; left: 16px; right: 16px; bottom: 20px; padding: 12px 14px; border-radius: 12px;
+           background: #1f2937; color: #fff; text-align: center; z-index: 50; }
+  .empty { text-align: center; padding: 40px 10px; color: var(--hint); }
+  .warnbar { background: color-mix(in srgb, var(--warn) 25%, transparent); padding: 8px 12px;
+             border-radius: 10px; font-size: 13px; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+<header><button class="back" id="back" hidden>‹ Orqaga</button><h1 id="hdr">AI Factory</h1></header>
+<main id="app"><div class="empty">Yuklanmoqda…</div></main>
+<script>
+const tg = window.Telegram?.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+const qs = new URLSearchParams(location.search);
+if (qs.get("key")) { try { localStorage.setItem("panel_key", qs.get("key")); } catch {} history.replaceState(null, "", "/"); }
+let KEY = ""; try { KEY = localStorage.getItem("panel_key") || ""; } catch {}
+const $ = (h) => { const t = document.createElement("template"); t.innerHTML = h.trim(); return t.content.firstChild; };
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const STATUS = {planned:"navbatda", producing:"tayyorlanmoqda", review:"tasdiq kutmoqda", scheduled:"yuklandi",
+                published:"chiqdi", failed:"xato", skipped:"o'tkazildi"};
+const DAYS = ["Du","Se","Ch","Pa","Ju","Sh","Ya"];
+let ME = null, stack = [];
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, {...opts, headers: {"Content-Type": "application/json",
+    "X-Telegram-Init-Data": tg?.initData || "", "X-Panel-Key": KEY, ...(opts.headers || {})}});
+  if (!r.ok) { let m = r.statusText; try { m = (await r.json()).detail || m; } catch {} throw new Error(m); }
+  return r.json();
+}
+function toast(msg) { const t = $(`<div class="toast">${esc(msg)}</div>`); document.body.append(t); setTimeout(() => t.remove(), 2600); }
+function haptic(kind = "light") { tg?.HapticFeedback?.impactOccurred?.(kind); }
+function setHeader(title, canBack) { document.getElementById("hdr").textContent = title;
+  document.getElementById("back").hidden = !canBack;
+  if (tg?.BackButton) canBack ? tg.BackButton.show() : tg.BackButton.hide(); }
+function go(view, ...args) { stack.push([view, args]); render(); }
+function back() { if (stack.length > 1) { stack.pop(); render(); } }
+document.getElementById("back").onclick = back; tg?.BackButton?.onClick(back);
+async function render() { const [view, args] = stack[stack.length - 1]; const app = document.getElementById("app");
+  try { await view(app, ...args); } catch (e) { app.innerHTML = `<div class="empty">⚠️ ${esc(e.message)}</div>`; } }
+const badge = (st) => `<span class="badge b-${st}">${STATUS[st] || st}</span>`;
+
+// ---------------------------------------------------------------- views
+async function Home(app) {
+  setHeader("Kanallar", false);
+  const chans = await api("/api/channels");
+  app.innerHTML = "";
+  if (ME.dry_run || !ME.youtube_upload) app.append($(`<div class="warnbar">
+    ${ME.dry_run ? "DRY_RUN: pullik API o'chiq. " : ""}${!ME.youtube_upload ? "YouTube'ga real yuklash o'chiq (YOUTUBE_UPLOAD=false)." : ""}</div>`));
+  if (!chans.length) app.append($(`<div class="empty">Kanal yo'q.<br>Terminalda: <code>uv run factory channel add</code></div>`));
+  for (const c of chans) {
+    const el = $(`<div class="card" role="button">
+      <div class="row"><div class="grow"><div class="title">${esc(c.name)}</div>
+      <div class="muted">${c.connected ? "✅ YouTube ulangan" : "⚪ ulanmagan (faqat sozlama)"} · ${c.visual_mode} · tasdiq: ${c.approval}</div></div>
+      ${c.review ? `<span class="badge b-review">${c.review} tasdiq kutmoqda</span>` : ""}</div>
+      <div class="stats">
+        <div class="stat"><b>${c.counts.planned || 0}</b><span class="muted">navbatda</span></div>
+        <div class="stat"><b>${(c.counts.scheduled || 0) + (c.counts.published || 0)}</b><span class="muted">yuklangan</span></div>
+        <div class="stat"><b>${c.counts.failed || 0}</b><span class="muted">xato</span></div>
+        <div class="stat"><b>$${c.spent}</b><span class="muted">/ $${c.cap} oy</span></div>
+      </div></div>`);
+    el.onclick = () => go(Channel, c.id, "videos"); app.append(el);
+  }
+}
+
+async function Channel(app, cid, tab) {
+  const data = await api(`/api/channels/${cid}`);
+  const cfg = data.config;
+  setHeader(cfg.name || cid, true);
+  app.innerHTML = "";
+  const tabs = $(`<div class="tabs"></div>`);
+  for (const [k, label] of [["videos","🎬 Videolar"],["schedule","📅 Jadval"],["reports","📊 Hisobotlar"],["settings","⚙️ Sozlamalar"]]) {
+    const b = $(`<button class="${k === tab ? "on" : ""}">${label}</button>`);
+    b.onclick = () => { stack[stack.length - 1] = [Channel, [cid, k]]; render(); }; tabs.append(b);
+  }
+  app.append(tabs);
+  const body = $(`<div></div>`); app.append(body);
+  if (tab === "videos") VideosTab(body, data);
+  if (tab === "schedule") ScheduleTab(body, cid, cfg);
+  if (tab === "reports") await ReportsTab(body, cid);
+  if (tab === "settings") SettingsTab(body, cid, cfg);
+}
+
+function VideosTab(body, data) {
+  if (!data.slots.length) { body.append($(`<div class="empty">Yaqin 14 kunda video yo'q. Jadvalni sozlang.</div>`)); return; }
+  for (const s of data.slots) {
+    const el = $(`<div class="card" role="button"><div class="row">
+      <div class="grow"><div class="title">${esc(s.title || (s.format === "short" ? "Short" : "Long video"))}</div>
+      <div class="muted">${s.publish_at} · ${s.format}${s.step && s.status === "producing" ? " · " + s.step : ""}</div></div>
+      ${badge(s.status)}</div>${s.error ? `<div class="muted" style="color:var(--bad)">${esc(s.error)}</div>` : ""}</div>`);
+    el.onclick = () => go(Slot, s.id); body.append(el);
+  }
+}
+
+async function Slot(app, sid) {
+  const s = await api(`/api/slots/${sid}`);
+  setHeader(s.publish_at, true);
+  app.innerHTML = "";
+  const c = $(`<div class="card"></div>`); app.append(c);
+  c.append($(`<div class="row"><div class="grow title">${esc(s.metadata?.title || s.title || "Video")}</div>${badge(s.status)}</div>`));
+  c.append($(`<div class="muted">${s.channel_id} · ${s.format} · ${s.publish_at} (Toshkent)</div>`));
+  if (s.media["final.mp4"]) c.append($(`<video controls playsinline preload="metadata" src="${s.media["final.mp4"]}" poster="${s.media["thumbnail.jpg"] || ""}" style="margin-top:10px"></video>`));
+  if (s.video_id && !s.video_id.startsWith("dry-")) c.append($(`<p><a style="color:var(--link)" href="https://youtu.be/${s.video_id}" target="_blank">▶ YouTube'da ochish</a></p>`));
+  const act = $(`<div class="row" style="margin-top:12px"></div>`); c.append(act);
+  const decide = async (d, label) => { haptic("medium"); try { await api(`/api/slots/${sid}/decision`, {method:"POST", body: JSON.stringify({decision: d})}); toast(label); render(); } catch (e) { toast(e.message); } };
+  if (s.status === "review") {
+    const a = $(`<button class="ok grow">✅ Tasdiqlash</button>`); a.onclick = () => decide("approved", "Tasdiqlandi — yuklanmoqda");
+    const r = $(`<button class="ghost">🔁 Qayta</button>`); r.onclick = () => decide("regenerate", "Qayta tayyorlanadi");
+    const k = $(`<button class="ghost">⏭ O'tkazish</button>`); k.onclick = () => decide("skipped", "O'tkazildi");
+    act.append(a, r, k);
+  } else if (["planned", "producing", "failed"].includes(s.status)) {
+    const p = $(`<button class="grow">🎬 Hozir tayyorlash</button>`);
+    p.onclick = async () => { haptic(); try { await api(`/api/slots/${sid}/produce`, {method:"POST"}); toast("Boshlandi, bir necha daqiqa…"); } catch (e) { toast(e.message); } };
+    act.append(p);
+    if (s.status !== "producing") { const k = $(`<button class="ghost">⏭ O'tkazish</button>`); k.onclick = () => decide("skipped", "O'tkazildi"); act.append(k); }
+  }
+  if (s.metadata) app.append($(`<div class="card"><div class="title">YouTube ma'lumotlari</div>
+    <label>Tavsif</label><pre>${esc(s.metadata.description)}</pre>
+    <label>Teglar</label><div class="muted">${esc((s.metadata.tags || []).join(", "))}</div></div>`));
+  if (s.qa) app.append($(`<div class="card"><div class="title">QA: ${s.qa.pass ? "✅ o'tdi" : "❌ o'tmadi"}</div>
+    <ul class="qa">${Object.entries(s.qa.checks || {}).map(([k, v]) => `<li class="${v.pass ? "p" : "f"}">${v.pass ? "✔" : "✘"} ${k}: <span class="muted">${esc(typeof v.detail === "string" ? v.detail : JSON.stringify(v.detail))}</span></li>`).join("")}</ul></div>`));
+  if (s.script_md) app.append($(`<div class="card"><div class="title">Ssenariy</div><pre>${esc(s.script_md)}</pre></div>`));
+}
+
+function ScheduleTab(body, cid, cfg) {
+  const sch = structuredClone(cfg.schedule);
+  const wrap = $(`<div></div>`); body.append(wrap);
+  const draw = () => {
+    wrap.innerHTML = "";
+    const g = $(`<div class="card"><div class="title">Umumiy</div>
+      <label>Tasdiqlash</label><select id="ap"><option value="manual">Har bir videoni men tasdiqlayman</option><option value="auto">Avtomatik (QA o'tsa yuklanadi)</option></select>
+      <label>Javob bo'lmasa (slotdan 1 soat oldin)</label><select id="fb"><option value="skip">O'tkazib yuborish</option><option value="auto">Avtomatik tasdiqlash</option></select>
+      <div class="muted" style="margin-top:8px">Vaqt mintaqasi: ${esc(sch.timezone)}</div></div>`);
+    g.querySelector("#ap").value = sch.approval; g.querySelector("#ap").onchange = e => sch.approval = e.target.value;
+    g.querySelector("#fb").value = sch.approval_fallback; g.querySelector("#fb").onchange = e => sch.approval_fallback = e.target.value;
+    wrap.append(g);
+    sch.rules.forEach((rule, i) => {
+      const c = $(`<div class="card"><div class="row"><select class="grow fmt"><option value="short">Short</option><option value="long">Long</option></select>
+        <button class="ghost del">🗑</button></div><label>Kunlar</label><div class="chips days"></div>
+        <label>Vaqtlar (kuniga ${rule.times.length} ta video)</label><div class="chips times"></div></div>`);
+      c.querySelector(".fmt").value = rule.format; c.querySelector(".fmt").onchange = e => rule.format = e.target.value;
+      c.querySelector(".del").onclick = () => { sch.rules.splice(i, 1); draw(); };
+      DAYS.forEach((d, k) => { const ch = $(`<button class="chip ${rule.weekdays.includes(k + 1) ? "on" : ""}">${d}</button>`);
+        ch.onclick = () => { const n = k + 1; rule.weekdays = rule.weekdays.includes(n) ? rule.weekdays.filter(x => x !== n) : [...rule.weekdays, n].sort(); haptic(); draw(); };
+        c.querySelector(".days").append(ch); });
+      rule.times.forEach((t, k) => { const box = $(`<span class="row" style="gap:4px"><input type="time" value="${t}"><button class="ghost" style="padding:8px 10px">✕</button></span>`);
+        box.querySelector("input").onchange = e => rule.times[k] = e.target.value;
+        box.querySelector("button").onclick = () => { rule.times.splice(k, 1); draw(); };
+        c.querySelector(".times").append(box); });
+      const add = $(`<button class="ghost">+ vaqt</button>`); add.onclick = () => { rule.times.push("12:00"); draw(); };
+      c.querySelector(".times").append(add);
+      wrap.append(c);
+    });
+    const addRule = $(`<button class="ghost" style="width:100%;margin-bottom:12px">+ Qoida qo'shish</button>`);
+    addRule.onclick = () => { sch.rules.push({format: "short", weekdays: [1,2,3,4,5,6,7], times: ["18:00"]}); draw(); };
+    const save = $(`<button style="width:100%">💾 Saqlash</button>`);
+    save.onclick = async () => {
+      if (sch.rules.some(r => !r.weekdays.length || !r.times.length)) { toast("Har bir qoidada kamida 1 kun va 1 vaqt bo'lsin"); return; }
+      save.disabled = true;
+      try { const r = await api(`/api/channels/${cid}/config`, {method: "PUT", body: JSON.stringify({data: {schedule: sch}})});
+        haptic("medium"); toast(`Saqlandi: +${r.regen.added} slot, −${r.regen.removed}`); } catch (e) { toast(e.message); }
+      save.disabled = false;
+    };
+    wrap.append(addRule, save);
+  };
+  draw();
+}
+
+async function ReportsTab(body, cid) {
+  const audit = $(`<button style="width:100%;margin-bottom:12px">🔍 Yangi audit (1–2 daqiqa)</button>`);
+  audit.onclick = async () => { try { await api(`/api/channels/${cid}/audit`, {method: "POST"}); toast("Audit boshlandi"); } catch (e) { toast(e.message); } };
+  body.append(audit);
+  const list = await api(`/api/channels/${cid}/reports`);
+  if (!list.length) body.append($(`<div class="empty">Hali hisobot yo'q</div>`));
+  for (const r of list) { const el = $(`<div class="card" role="button"><div class="title">${esc(r.name.replace(".md", ""))}</div></div>`);
+    el.onclick = () => go(Report, cid, r.name); body.append(el); }
+}
+
+async function Report(app, cid, name) {
+  const r = await api(`/api/channels/${cid}/reports/${encodeURIComponent(name)}`);
+  setHeader(name.replace(".md", ""), true);
+  app.innerHTML = ""; app.append($(`<div class="card"><pre>${esc(r.text)}</pre></div>`));
+}
+
+function SettingsTab(body, cid, cfg) {
+  const f = $(`<div class="card">
+    <label>Kanal nomi</label><input id="name">
+    <label>Mavzu (niche)</label><textarea id="niche" rows="2"></textarea>
+    <label>Uslub</label><textarea id="style" rows="2"></textarea>
+    <label>Auditoriya</label><input id="audience">
+    <label>Video turi</label><select id="vm"><option value="motion">Animatsion kod/matn (bepul)</option><option value="veo">AI video — Veo (pullik)</option><option value="image">Rasmlar (bepul)</option></select>
+    <label>Short uzunligi (soniya)</label><input id="st" type="number" min="10" max="60">
+    <label>Long uzunligi (soniya)</label><input id="lt" type="number" min="120" max="1800">
+    <label>Raqobatchilar (@handle, vergul bilan)</label><input id="comp">
+    <label>Oylik limit, $ (0 = pullik yopiq)</label><input id="cap" type="number" min="0" step="1">
+    <button id="save" style="width:100%;margin-top:14px">💾 Saqlash</button></div>`);
+  const v = (id) => f.querySelector("#" + id);
+  v("name").value = cfg.name; v("niche").value = cfg.niche; v("style").value = cfg.style; v("audience").value = cfg.audience;
+  v("vm").value = cfg.visual_mode; v("st").value = cfg.short_target_s; v("lt").value = cfg.long_target_s;
+  v("comp").value = cfg.competitors.join(", "); v("cap").value = cfg.budget.monthly_cap_usd;
+  v("save").onclick = async () => {
+    const data = {name: v("name").value, niche: v("niche").value, style: v("style").value, audience: v("audience").value,
+      visual_mode: v("vm").value, short_target_s: +v("st").value, long_target_s: +v("lt").value,
+      competitors: v("comp").value.split(",").map(x => x.trim()).filter(Boolean),
+      budget: {monthly_cap_usd: +v("cap").value}};
+    try { await api(`/api/channels/${cid}/config`, {method: "PUT", body: JSON.stringify({data})}); haptic("medium"); toast("Saqlandi"); }
+    catch (e) { toast(e.message); }
+  };
+  body.append(f);
+}
+
+(async () => {
+  try { ME = await api("/api/me"); stack = [[Home, []]]; render(); }
+  catch (e) { document.getElementById("app").innerHTML = `<div class="empty">🔒 Ruxsat yo'q.<br><span class="muted">Panelni Telegram botdagi tugma orqali yoki <code>factory panel</code> bergan havola orqali oching.</span></div>`; }
+})();
+</script>
+</body>
+</html>

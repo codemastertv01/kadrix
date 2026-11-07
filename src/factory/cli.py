@@ -319,3 +319,65 @@ def telegram_test() -> None:
         _err("Telegram sozlanmagan: `factory telegram setup`")
     tg.send("🔔 Sinov xabari: YouTube AI Factory ishlayapti.")
     typer.echo("Yuborildi")
+
+
+@app.command()
+def panel(
+    url: Annotated[str | None, typer.Option(help="Ommaviy HTTPS manzil (Telegram Mini App uchun)")] = None,
+    tunnel: Annotated[bool, typer.Option(help="cloudflared quick tunnel ochish")] = False,
+    host: str = "127.0.0.1",
+) -> None:
+    """Boshqaruv paneli: brauzerda va Telegram ichida (Mini App)."""
+    import re
+    import secrets
+    import shutil
+    import threading
+
+    import uvicorn
+
+    from factory.db import kv_set
+    from factory.notify.telegram import TelegramClient, TelegramError, set_env_value
+
+    s = get_settings()
+    if not s.panel_key:
+        s.panel_key = secrets.token_urlsafe(24)
+        set_env_value("PANEL_KEY", s.panel_key)
+    port = s.panel_port
+    typer.secho(f"Kompyuterda oching: http://127.0.0.1:{port}/?key={s.panel_key}", fg="green")
+
+    def publish(public: str) -> None:
+        kv_set("panel_url", public)
+        tg = TelegramClient()
+        if tg.token:
+            try:
+                tg.set_menu_button(public)
+                typer.secho(f"Telegram Mini App: {public}  (botdagi '📱 Panel' tugmasi)", fg="green")
+            except TelegramError as e:
+                typer.secho(f"Telegram menyu tugmasi o'rnatilmadi: {e}", fg="yellow")
+
+    if url:
+        if not url.startswith("https://"):
+            _err("Telegram Mini App faqat https:// manzil bilan ishlaydi")
+        publish(url.rstrip("/"))
+    elif tunnel:
+        if not shutil.which("cloudflared"):
+            _err("cloudflared topilmadi. README: 'Telegram Mini App' bo'limi.")
+
+        def run_tunnel() -> None:
+            proc = subprocess.Popen(
+                ["cloudflared", "tunnel", "--no-autoupdate", "--url", f"http://127.0.0.1:{port}"],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+            )
+            assert proc.stdout
+            for line in proc.stdout:
+                m = re.search(r"https://[a-z0-9-]+\.trycloudflare\.com", line)
+                if m:
+                    publish(m.group(0))
+                    break
+            for _ in proc.stdout:  # keep draining
+                pass
+
+        threading.Thread(target=run_tunnel, daemon=True).start()
+    uvicorn.run("factory.panel.app:app", host=host, port=port, log_level="warning")

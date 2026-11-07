@@ -27,6 +27,10 @@ def send_for_review(slot_id: str) -> None:
     buttons = [
         [("✅ Tasdiqlash", f"ap:{slot_id}"), ("🔁 Qayta", f"rg:{slot_id}"), ("⏭ O'tkazish", f"sk:{slot_id}")]
     ]
+
+    panel_url = kv_get("panel_url")
+    if panel_url:
+        buttons.append([("📱 Panelda ochish", panel_url)])
     tg = TelegramClient()
     try:
         tg.send_file(d / "final.mp4", caption, buttons)
