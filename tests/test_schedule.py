@@ -21,12 +21,15 @@ def test_example_yaml_slots_in_tashkent():
 
 
 def test_utc_conversion_no_dst():
-    cfg = ScheduleConfig(rules=[ScheduleRule(format="short", weekdays=[1, 2, 3, 4, 5, 6, 7],
-                                             times=["00:00", "18:00"])])
+    cfg = ScheduleConfig(
+        rules=[ScheduleRule(format="short", weekdays=[1, 2, 3, 4, 5, 6, 7], times=["00:00", "18:00"])]
+    )
     for d in (date(2026, 1, 15), date(2026, 7, 15)):  # winter & summer: always UTC+5
         slots = expected_slots(cfg, d, 1)
-        assert [t for _, t in slots] == [datetime(d.year, d.month, d.day - 1, 19, 0),
-                                         datetime(d.year, d.month, d.day, 13, 0)]
+        assert [t for _, t in slots] == [
+            datetime(d.year, d.month, d.day - 1, 19, 0),
+            datetime(d.year, d.month, d.day, 13, 0),
+        ]
 
 
 def test_multiple_times_per_day():

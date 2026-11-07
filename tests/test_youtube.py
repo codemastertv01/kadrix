@@ -41,8 +41,16 @@ def test_uploader_calls_insert_private(tmp_path):
 
 
 def test_outliers_and_split():
-    vids = [{"id": str(i), "views": v, "format": "short" if i % 2 else "long", "title": "",
-             "published_at": "2026-01-01T13:00:00Z"} for i, v in enumerate([10, 100, 30, 400, 20])]
+    vids = [
+        {
+            "id": str(i),
+            "views": v,
+            "format": "short" if i % 2 else "long",
+            "title": "",
+            "published_at": "2026-01-01T13:00:00Z",
+        }
+        for i, v in enumerate([10, 100, 30, 400, 20])
+    ]
     out = find_outliers(vids, 30)
     assert [v["views"] for v in out] == [400, 100]
     sf = split_formats(vids)

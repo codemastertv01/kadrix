@@ -112,3 +112,35 @@ def notify(text: str) -> None:
         TelegramClient().send(text)
     except TelegramError as e:
         log.warning("telegram xabar yuborilmadi: %s", e)
+
+
+def set_env_value(key: str, value: str, path: Path = Path(".env")) -> None:
+    """Replace or append KEY=value in .env (never logs the value)."""
+    lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+    out, done = [], False
+    for line in lines:
+        if line.startswith(f"{key}="):
+            out.append(f"{key}={value}")
+            done = True
+        else:
+            out.append(line)
+    if not done:
+        out.append(f"{key}={value}")
+    path.write_text("\n".join(out) + "\n", encoding="utf-8")
+
+
+def discover_chat_id(tg: "TelegramClient", wait_s: int = 180) -> tuple[str, str] | None:
+    """Wait for the owner to send /start to the bot; return (chat_id, name)."""
+    import time
+
+    deadline = time.time() + wait_s
+    offset = 0
+    while time.time() < deadline:
+        for u in tg.get_updates(offset, kinds=("message",), timeout=20):
+            offset = u["update_id"] + 1
+            msg = u.get("message") or {}
+            chat = msg.get("chat", {})
+            if chat.get("type") == "private":
+                tg.get_updates(offset, kinds=("message",))  # acknowledge
+                return str(chat["id"]), chat.get("first_name", "")
+    return None

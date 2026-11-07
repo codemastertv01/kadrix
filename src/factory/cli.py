@@ -19,6 +19,8 @@ slot_app = typer.Typer(help="Slotlar", no_args_is_help=True)
 app.add_typer(channel_app, name="channel")
 app.add_typer(schedule_app, name="schedule")
 app.add_typer(slot_app, name="slot")
+telegram_app = typer.Typer(help="Telegram bot", no_args_is_help=True)
+app.add_typer(telegram_app, name="telegram")
 
 
 @app.callback()
@@ -275,3 +277,45 @@ def budget(channel_id: str) -> None:
     cap = load_config(channel_id).budget.monthly_cap_usd
     spent = b.month_spent(channel_id)
     typer.echo(f"Bu oy: ${spent:.2f} / ${cap:.2f}  ({'ekonom' if b.economy_mode(channel_id) else 'normal'})")
+
+
+@telegram_app.command("setup")
+def telegram_setup(wait: int = 180) -> None:
+    """Token .env da bo'lsa: botni tekshiradi, /start ni kutib chat ID ni .env ga yozadi."""
+    from factory.notify.telegram import TelegramClient, TelegramError, discover_chat_id, set_env_value
+
+    s = get_settings()
+    if not s.telegram_bot_token:
+        _err("TELEGRAM_BOT_TOKEN .env da yo'q. @BotFather -> /newbot -> tokenni .env ga qo'ying.")
+    tg = TelegramClient(chat_id="")
+    try:
+        me = tg.get_me()
+    except TelegramError:
+        _err("Token noto'g'ri yoki internet yo'q. BotFather'dan tokenni qayta nusxalang.")
+    typer.secho(f"Bot topildi: @{me['username']}", fg="green")
+    typer.echo(
+        f"Endi Telegramda https://t.me/{me['username']} ni oching va /start yozing ({wait} s kutaman)..."
+    )
+    found = discover_chat_id(tg, wait)
+    if not found:
+        _err("/start kelmadi. Qayta urinib ko'ring.")
+    chat_id, name = found
+    set_env_value("TELEGRAM_CHAT_ID", chat_id)
+    tg.chat_id = chat_id
+    tg.send(
+        f"✅ Salom, {name}! YouTube AI Factory ulandi.\n"
+        "Videolar tasdiqlash uchun va hisobotlar shu yerga keladi."
+    )
+    typer.secho("Chat ID .env ga yozildi, sinov xabari yuborildi.", fg="green")
+
+
+@telegram_app.command("test")
+def telegram_test() -> None:
+    """Sinov xabari."""
+    from factory.notify.telegram import TelegramClient
+
+    tg = TelegramClient()
+    if not tg.enabled:
+        _err("Telegram sozlanmagan: `factory telegram setup`")
+    tg.send("🔔 Sinov xabari: YouTube AI Factory ishlayapti.")
+    typer.echo("Yuborildi")

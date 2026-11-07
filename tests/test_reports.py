@@ -7,8 +7,15 @@ from factory.reports.base import period, run_report
 class FakeAnalytics:
     def totals(self, start, end):
         days = (end - start).days + 1
-        return {"views": 100 * days, "estimatedMinutesWatched": 50 * days, "averageViewDuration": 20,
-                "net_subscribers": days, "likes": 1, "comments": 0, "shares": 0}
+        return {
+            "views": 100 * days,
+            "estimatedMinutesWatched": 50 * days,
+            "averageViewDuration": 20,
+            "net_subscribers": days,
+            "likes": 1,
+            "comments": 0,
+            "shares": 0,
+        }
 
     def traffic_sources(self, start, end):
         return [{"insightTrafficSourceType": "SHORTS", "views": 90}]
@@ -18,8 +25,12 @@ def test_periods():
     d = date(2026, 11, 9)  # Monday
     assert period("daily", d)[:2] == (date(2026, 11, 8), date(2026, 11, 8))
     assert period("weekly", d)[:2] == (date(2026, 11, 2), date(2026, 11, 8))
-    assert period("monthly", d) == (date(2026, 10, 1), date(2026, 10, 31), date(2026, 9, 1),
-                                    date(2026, 9, 30))
+    assert period("monthly", d) == (
+        date(2026, 10, 1),
+        date(2026, 10, 31),
+        date(2026, 9, 1),
+        date(2026, 9, 30),
+    )
     assert period("yearly", d)[:2] == (date(2025, 1, 1), date(2025, 12, 31))
 
 

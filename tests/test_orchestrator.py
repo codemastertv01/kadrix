@@ -19,10 +19,12 @@ def fake_pipeline(monkeypatch):
     def run(self, until=None, on_step=None, retries=3):
         calls.append(self.slot.id)
         d = slot_dir(self.slot.id)
-        (d / "storyboard.json").write_text(json.dumps({"scenes": [
-            {"n": 1, "kind": "veo", "kind_used": "veo", "realistic": True}]}))
-        (d / "package.json").write_text(json.dumps({"metadata": {"title": "Sinov", "description": "d",
-                                                                 "tags": []}}))
+        (d / "storyboard.json").write_text(
+            json.dumps({"scenes": [{"n": 1, "kind": "veo", "kind_used": "veo", "realistic": True}]})
+        )
+        (d / "package.json").write_text(
+            json.dumps({"metadata": {"title": "Sinov", "description": "d", "tags": []}})
+        )
         (d / "qa.json").write_text(json.dumps({"pass": True}))
         (d / "final.mp4").write_bytes(b"v")
         (d / "thumbnail.jpg").write_bytes(b"t")

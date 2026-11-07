@@ -21,8 +21,19 @@ def test_srt_and_caption_match(tmp_path):
 
 
 def test_long_storyboard_caps_veo_and_economy():
-    sb = {"scenes": [{"n": 0, "duration_s": 8, "kind": "veo", "visual_prompt": "x" * 6,
-                      "voiceover": "", "on_screen_text": ""} for _ in range(15)]}
+    sb = {
+        "scenes": [
+            {
+                "n": 0,
+                "duration_s": 8,
+                "kind": "veo",
+                "visual_prompt": "x" * 6,
+                "voiceover": "",
+                "on_screen_text": "",
+            }
+            for _ in range(15)
+        ]
+    }
     out = normalize(sb, "long", economy=False)
     assert sum(s["duration_s"] for s in out["scenes"] if s["kind"] == "veo") <= 80
     out = normalize(sb, "short", economy=True)
@@ -55,6 +66,10 @@ def test_motion_scene_renders(tmp_path):
     from factory.media import ffmpeg
     from factory.media.motion import render_scene
 
-    out = render_scene({"type": "code", "title": "T", "code": "print(1)", "language": "python"},
-                       (540, 960), 1.0, tmp_path / "m.mp4")
+    out = render_scene(
+        {"type": "code", "title": "T", "code": "print(1)", "language": "python"},
+        (540, 960),
+        1.0,
+        tmp_path / "m.mp4",
+    )
     assert abs(ffmpeg.duration(out) - 1.0) < 0.1
