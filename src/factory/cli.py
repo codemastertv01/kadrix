@@ -101,6 +101,22 @@ def channel_remove(channel_id: str, yes: bool = typer.Option(False, "--yes", "-y
         typer.echo(f"Sozlama arxivda: {r['archived_config']}")
 
 
+@app.command()
+def dna(
+    channel_id: str,
+    apply: Annotated[bool, typer.Option(help="Tavsiyalarni sozlamalarga qo'llash")] = True,
+) -> None:
+    """Kanal DNK: videolarni ko'rib qahramon, uslub, ovoz va formatni o'rganadi."""
+    from factory.analysis.dna import analyze
+
+    d = analyze(channel_id, apply=apply)
+    typer.secho(d["summary"], fg="green")
+    ch = d.get("character") or {}
+    if ch.get("present"):
+        typer.echo("Qahramon: " + ch.get("prompt", ""))
+    typer.echo(f"Tavsiya: {d['recommend']}")
+
+
 # ---------------- audit ----------------
 @app.command()
 def audit(channel_id: str) -> None:

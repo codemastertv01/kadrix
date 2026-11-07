@@ -448,6 +448,8 @@ CLIENT_FIELDS = {
     "category_id",
     "editor",
     "montaj",
+    "voiceover",
+    "captions",
 }
 
 PREVIEW_TEXT = {
@@ -547,7 +549,85 @@ def slot(sid: str, user: User = Depends(active_user)) -> dict[str, Any]:
     out["media"] = {
         f: f"/media/{sid}/{f}?{sign_media(f'{sid}/{f}')}" for f in MEDIA_FILES if (d / f).exists()
     }
+    out["flow"] = _flow_info(x, d)
     return out
+
+
+def _flow_info(x: PublishSlot, d: Path) -> dict[str, Any] | None:
+    from factory.analysis.dna import ref_images
+    from factory.pipeline import flow_clip
+
+    sbp = d / "storyboard.json"
+    if not sbp.exists():
+        return None
+    scenes = [sc for sc in json.loads(sbp.read_text("utf-8"))["scenes"] if sc.get("kind") == "flow"]
+    if not scenes:
+        return None
+    refs = []
+    for r in ref_images(x.channel_id):
+        key = f"ref/{x.channel_id}/{r.name}"
+        refs.append(f"/media/ref/{x.channel_id}/{r.name}?{sign_media(key)}")
+    return {
+        "scenes": [
+            {
+                "n": sc["n"],
+                "duration_s": sc["duration_s"],
+                "action": sc.get("action", ""),
+                "prompt": sc["visual_prompt"],
+                "have": flow_clip(d, sc["n"]).exists(),
+            }
+            for sc in scenes
+        ],
+        "refs": refs,
+    }
+
+
+@app.put("/api/slots/{sid}/clips/{n}")
+async def upload_clip(
+    sid: str, n: int, request: Request, user: User = Depends(active_user)
+) -> dict[str, Any]:
+    """Raw video body (no multipart) for one Flow scene."""
+    from factory.publish.flow import save_clip
+
+    _need_slot(user, sid)
+    d = get_settings().production_dir / Path(sid).name / "clips"
+    d.mkdir(parents=True, exist_ok=True)
+    tmp = d / f"_upload_{n:02d}.mp4"
+    size = 0
+    with open(tmp, "wb") as f:
+        async for chunk in request.stream():
+            size += len(chunk)
+            if size > 300 * 1024 * 1024:
+                f.close()
+                tmp.unlink(missing_ok=True)
+                raise HTTPException(413, "too_large")
+            f.write(chunk)
+    if size < 1000:
+        tmp.unlink(missing_ok=True)
+        raise HTTPException(422, "empty")
+    try:
+        got, missing = save_clip(sid, n, tmp)
+    except ValueError as e:
+        tmp.unlink(missing_ok=True)
+        raise HTTPException(409, str(e)) from None
+    return {"ok": True, "scene": got, "missing": missing}
+
+
+@app.post("/api/channels/{cid}/dna")
+def dna_start(cid: str, user: User = Depends(active_user)) -> dict[str, Any]:
+    from factory.analysis.dna import start_background
+
+    _need_channel(user, cid)
+    if kv_get(f"dna_status:{cid}") == "running":
+        return {"status": "running"}
+    start_background(cid)
+    return {"status": "running"}
+
+
+@app.get("/api/channels/{cid}/dna")
+def dna_get(cid: str, user: User = Depends(active_user)) -> dict[str, Any]:
+    cfg = _need_channel(user, cid)
+    return {"status": kv_get(f"dna_status:{cid}") or ("done" if cfg.dna else "none"), "dna": cfg.dna}
 
 
 class Decision(BaseModel):
@@ -604,6 +684,18 @@ def report(cid: str, name: str, user: User = Depends(active_user)) -> dict[str, 
 @app.get("/api/jobs")
 def jobs(_: User = Depends(active_user)) -> dict[str, Any]:
     return dict(list(_jobs.items())[-20:])
+
+
+@app.get("/media/ref/{cid}/{name}")
+def media_ref(cid: str, name: str, exp: int = Query(...), sig: str = Query(...)) -> FileResponse:
+    from factory.analysis.dna import ref_dir
+
+    if not re.fullmatch(r"ref_\d\.jpg", name) or not verify_media(f"ref/{cid}/{name}", exp, sig):
+        raise HTTPException(403, "expired")
+    p = ref_dir(Path(cid).name) / name
+    if not p.exists():
+        raise HTTPException(404, "not_found")
+    return FileResponse(p)
 
 
 @app.get("/media/{sid}/{name}")
@@ -681,7 +773,19 @@ def oauth_finish(body: OAuthFinish, _: User = Depends(active_user)) -> dict[str,
         ch = complete_from_url(body.url)
     except Exception as e:  # noqa: BLE001
         raise _connect_error(e) from None
+    _learn_new_channel(ch.id)
     return {"id": ch.id, "title": ch.title}
+
+
+def _learn_new_channel(cid: str) -> None:
+    """A freshly connected channel is studied first, so its videos look like the channel."""
+    from factory.analysis.dna import start_background
+
+    try:
+        if not load_config(cid).dna and kv_get(f"dna_status:{cid}") != "running":
+            start_background(cid)
+    except Exception:  # noqa: BLE001
+        log.exception("DNA start %s", cid)
 
 
 @app.get("/oauth/callback", response_class=HTMLResponse)
@@ -698,6 +802,7 @@ def oauth_callback(code: str = "", state: str = "", error: str = "") -> str:
     except Exception as e:  # noqa: BLE001
         log.error("oauth callback: %s", traceback.format_exc())
         return _result_page(False, type(e).__name__)
+    _learn_new_channel(ch.id)
     return _result_page(True, ch.title)
 
 

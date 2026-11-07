@@ -78,6 +78,11 @@ def handle_message(msg: dict[str, Any]) -> None:
                 id=user.telegram_id,
             )
         return
+    if user.status == "active":
+        from factory.publish.flow import handle_clip_message
+
+        if handle_clip_message(user, msg):
+            return
     if text.startswith("/lang"):
         _send(user.telegram_id, t("bot_choose_lang", user.language), _lang_buttons())
         return

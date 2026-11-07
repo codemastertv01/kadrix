@@ -245,3 +245,37 @@ def test_admin_stats_and_quota(client):
     assert len(st["quota"]["history"]) == 14 and st["quota"]["uploads_left"] == 5
     assert any(c["id"] == "moribitefood" for c in st["channels"])
     assert client.get("/api/admin/stats", headers=tg(555)).status_code in (401, 403)
+
+
+def test_dna_and_flow_clip_upload(client, monkeypatch):
+    import json as _json
+    from datetime import timedelta
+
+    from factory.db import PublishSlot, session
+    from factory.pipeline import Production
+    from factory.timeutil import utcnow
+
+    k = {"X-Panel-Key": "localkey"}
+    assert client.get("/api/channels/moribitefood/dna", headers=k).json()["status"] == "none"
+    started = []
+    monkeypatch.setattr("factory.analysis.dna.start_background", lambda cid, notify=True: started.append(cid))
+    assert client.post("/api/channels/moribitefood/dna", headers=k).json()["status"] == "running"
+    assert started == ["moribitefood"]
+
+    s = PublishSlot(channel_id="moribitefood", format="short", publish_at=utcnow() + timedelta(days=2))
+    with session() as db:
+        db.add(s)
+        db.commit()
+        db.refresh(s)
+    p = Production(s)
+    sb = {
+        "scenes": [{"n": 1, "kind": "flow", "duration_s": 4, "visual_prompt": "girl cooks", "voiceover": ""}]
+    }
+    (p.dir / "storyboard.json").write_text(_json.dumps(sb))
+    monkeypatch.setattr("factory.publish.flow.resume_async", lambda sid: None)
+    info = client.get(f"/api/slots/{s.id}", headers=k).json()["flow"]
+    assert info["scenes"][0]["prompt"] == "girl cooks" and info["scenes"][0]["have"] is False
+    r = client.put(f"/api/slots/{s.id}/clips/1", headers=k, content=b"\x00" * 5000)
+    assert r.status_code == 200 and r.json()["missing"] == []
+    assert client.get(f"/api/slots/{s.id}", headers=k).json()["flow"]["scenes"][0]["have"] is True
+    assert client.put(f"/api/slots/{s.id}/clips/1", headers=k, content=b"x").status_code == 422

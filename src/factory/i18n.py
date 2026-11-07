@@ -24,6 +24,7 @@ _D: dict[str, tuple[str, str, str]] = {
     "st_planned": ("Navbatda", "В очереди", "Queued"),
     "st_producing": ("Tayyorlanmoqda", "Готовится", "In production"),
     "st_review": ("Tasdiq kutmoqda", "Ждёт одобрения", "Needs review"),
+    "st_awaiting": ("Flow kliplari kutilmoqda", "Ждёт клипы Flow", "Waiting for Flow clips"),
     "st_scheduled": ("Yuklandi", "Загружено", "Uploaded"),
     "st_published": ("Chiqdi", "Опубликовано", "Published"),
     "st_failed": ("Xato", "Ошибка", "Failed"),
@@ -293,6 +294,60 @@ _D: dict[str, tuple[str, str, str]] = {
         "If the panel/run-due runs in the VS Code (Flatpak) terminal, start it from a normal terminal "
         "or install the service <code>./deploy/systemd/install.sh</code>. No attempts were used.",
     ),
+    "n_flow_request": (
+        "🎬 <b>{name}</b>: yangi video — <b>{title}</b>\nChiqish: {when} (Toshkent) · {aspect}\n\n"
+        "Google Flow'da {n} ta klip yarating: har bir sahna prompti quyida (bosib nusxalang). Qahramon rasmlarini "
+        "Flow'da «Ingredients» sifatida qo'shing. Tayyor kliplarni <b>shu sahna xabariga javob (reply)</b> qilib "
+        "yuboring yoki panelda yuklang — qolganini (ovoz, montaj, sarlavha, muqova, yuklash) men qilaman.",
+        "🎬 <b>{name}</b>: новое видео — <b>{title}</b>\nПубликация: {when} (Ташкент) · {aspect}\n\n"
+        "Сделайте в Google Flow {n} клипа(ов): промпт каждой сцены ниже (нажмите, чтобы скопировать). Добавьте "
+        "изображения персонажа во Flow как «Ingredients». Готовые клипы отправьте <b>ответом (reply) на сообщение "
+        "сцены</b> или загрузите в панели — остальное (звук, монтаж, заголовок, обложка, загрузка) сделаю я.",
+        "🎬 <b>{name}</b>: new video — <b>{title}</b>\nGoes live: {when} (Tashkent) · {aspect}\n\n"
+        "Make {n} clips in Google Flow: each scene prompt is below (tap to copy). Add the character images in Flow "
+        "as “Ingredients”. Send finished clips <b>as a reply to the scene message</b> or upload them in the panel — "
+        "I'll do the rest (sound, edit, title, thumbnail, upload).",
+    ),
+    "n_flow_ref": (
+        "Qahramon namunasi {i} — Flow'da Ingredients sifatida qo'shing.",
+        "Образец персонажа {i} — добавьте во Flow как Ingredients.",
+        "Character reference {i} — add it in Flow as an Ingredient.",
+    ),
+    "n_flow_scene": (
+        "<b>Sahna {n}/{total}</b> · {dur} s\n<code>{prompt}</code>",
+        "<b>Сцена {n}/{total}</b> · {dur} с\n<code>{prompt}</code>",
+        "<b>Scene {n}/{total}</b> · {dur} s\n<code>{prompt}</code>",
+    ),
+    "n_flow_got": (
+        "✅ {n}-sahna qabul qilindi ({have}/{total}). Keyingisi: {next}-sahna.",
+        "✅ Сцена {n} принята ({have}/{total}). Следующая: сцена {next}.",
+        "✅ Scene {n} received ({have}/{total}). Next: scene {next}.",
+    ),
+    "n_flow_done": (
+        "✅ Hamma {total} ta klip keldi — video tayyorlanmoqda. Tayyor bo'lgach tasdiqlash uchun yuboraman.",
+        "✅ Все {total} клипа(ов) получены — собираю видео. Пришлю на одобрение, когда будет готово.",
+        "✅ All {total} clips received — building the video. I'll send it for approval when it's ready.",
+    ),
+    "n_flow_toobig": (
+        "Fayl 20 MB dan katta — Telegram bot uni qabul qilmaydi. Panelda yuklang.",
+        "Файл больше 20 МБ — бот Telegram его не принимает. Загрузите в панели.",
+        "The file is over 20 MB — Telegram bots can't receive it. Upload it in the panel.",
+    ),
+    "n_flow_noslot": (
+        "Bu klip qaysi videoga tegishli ekanini topa olmadim. Uni sahna xabariga javob (reply) qilib yuboring.",
+        "Не понял, к какому видео относится клип. Отправьте его ответом (reply) на сообщение сцены.",
+        "I couldn't tell which video this clip belongs to. Send it as a reply to the scene message.",
+    ),
+    "n_flow_timeout": (
+        "⌛ {name}: Flow kliplari vaqtida kelmadi ({when}) — video o'tkazildi.",
+        "⌛ {name}: клипы Flow не пришли вовремя ({when}) — видео пропущено.",
+        "⌛ {name}: Flow clips did not arrive in time ({when}) — video skipped.",
+    ),
+    "n_dna_ready": (
+        "🧬 <b>{name}</b>: kanalni o'rganib chiqdim.\n{summary}\n\nSozlamalar moslandi: tasvir — {mode}, hikoya ovozi — {voice}. Panelda o'zgartirishingiz mumkin.",
+        "🧬 <b>{name}</b>: я изучил канал.\n{summary}\n\nНастройки подстроены: визуал — {mode}, закадровый голос — {voice}. Можно изменить в панели.",
+        "🧬 <b>{name}</b>: I studied the channel.\n{summary}\n\nSettings adjusted: visuals — {mode}, narration — {voice}. You can change them in the panel.",
+    ),
     "n_late": (
         "⏰ {name}: video vaqtida tayyor bo'lmadi ({when}), o'tkazildi.",
         "⏰ {name}: видео не успело к сроку ({when}), пропущено.",
@@ -405,6 +460,46 @@ _D: dict[str, tuple[str, str, str]] = {
     ),
     "vm_veo": ("AI video — Veo (pullik)", "AI-видео — Veo (платно)", "AI video — Veo (paid)"),
     "vm_image": ("Rasmlar (bepul)", "Картинки (бесплатно)", "Images (free)"),
+    "vm_flow": (
+        "Google Flow — kliplarni o'zingiz yaratasiz (bepul)",
+        "Google Flow — клипы делаете вы (бесплатно)",
+        "Google Flow — you make the clips (free)",
+    ),
+    "vm_veo_hint": (
+        "Byudjet ruxsat bermasa (oylik limit 0), avtomatik Google Flow rejimiga o'tadi.",
+        "Если бюджет не позволяет (лимит 0), автоматически переходит в режим Google Flow.",
+        "If the budget doesn't allow it (cap 0), it switches to Google Flow automatically.",
+    ),
+    "voiceover_on": ("Hikoya ovozi (diktor)", "Закадровый голос", "Narration (voice-over)"),
+    "captions_on": ("Ekrandagi subtitr", "Субтитры на экране", "On-screen captions"),
+    "dna_title": ("Kanal DNK", "ДНК канала", "Channel DNA"),
+    "dna_none": (
+        "Kanal hali o'rganilmagan. Agent videolaringizni ko'rib, qahramon, uslub, ovoz va formatni o'rganadi.",
+        "Канал ещё не изучен. Агент посмотрит ваши видео и изучит персонажа, стиль, звук и формат.",
+        "The channel hasn't been studied yet. The agent watches your videos and learns the character, style, sound and format.",
+    ),
+    "dna_run": ("Kanalni o'rganish", "Изучить канал", "Study the channel"),
+    "dna_rerun": ("Qayta o'rganish", "Изучить заново", "Re-study"),
+    "dna_running": ("O'rganilmoqda… (2–4 daqiqa)", "Изучаю… (2–4 минуты)", "Studying… (2–4 minutes)"),
+    "dna_character": ("Qahramon", "Персонаж", "Character"),
+    "dna_style": ("Uslub", "Стиль", "Style"),
+    "dna_audio": ("Ovoz", "Звук", "Sound"),
+    "dna_narr_yes": ("diktor ovozi bor", "есть закадровый голос", "has narration"),
+    "dna_narr_no": ("diktor yo'q", "без закадрового голоса", "no narration"),
+    "dna_when": ("O'rganilgan: {d}", "Изучено: {d}", "Studied: {d}"),
+    "flow_title": ("Google Flow kliplari", "Клипы Google Flow", "Google Flow clips"),
+    "flow_hint": (
+        "Har bir prompt bilan Flow'da klip yarating (qahramon rasmlarini Ingredients sifatida qo'shing), keyin shu yerga yuklang yoki Telegram'da sahna xabariga javob qilib yuboring.",
+        "Сделайте клип во Flow по каждому промпту (добавьте изображения персонажа как Ingredients), затем загрузите сюда или ответьте на сообщение сцены в Telegram.",
+        "Make a clip in Flow for each prompt (add the character images as Ingredients), then upload it here or reply to the scene message in Telegram.",
+    ),
+    "flow_scene": ("Sahna {n} · {d} s", "Сцена {n} · {d} с", "Scene {n} · {d} s"),
+    "flow_copy": ("Nusxalash", "Копировать", "Copy"),
+    "flow_copied": ("Nusxalandi", "Скопировано", "Copied"),
+    "flow_upload": ("Klip yuklash", "Загрузить клип", "Upload clip"),
+    "flow_replace": ("Almashtirish", "Заменить", "Replace"),
+    "flow_have": ("Klip bor", "Клип есть", "Clip received"),
+    "flow_refs": ("Qahramon namunalari", "Образцы персонажа", "Character references"),
     "short_len": ("Short uzunligi, soniya", "Длина Short, сек", "Short length, s"),
     "long_len": ("Long uzunligi, soniya", "Длина Long, сек", "Long length, s"),
     "competitors": (

@@ -75,8 +75,13 @@ class ChannelConfig(BaseModel):
     category_id: str = "27"  # 27 Education, 28 Science & Tech, 24 Entertainment, 22 People & Blogs
     editor: Literal["builtin", "montaj_pro"] = "builtin"
     montaj: MontajStyle = Field(default_factory=MontajStyle)
-    # veo = AI footage (paid Veo), motion = free animated code/text scenes, image = still images
-    visual_mode: Literal["veo", "motion", "image"] = "motion"
+    # veo = AI footage (paid Veo; falls back to flow when the budget refuses), motion = free animated
+    # code/text scenes, image = still images, flow = owner makes clips in Google Flow from our prompts
+    visual_mode: Literal["veo", "motion", "image", "flow"] = "motion"
+    voiceover: bool = True  # False = no narration (e.g. ASMR cooking); clip audio is kept
+    captions: bool = True  # burned-in word captions
+    # Channel DNA: what the agent learned by watching the channel (character, style, audio, format)
+    dna: dict = Field(default_factory=dict)
     competitors: list[str] = Field(default_factory=list)  # @handles or UC... ids
     schedule: ScheduleConfig = Field(default_factory=ScheduleConfig)
     budget: BudgetConfig = Field(default_factory=BudgetConfig)

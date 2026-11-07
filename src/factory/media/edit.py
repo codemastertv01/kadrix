@@ -6,8 +6,34 @@ from factory.media import ffmpeg
 from factory.media.specs import FPS
 
 
-def normalize_clip(src: Path, dur: float, size: tuple[int, int], out: Path, zoom: bool = True) -> Path:
-    """Scale/crop to frame, loop or trim to exact scene length, light zoom for Veo footage."""
+def normalize_clip(
+    src: Path, dur: float, size: tuple[int, int], out: Path, zoom: bool = True, audio_out: Path | None = None
+) -> Path:
+    """Scale/crop to frame, loop or trim to exact scene length, light zoom for Veo footage.
+    audio_out: also keep the clip's own sound (trimmed/looped to the scene), silence if it has none."""
+    if audio_out is not None:
+        has_audio = any(st["codec_type"] == "audio" for st in ffmpeg.probe(src)["streams"])
+        if has_audio:
+            ffmpeg.run(
+                [
+                    "-stream_loop",
+                    "-1",
+                    "-i",
+                    str(src),
+                    "-vn",
+                    "-t",
+                    f"{dur:.3f}",
+                    "-ar",
+                    "44100",
+                    "-ac",
+                    "2",
+                    str(audio_out),
+                ]
+            )
+        else:
+            from factory.media.audio import silence
+
+            silence(dur, audio_out)
     w, h = size
     vf = f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},fps={FPS}"
     if zoom:  # gentle 4% push-in over the scene

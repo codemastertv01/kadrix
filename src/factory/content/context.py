@@ -6,6 +6,23 @@ from factory.media.voices import LANGUAGES
 from factory.timeutil import fmt_local
 
 
+def dna_brief(dna: dict[str, Any]) -> dict[str, Any]:
+    """What the writers need from the channel DNA (keeps prompts small)."""
+    if not dna:
+        return {}
+    ch = dna.get("character") or {}
+    return {
+        "character": {k: ch.get(k) for k in ("present", "name", "prompt", "personality", "voice")}
+        if ch.get("present")
+        else None,
+        "visual_style": dna.get("visual_style"),
+        "audio": dna.get("audio"),
+        "format": dna.get("format"),
+        "titles": dna.get("titles"),
+        "topics": dna.get("topics"),
+    }
+
+
 def slot_context(cfg: ChannelConfig, slot: PublishSlot) -> dict[str, Any]:
     target = cfg.short_target_s if slot.format == "short" else cfg.long_target_s
     lang = cfg.language
@@ -24,8 +41,11 @@ def slot_context(cfg: ChannelConfig, slot: PublishSlot) -> dict[str, Any]:
                 "audience",
                 "learnings",
                 "visual_mode",
+                "voiceover",
+                "captions",
             }
         ),
+        "dna": dna_brief(cfg.dna),
         "slot": {
             "id": slot.id,
             "format": slot.format,

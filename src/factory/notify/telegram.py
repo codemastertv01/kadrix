@@ -108,6 +108,17 @@ class TelegramClient:
     def get_me(self) -> dict:
         return self._call("getMe", {})
 
+    def download_file(self, file_id: str, out: Path) -> Path:
+        """Bot API download (Telegram limit: 20 MB per file)."""
+        info = self._call("getFile", {"file_id": file_id})
+        url = f"https://api.telegram.org/file/bot{self.token}/{info['file_path']}"
+        try:
+            with urllib.request.urlopen(url, timeout=300) as r:
+                out.write_bytes(r.read())
+        except Exception as e:  # noqa: BLE001
+            raise TelegramError(f"Telegram fayl yuklanmadi: {type(e).__name__}") from None
+        return out
+
     def answer_callback(self, callback_id: str, text: str) -> None:
         if self.enabled:
             self._call("answerCallbackQuery", {"callback_query_id": callback_id, "text": text})

@@ -42,6 +42,18 @@ STEPS = [
 ]
 
 
+class AwaitingClips(RuntimeError):
+    """Flow mode: the owner still has to make these scene clips in Google Flow."""
+
+    def __init__(self, scenes: list[int]):
+        super().__init__(f"Flow kliplari kutilmoqda: {scenes}")
+        self.scenes = scenes
+
+
+def flow_clip(d: Path, n: int) -> Path:
+    return d / "clips" / f"flow_{n:02d}.mp4"
+
+
 class QAFailed(RuntimeError):
     def __init__(self, reasons: list[str]):
         super().__init__("; ".join(reasons))
@@ -116,12 +128,25 @@ class Production:
         clips = self.dir / "clips"
         clips.mkdir(exist_ok=True)
         veo = VeoClient(self.slot.channel_id)
+        refs = self._ref_images()
+        character = bool((self.cfg.dna.get("character") or {}).get("present"))
+        missing: list[int] = []
         for sc in sb["scenes"]:
             n, dur = sc["n"], float(sc["duration_s"])
             norm = clips / f"norm_{n:02d}.mp4"
             if norm.exists():
                 continue
             used = sc["kind"]
+            if used == "flow" or (used == "veo" and flow_clip(self.dir, n).exists()):
+                src = flow_clip(self.dir, n)
+                if not src.exists():
+                    missing.append(n)
+                    continue
+                edit.normalize_clip(
+                    src, dur, self.size, norm, zoom=False, audio_out=clips / f"ca_{n:02d}.wav"
+                )
+                sc["kind_used"] = "flow"
+                continue
             if used == "motion":
                 motion.render_scene(
                     sc.get("motion") or {"type": "title", "title": sc["on_screen_text"]}, self.size, dur, norm
@@ -129,6 +154,13 @@ class Production:
             if used == "veo":
                 raw = clips / f"veo_{n:02d}.mp4"
                 try:
+                    if (
+                        not raw.exists()
+                        and get_settings().dry_run
+                        and (character or get_settings().youtube_upload)
+                    ):
+                        # DRY_RUN would make a test-pattern clip; a real channel gets a Flow request instead
+                        raise PaidCallRefused("DRY_RUN")
                     if not raw.exists():
                         veo.generate(
                             sc["visual_prompt"],
@@ -137,9 +169,17 @@ class Production:
                             raw,
                             label=sc["on_screen_text"],
                             duration_s=min(dur, 8.0),
+                            reference_images=refs,
                         )
-                    edit.normalize_clip(raw, dur, self.size, norm, zoom=True)
+                    edit.normalize_clip(
+                        raw, dur, self.size, norm, zoom=not character, audio_out=clips / f"ca_{n:02d}.wav"
+                    )
                 except PaidCallRefused as e:
+                    if character or self.cfg.visual_mode == "veo":
+                        log.info("scene %d: Veo ruxsat etilmadi -> Google Flow (%s)", n, e)
+                        sc["kind"] = "flow"
+                        missing.append(n)
+                        continue
                     log.info("scene %d: Veo o'rniga rasm (%s)", n, e)
                     used = "image"
             if used == "image":
@@ -150,6 +190,18 @@ class Production:
                 images.image_to_clip(img, dur, self.size, norm, zoom_in=n % 2 == 1)
             sc["kind_used"] = used
         _save(self.dir / "storyboard.json", sb)
+        if missing:
+            raise AwaitingClips(missing)
+
+    def _ref_images(self) -> list[Path]:
+        from factory.analysis.dna import ref_images
+
+        return ref_images(self.slot.channel_id)
+
+    def flow_status(self) -> tuple[list[int], list[int]]:
+        """(scenes needing a Flow clip, scenes still missing one)."""
+        need = [sc["n"] for sc in self.storyboard()["scenes"] if sc["kind"] == "flow"]
+        return need, [n for n in need if not flow_clip(self.dir, n).exists()]
 
     def step_voice(self) -> None:
         if (self.dir / "voice.wav").exists() and (self.dir / "words.json").exists():
@@ -159,6 +211,12 @@ class Production:
         parts, words, t = [], [], 0.0
         for sc in self.storyboard()["scenes"]:
             dur = float(sc["duration_s"])
+            if not self.cfg.voiceover or not sc["voiceover"].strip():
+                wav = work / f"vo_{sc['n']:02d}.wav"
+                audio.silence(dur, wav)
+                parts.append(wav)
+                t += dur
+                continue
             wav, w = tts.scene_voice(
                 sc["voiceover"],
                 dur,
@@ -232,8 +290,8 @@ class Production:
     def step_captions(self) -> None:
         if (self.dir / "captions.ass").exists() or self.montaged():
             return
-        words = _load(self.dir / "words.json")
-        if not get_settings().dry_run:
+        words = _load(self.dir / "words.json") if self.cfg.captions else []
+        if words and not get_settings().dry_run:
             words = subtitles.whisper_align(self.dir / "voice.wav", words, self.cfg.language)
         subtitles.write_srt(words, self.dir / "captions.srt")
         subtitles.write_ass(words, self.dir / "captions.ass", self.size)
@@ -242,15 +300,24 @@ class Production:
         out = self.dir / "audio.wav"
         if not out.exists() and not self.montaged():
             music = audio.pick_music(get_settings().music_dir, self.slot.id)
-            total = sum(float(sc["duration_s"]) for sc in self.storyboard()["scenes"])
-            audio.mix_and_normalize(self.dir / "voice.wav", music, total, out)
+            scenes = self.storyboard()["scenes"]
+            total = sum(float(sc["duration_s"]) for sc in scenes)
+            bed = None
+            beds = [self.dir / "clips" / f"ca_{sc['n']:02d}.wav" for sc in scenes]
+            if any(b.exists() for b in beds):  # keep the clips' own sound (ASMR, Veo/Flow audio)
+                for sc, b in zip(scenes, beds, strict=True):
+                    if not b.exists():
+                        audio.silence(float(sc["duration_s"]), b)
+                bed = edit.concat_audio(beds, self.dir / "clip_audio.wav")
+            audio.mix_and_normalize(
+                self.dir / "voice.wav", music, total, out, bed=bed, narration=self.cfg.voiceover
+            )
 
     def step_render(self) -> None:
         out = self.dir / "final.mp4"
         if not out.exists():
-            edit.final_render(
-                self.dir / "video_raw.mp4", self.dir / "audio.wav", self.dir / "captions.ass", out
-            )
+            ass = self.dir / "captions.ass" if self.cfg.captions else None
+            edit.final_render(self.dir / "video_raw.mp4", self.dir / "audio.wav", ass, out)
 
     def step_qa(self) -> None:
         qa_path = self.dir / "qa.json"
@@ -310,7 +377,7 @@ class Production:
                 try:
                     getattr(self, f"step_{name}")()
                     break
-                except QAFailed:
+                except (QAFailed, AwaitingClips):
                     raise
                 except Exception as e:  # noqa: BLE001
                     log.warning("%s/%s urinish %d xato: %s", self.slot.id, name, attempt, e)

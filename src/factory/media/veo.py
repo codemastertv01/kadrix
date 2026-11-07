@@ -26,6 +26,7 @@ class VeoClient:
         out: Path,
         label: str = "",
         duration_s: float = CLIP_S,
+        reference_images: list[Path] | None = None,
     ) -> Path:
         if self.s.dry_run:
             return fake_clip(out, size, duration_s, label or prompt[:40])
@@ -35,11 +36,16 @@ class VeoClient:
         from google.genai import types
 
         client = genai.Client(api_key=self.s.gemini_api_key)
-        op = client.models.generate_videos(
-            model=self.s.veo_model,
-            prompt=prompt,
-            config=types.GenerateVideosConfig(aspect_ratio=aspect, number_of_videos=1),
-        )
+        cfg = types.GenerateVideosConfig(aspect_ratio=aspect, number_of_videos=1)
+        if reference_images:  # keep the channel character consistent (Veo 3.1 "ingredients")
+            cfg.reference_images = [
+                types.VideoGenerationReferenceImage(
+                    image=types.Image.from_file(location=str(p), mime_type="image/jpeg"),
+                    reference_type=types.VideoGenerationReferenceType.ASSET,
+                )
+                for p in reference_images[:3]
+            ]
+        op = client.models.generate_videos(model=self.s.veo_model, prompt=prompt, config=cfg)
         deadline = time.time() + 900
         while not op.done:
             if time.time() > deadline:

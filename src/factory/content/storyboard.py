@@ -21,6 +21,17 @@ def make_storyboard(
     )
     if economy:
         rules += " ECONOMY MODE: all scenes kind=image (no Veo)."
+    dna = ctx.get("dna") or {}
+    if mode in ("veo", "flow") and fmt == "short":
+        rules = "Short 9:16: every scene kind=veo, each scene <= 8 s."
+    if dna.get("character"):
+        rules += (
+            " CHANNEL CHARACTER: the recurring character (dna.character.prompt) appears in most scenes; "
+            "describe only action, framing and props in visual_prompt — the character description and "
+            "style suffix are added automatically, do not paraphrase them."
+        )
+    if not ctx["channel"].get("voiceover", True):
+        rules += " NO NARRATION: voiceover must be an empty string in every scene; tell the story visually."
     if mode == "motion":
         rules = (
             "MOTION MODE (free animated scenes, no AI footage): every scene kind=motion with a "
@@ -40,29 +51,61 @@ def make_storyboard(
         context=dict(ctx, script=script),
         fake=lambda: _fake(ctx, script, economy),
     )
-    res = normalize(res, fmt, economy, mode)
+    res = normalize(res, fmt, economy, mode, dna=dna, voiceover=ctx["channel"].get("voiceover", True))
     (out_dir / "storyboard.json").write_text(json.dumps(res, ensure_ascii=False, indent=2), "utf-8")
     return res
 
 
-def normalize(sb: dict[str, Any], fmt: str, economy: bool, mode: str = "veo") -> dict[str, Any]:
+def compose_prompt(scene_prompt: str, dna: dict[str, Any] | None) -> str:
+    """Character bible + scene action + channel style suffix, so every clip shows the same character."""
+    dna = dna or {}
+    ch = dna.get("character") or {}
+    suffix = ((dna.get("visual_style") or {}).get("prompt_suffix") or "").strip()
+    parts = []
+    if ch.get("prompt") and ch["prompt"][:40] not in scene_prompt:
+        parts.append(ch["prompt"].rstrip(". "))
+    parts.append(scene_prompt.rstrip(". "))
+    if suffix and suffix[:30] not in scene_prompt:
+        parts.append(suffix.rstrip(". "))
+    return ". ".join(parts) + "."
+
+
+def normalize(
+    sb: dict[str, Any],
+    fmt: str,
+    economy: bool,
+    mode: str = "veo",
+    dna: dict[str, Any] | None = None,
+    voiceover: bool = True,
+) -> dict[str, Any]:
     veo_total = 0.0
+    character = bool((dna or {}).get("character"))
     for i, sc in enumerate(sb["scenes"], 1):
         sc["n"] = i
-        if mode == "motion" or sc.get("kind") == "motion":
+        if not voiceover:
+            sc["voiceover"] = ""
+        if mode == "motion" or (sc.get("kind") == "motion" and mode != "flow"):
             sc["kind"] = "motion"
             sc.setdefault("motion", {"type": "title", "title": sc.get("on_screen_text", "")})
             sc["realistic"] = False
+            continue
+        if dna:
+            sc.setdefault("action", sc["visual_prompt"])  # what happens in this scene (shown first in UI)
+            sc["visual_prompt"] = compose_prompt(sc["visual_prompt"], dna)
+        if mode == "flow":  # owner makes the clip in Google Flow from this prompt
+            sc["kind"] = "flow"
+            sc["duration_s"] = min(float(sc["duration_s"]), 8.0)
+            sc.setdefault("realistic", False)
             continue
         if mode == "image":
             sc["kind"], sc["realistic"] = "image", False
             continue
         kind = sc.get("kind") or ("veo" if fmt == "short" else "image")
-        if economy:
+        if economy and not character:  # character channels keep veo -> Flow fallback, never stills
             kind = "image"
         if kind == "veo":
             sc["duration_s"] = min(float(sc["duration_s"]), 8.0)
-            if fmt == "long" and veo_total + sc["duration_s"] > VEO_MAX_LONG_S:
+            if fmt == "long" and veo_total + sc["duration_s"] > VEO_MAX_LONG_S and not character:
                 kind = "image"
             else:
                 veo_total += sc["duration_s"]

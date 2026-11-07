@@ -14,10 +14,10 @@ from sqlmodel import select
 
 from factory import budget
 from factory.channel_config import load_config
-from factory.db import AlertLog, PublishSlot, session
+from factory.db import AlertLog, PublishSlot, kv_get, kv_set, session
 from factory.notify.events import notify_event
 from factory.notify.telegram import notify, notify_channel
-from factory.pipeline import Production, QAFailed, get_slot, save_slot
+from factory.pipeline import AwaitingClips, Production, QAFailed, get_slot, save_slot
 from factory.publish.approval import poll_telegram, send_for_review
 from factory.publish.publisher import publish_slot
 from factory.schedule.slots import regenerate
@@ -26,6 +26,15 @@ from factory.timeutil import fmt_local, utcnow
 
 log = logging.getLogger("factory")
 LEAD = {"short": timedelta(hours=6), "long": timedelta(hours=24)}
+FLOW_LEAD = timedelta(hours=30)  # the owner needs time to make clips in Google Flow
+
+
+def lead_for(cfg, fmt: str) -> timedelta:
+    """Flow-made videos are prepared a day ahead (veo without a budget also ends up in Flow)."""
+    flowish = cfg.visual_mode == "flow" or (cfg.visual_mode == "veo" and cfg.budget.monthly_cap_usd <= 0)
+    return max(LEAD[fmt], FLOW_LEAD) if flowish else LEAD[fmt]
+
+
 MAX_ATTEMPTS = 3
 
 
@@ -129,6 +138,15 @@ def produce(slot: PublishSlot, economy: bool = False) -> None:
     prod = Production(slot)
     try:
         prod.run(on_step=lambda _n: save_slot(slot))
+    except AwaitingClips as e:
+        slot.status, slot.error = "awaiting", ""
+        save_slot(slot)
+        from factory.publish.flow import send_flow_request
+
+        if not kv_get(f"flowreq:{slot.id}"):
+            send_flow_request(slot.id, e.scenes)
+            kv_set(f"flowreq:{slot.id}", utcnow().isoformat())
+        return
     except QAFailed as e:
         slot.status, slot.error = "failed", "QA: " + str(e)[:500]
         save_slot(slot)
@@ -165,7 +183,18 @@ def advance(slot_id: str, lead: timedelta | None = None) -> str:
     slot = get_slot(slot_id)
     cfg = load_config(slot.channel_id)
     now = utcnow()
-    lead = lead or LEAD[slot.format]
+    lead = lead or lead_for(cfg, slot.format)
+    if slot.status == "awaiting":
+        if slot.publish_at - now <= timedelta(hours=1):
+            slot.status, slot.error = "skipped", "Flow kliplari kelmadi"
+            save_slot(slot)
+            notify_event(slot.channel_id, "flow_timeout", f"slot/{slot.id}", when=fmt_local(slot.publish_at))
+            return slot.status
+        _, missing = Production(slot).flow_status()
+        if missing:
+            return slot.status
+        slot.status = "producing"  # all clips arrived -> finish the video
+        save_slot(slot)
     if slot.status in ("planned", "producing") and slot.publish_at - now <= lead:
         if slot.publish_at <= now:
             slot.status, slot.error = "failed", "vaqt o'tib ketdi"
@@ -237,8 +266,8 @@ def run_due(lead_override_h: float | None = None) -> dict[str, int]:
         with session() as s:
             q = select(PublishSlot).where(
                 PublishSlot.channel_id.in_(channel_ids),
-                PublishSlot.status.in_(["planned", "producing", "review", "scheduled"]),
-                PublishSlot.publish_at < now + horizon,
+                PublishSlot.status.in_(["planned", "producing", "awaiting", "review", "scheduled"]),
+                PublishSlot.publish_at < now + max(horizon, FLOW_LEAD),
             )
             ids = [x.id for x in s.exec(q.order_by(PublishSlot.publish_at))]
         for sid in ids:

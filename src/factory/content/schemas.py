@@ -55,7 +55,7 @@ SCENE = {
         "visual_prompt": {"type": "string", "minLength": 5},
         "voiceover": {"type": "string"},
         "on_screen_text": {"type": "string"},
-        "kind": {"enum": ["veo", "image", "motion"]},
+        "kind": {"enum": ["veo", "image", "motion", "flow"]},
         "motion": {
             "type": "object",
             "required": ["type"],
@@ -112,4 +112,73 @@ POLICY = {
     "type": "object",
     "required": ["pass", "issues"],
     "properties": {"pass": {"type": "boolean"}, "issues": {"type": "array", "items": {"type": "string"}}},
+}
+
+DNA = {
+    "type": "object",
+    "required": ["summary", "character", "visual_style", "audio", "format", "titles", "topics", "recommend"],
+    "properties": {
+        "summary": {"type": "string"},
+        "character": {
+            "type": "object",
+            "required": ["present"],
+            "properties": {
+                "present": {"type": "boolean"},
+                "name": {"type": "string"},
+                "prompt": {"type": "string"},
+                "personality": {"type": "string"},
+                "voice": {"type": "string"},
+                "best_frames": {"type": "array", "items": {"type": "string"}},
+            },
+        },
+        "visual_style": {
+            "type": "object",
+            "required": ["medium", "prompt_suffix"],
+            "properties": {
+                "medium": {"type": "string"},
+                "setting": {"type": "string"},
+                "palette": {"type": "string"},
+                "camera": {"type": "string"},
+                "prompt_suffix": {"type": "string"},
+            },
+        },
+        "audio": {
+            "type": "object",
+            "required": ["narration"],
+            "properties": {
+                "narration": {"type": "boolean"},
+                "voice_style": {"type": "string"},
+                "music": {"type": "string"},
+                "sfx": {"type": "string"},
+                "language": {"type": "string"},
+            },
+        },
+        "format": {
+            "type": "object",
+            "properties": {
+                "short_len_s": {"type": "number"},
+                "scenes_per_short": {"type": "integer"},
+                "captions": {"type": "boolean"},
+                "text_overlays": {"type": "boolean"},
+                "structure": {"type": "string"},
+            },
+        },
+        "titles": {
+            "type": "object",
+            "properties": {
+                "pattern": {"type": "string"},
+                "examples": {"type": "array", "items": {"type": "string"}},
+            },
+        },
+        "topics": {"type": "array", "items": {"type": "string"}},
+        "recommend": {
+            "type": "object",
+            "required": ["visual_mode", "voiceover", "captions"],
+            "properties": {
+                "visual_mode": {"enum": ["veo", "motion", "image", "flow"]},
+                "voiceover": {"type": "boolean"},
+                "captions": {"type": "boolean"},
+            },
+        },
+    },
 }

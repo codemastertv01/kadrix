@@ -79,7 +79,13 @@ nav.tabbar button.on svg.i { stroke-width: 2.4; }
   background: var(--surface-2); color: var(--muted); white-space: nowrap; }
 .chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .9; }
 .chip.plain::before { display: none; }
-.c-review { background: var(--gold-soft); color: var(--gold); }
+.c-review, .c-awaiting { background: var(--gold-soft); color: var(--gold); }
+.flow-scene { display: grid; gap: 10px; }
+.flow-scene .prompt { font: 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace; background: var(--surface-2); border-radius: var(--r-sm); padding: 10px 12px; white-space: pre-wrap; word-break: break-word; max-height: 9.5em; overflow: auto; }
+.refs { display: flex; gap: 8px; overflow-x: auto; }
+.refs img { height: 120px; border-radius: 12px; border: 1px solid var(--line); flex: none; }
+.dna dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; margin: 10px 0 0; font-size: 14px; }
+.dna dt { color: var(--muted); font-weight: 650; } .dna dd { margin: 0; }
 .c-scheduled, .c-published, .c-active, .c-ok { background: var(--ok-soft); color: var(--ok); }
 .c-failed, .c-blocked, .c-bad { background: var(--bad-soft); color: var(--bad); }
 .c-producing, .c-info { background: var(--info-soft); color: var(--info); }
@@ -447,6 +453,7 @@ async function Slot(sid) {
   if (s.media["final.mp4"]) top.append($(`<video controls playsinline preload="metadata" src="${s.media["final.mp4"]}" poster="${s.media["thumbnail.jpg"] || ""}"></video>`));
   top.append($(`<div><div class="h2">${esc(s.metadata?.title || s.title || (s.format === "short" ? "Short" : t("rule_long")))}</div><div class="row small" style="margin-top:8px">${statusChip(s.status)}<span class="muted num">${esc(s.publish_at)} · ${s.format === "short" ? "Short" : "Long"}</span></div></div>`));
   if (s.error) top.append($(`<div class="note warn small">${esc(s.error)}</div>`));
+  if (s.flow) v.append(FlowSection(sid, s.flow));
   const act = $(`<div class="stack"></div>`); top.append(act);
   const decide = (d, msg) => async (e) => busy(e.currentTarget, async () => { await api(`/api/slots/${sid}/decision`, { method: "POST", body: JSON.stringify({ decision: d }) }); toast(msg); replace(Slot, sid); });
   if (s.status === "review") {
@@ -465,6 +472,58 @@ async function Slot(sid) {
   if (s.metadata) v.append($(`<section><div class="sect">${esc(t("description"))}</div><div class="card"><pre class="doc">${esc(s.metadata.description)}</pre></div><div class="sect">${esc(t("tags"))}</div><div class="row" style="flex-wrap:wrap;gap:6px">${(s.metadata.tags || []).map((x) => `<span class="chip plain">${esc(x)}</span>`).join("")}</div></section>`));
   if (s.qa) v.append($(`<section><div class="sect">${esc(t("qa"))}</div><div class="card"><ul class="qa">${Object.entries(s.qa.checks || {}).map(([k, x]) => `<li class="${x.pass ? "p" : "f"}">${ic(x.pass ? "check" : "plus")}<span class="grow"><b>${esc(k)}</b> <span class="muted small">${esc(typeof x.detail === "string" ? x.detail : JSON.stringify(x.detail))}</span></span></li>`).join("")}</ul></div></section>`));
   if (s.script_md) v.append($(`<section><div class="sect">${esc(t("script"))}</div><div class="card"><pre class="doc">${esc(s.script_md)}</pre></div></section>`));
+}
+
+function FlowSection(sid, flow) {
+  const sec = $(`<section><div class="sect">${esc(t("flow_title"))}</div><div class="stack"></div></section>`);
+  const box = sec.querySelector(".stack");
+  box.append($(`<p class="small muted" style="margin:0 2px">${esc(t("flow_hint"))}</p>`));
+  if (flow.refs.length) box.append($(`<div class="card"><div class="small muted" style="font-weight:650;margin-bottom:8px">${esc(t("flow_refs"))}</div><div class="refs">${flow.refs.map((u) => `<img src="${esc(u)}" alt="" loading="lazy">`).join("")}</div></div>`));
+  for (const sc of flow.scenes) {
+    const c = $(`<div class="card flow-scene"><div class="row"><b class="grow">${esc(t("flow_scene", { n: sc.n, d: sc.duration_s }))}</b>${sc.have ? `<span class="chip c-ok">${esc(t("flow_have"))}</span>` : ""}</div>
+      ${sc.action ? `<div style="font-weight:600;line-height:1.4"></div>` : ""}<div class="prompt"></div><div class="row"><button class="btn sm grow" data-a="copy">${ic("text")}${esc(t("flow_copy"))}</button>
+      <label class="btn sm grow ${sc.have ? "" : "primary"}" style="cursor:pointer">${ic("plus")}${esc(t(sc.have ? "flow_replace" : "flow_upload"))}<input type="file" accept="video/*" hidden></label></div></div>`);
+    c.querySelector(".prompt").textContent = sc.prompt;
+    if (sc.action) c.querySelector(".prompt").previousElementSibling.textContent = sc.action;
+    c.querySelector('[data-a="copy"]').onclick = async () => { try { await navigator.clipboard.writeText(sc.prompt); toast(t("flow_copied")); } catch { const r = document.createRange(); r.selectNodeContents(c.querySelector(".prompt")); getSelection().removeAllRanges(); getSelection().addRange(r); } };
+    const input = c.querySelector("input");
+    input.onchange = () => {
+      const f = input.files[0]; if (!f) return;
+      busy(input.parentElement, async () => {
+        const r = await fetch(`/api/slots/${sid}/clips/${sc.n}`, { method: "PUT", body: f, headers: { "X-Telegram-Init-Data": tg?.initData || "", "X-Panel-Key": KEY } });
+        if (!r.ok) { let code = String(r.status); try { code = (await r.json()).detail || code; } catch {} throw new Error(T[code] || code); }
+        toast(t("flow_have")); replace(Slot, sid);
+      });
+    };
+    box.append(c);
+  }
+  return sec;
+}
+
+function DnaCard(cid, cfg) {
+  const d = cfg.dna || {};
+  const card = $(`<div class="card dna"><div class="row"><div class="h3 grow">${esc(t("dna_title"))}</div><button class="btn sm" id="dnab"></button></div><div id="dnabody"></div></div>`);
+  const body = card.querySelector("#dnabody"), btn = card.querySelector("#dnab");
+  const draw = (dna, status) => {
+    btn.textContent = t(status === "running" ? "dna_running" : dna && dna.summary ? "dna_rerun" : "dna_run");
+    btn.disabled = status === "running";
+    if (!dna || !dna.summary) { body.innerHTML = `<p class="small muted" style="margin:8px 0 0">${esc(status && status.startsWith("error") ? status : t("dna_none"))}</p>`; return; }
+    const ch = dna.character || {}, vs = dna.visual_style || {}, au = dna.audio || {};
+    body.innerHTML = `<p style="margin:10px 0 0">${esc(dna.summary)}</p><dl>
+      ${ch.present ? `<dt>${esc(t("dna_character"))}</dt><dd class="small">${esc(ch.prompt || "")}</dd>` : ""}
+      <dt>${esc(t("dna_style"))}</dt><dd class="small">${esc([vs.medium, vs.setting].filter(Boolean).join(" · "))}</dd>
+      <dt>${esc(t("dna_audio"))}</dt><dd class="small">${esc(t(au.narration ? "dna_narr_yes" : "dna_narr_no"))}${au.sfx ? " · " + esc(au.sfx) : ""}</dd></dl>
+      <p class="small muted" style="margin:10px 0 0">${esc(t("dna_when", { d: (dna.analyzed_at || "").slice(0, 10) }))}</p>`;
+  };
+  draw(d, null);
+  const poll = async () => {
+    const r = await api(`/api/channels/${cid}/dna`); draw(r.dna, r.status);
+    if (r.status === "running") setTimeout(() => card.isConnected && poll(), 6000);
+    else if (r.status === "done" && (r.dna || {}).analyzed_at !== d.analyzed_at) replace(Channel, cid, "settings");
+  };
+  btn.onclick = async () => { await api(`/api/channels/${cid}/dna`, { method: "POST" }); poll(); };
+  poll().catch(() => {});
+  return card;
 }
 
 function ScheduleTab(body, cid, cfg) {
@@ -550,7 +609,10 @@ async function SettingsTab(body, cid, cfg) {
     <label class="f">${esc(t("niche"))}</label><textarea id="niche" rows="2"></textarea>
     <label class="f">${esc(t("style"))}</label><textarea id="style" rows="2"></textarea>
     <label class="f">${esc(t("audience"))}</label><input id="aud">
-    <label class="f">${esc(t("visual_mode"))}</label><select id="vm"><option value="motion">${esc(t("vm_motion"))}</option><option value="veo">${esc(t("vm_veo"))}</option><option value="image">${esc(t("vm_image"))}</option></select>
+    <label class="f">${esc(t("visual_mode"))}</label><select id="vm"><option value="motion">${esc(t("vm_motion"))}</option><option value="veo">${esc(t("vm_veo"))}</option><option value="image">${esc(t("vm_image"))}</option><option value="flow">${esc(t("vm_flow"))}</option></select>
+    <div class="hint" id="vmhint" hidden>${esc(t("vm_veo_hint"))}</div>
+    <label class="switchrow" style="margin-top:12px;cursor:pointer"><input type="checkbox" id="vo" style="width:20px;height:20px"><span class="grow">${esc(t("voiceover_on"))}</span></label>
+    <label class="switchrow" style="cursor:pointer"><input type="checkbox" id="capt" style="width:20px;height:20px"><span class="grow">${esc(t("captions_on"))}</span></label>
     <div class="row"><div class="grow"><label class="f">${esc(t("short_len"))}</label><input id="st" type="number" min="10" max="180" inputmode="numeric"></div>
     <div class="grow"><label class="f">${esc(t("long_len"))}</label><input id="lt" type="number" min="120" max="1800" inputmode="numeric"></div></div>
     <label class="f">${esc(t("competitors"))}</label><input id="comp" placeholder="@channel1, @channel2">
@@ -598,6 +660,9 @@ async function SettingsTab(body, cid, cfg) {
     </div>
     <button class="btn primary block" id="save" style="margin-top:16px">${ic("check")}${esc(t("save"))}</button></div>`);
   const $f = (id) => f.querySelector("#" + id);
+  $f("vo").checked = cfg.voiceover !== false; $f("capt").checked = cfg.captions !== false;
+  const vmHint = () => { $f("vmhint").hidden = $f("vm").value !== "veo"; };
+  $f("vm").addEventListener("change", vmHint);
   $f("name").value = cfg.name; $f("niche").value = cfg.niche; $f("style").value = cfg.style; $f("aud").value = cfg.audience;
   $f("vm").value = cfg.visual_mode; $f("st").value = cfg.short_target_s; $f("lt").value = cfg.long_target_s; $f("comp").value = cfg.competitors.join(", ");
   if (isAdmin) $f("cap").value = cfg.budget.monthly_cap_usd;
@@ -636,6 +701,7 @@ async function SettingsTab(body, cid, cfg) {
     const lang = $f("lang").value;
     const data = { name: $f("name").value, niche: $f("niche").value, style: $f("style").value, audience: $f("aud").value, visual_mode: $f("vm").value,
       short_target_s: +$f("st").value, long_target_s: +$f("lt").value, competitors: $f("comp").value.split(",").map((x) => x.trim()).filter(Boolean),
+      voiceover: $f("vo").checked, captions: $f("capt").checked,
       language: lang, voice: $f("voice").value, voice_rate: $f("rate").value, category_id: $f("cat").value,
       seo_languages: [...seo].filter((c) => c !== lang), editor: $f("ed").value,
       montaj: { subs: $f("msubs").value, pack: $f("mpack").value, look: $f("mlook").value, transitions: $f("mtr").value,
@@ -644,7 +710,8 @@ async function SettingsTab(body, cid, cfg) {
     await api(`/api/channels/${cid}/config`, { method: "PUT", body: JSON.stringify({ data }) }); toast(t("saved"));
     Object.assign(cfg, data);
   });
-  body.append(f);
+  body.append(DnaCard(cid, cfg), f);
+  vmHint();
 
   body.append($(`<div class="sect">${esc(t("danger"))}</div>`));
   const ctl = $(`<div class="card"></div>`);

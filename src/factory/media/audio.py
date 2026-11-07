@@ -43,10 +43,39 @@ def measure_lufs(path: Path) -> float | None:
         return None
 
 
-def mix_and_normalize(voice: Path, music: Path | None, total_s: float, out: Path) -> Path:
-    """Voice + ducked music, then 2-pass loudnorm to -14 LUFS."""
+def silence(dur: float, out: Path) -> Path:
+    ffmpeg.run(["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-t", f"{dur:.3f}", str(out)])
+    return out
+
+
+def mix_and_normalize(
+    voice: Path,
+    music: Path | None,
+    total_s: float,
+    out: Path,
+    bed: Path | None = None,
+    narration: bool = True,
+) -> Path:
+    """Voice + ducked music (+ the clips' own sound as a bed), then 2-pass loudnorm to -14 LUFS.
+    Without narration the clip sound is the main track (ASMR / Veo / Flow audio)."""
     pre = out.with_name(out.stem + "_premix.wav")
-    if music:
+    if bed is not None:
+        bed_vol = 0.35 if narration else 1.0
+        inputs = ["-i", str(voice), "-i", str(bed)]
+        fc = (
+            "[0:a]aresample=44100,aformat=channel_layouts=stereo[v];"
+            f"[1:a]aresample=44100,volume={bed_vol}[b];"
+        )
+        mix = "[v][b]"
+        n = 2
+        if music:
+            inputs += ["-stream_loop", "-1", "-i", str(music)]
+            fc += "[2:a]aresample=44100,volume=0.18[m];"
+            mix += "[m]"
+            n = 3
+        fc += f"{mix}amix=inputs={n}:duration=first:normalize=0[a]"
+        args = [*inputs, "-filter_complex", fc, "-map", "[a]"]
+    elif music:
         fc = (
             "[1:a]aloop=loop=-1:size=2e9,volume=0.35,aresample=44100[m];"
             "[0:a]aresample=44100,asplit=2[v][vsc];"
