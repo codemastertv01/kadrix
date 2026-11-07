@@ -351,9 +351,17 @@ def panel(
         s.panel_key = secrets.token_urlsafe(24)
         set_env_value("PANEL_KEY", s.panel_key)
     port = s.panel_port
-    typer.secho(f"Kompyuterda oching: http://127.0.0.1:{port}/?key={s.panel_key}", fg="green")
+    typer.secho(f"Kompyuterda oching: http://127.0.0.1:{port}/app?key={s.panel_key}", fg="green")
+
+    if s.telegram_bot_token:
+        try:  # landing page "Start in Telegram" link
+            kv_set("bot_username", TelegramClient().get_me().get("username", ""))
+        except (TelegramError, OSError, AttributeError):
+            pass
 
     def publish(public: str) -> None:
+        typer.secho(f"Sayt: {public}/   Panel: {public}/app", fg="green")
+        public = public + "/app"
         kv_set("panel_url", public)
         tg = TelegramClient()
         if tg.token:

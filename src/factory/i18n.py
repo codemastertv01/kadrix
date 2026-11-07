@@ -537,6 +537,16 @@ _D: dict[str, tuple[str, str, str]] = {
         "В этом месяце: {n} / {m} видео",
         "This month: {n} / {m} videos",
     ),
+    "contact_email": (
+        "Aloqa email (sayt va maxfiylik siyosati)",
+        "Email для связи (сайт и политика)",
+        "Contact email (site and privacy policy)",
+    ),
+    "contact_email_hint": (
+        "Google verification uchun majburiy: Privacy Policy sahifasida ko'rsatiladi.",
+        "Обязательно для верификации Google: показывается в политике конфиденциальности.",
+        "Required for Google verification: shown on the Privacy Policy page.",
+    ),
     "admin_stats": ("Statistika", "Статистика", "Statistics"),
     "st_quota_today": ("YouTube kvota bugun", "Квота YouTube сегодня", "YouTube quota today"),
     "st_quota_hint": (
@@ -659,6 +669,11 @@ BASE_LANGS = [
     {"code": "ru", "name": "Русский"},
     {"code": "en", "name": "English"},
 ]
+
+
+from factory.i18n_landing import LANDING  # noqa: E402
+
+_D.update(LANDING)
 
 
 def languages() -> list[dict[str, str]]:

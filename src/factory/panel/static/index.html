@@ -231,7 +231,7 @@ table.plans input { padding: 8px; }
 const tg = window.Telegram?.WebApp;
 const qs = new URLSearchParams(location.search);
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
-if (qs.get("key")) { store.set("panel_key", qs.get("key")); history.replaceState(null, "", "/" + location.hash); }
+if (qs.get("key")) { store.set("panel_key", qs.get("key")); history.replaceState(null, "", location.pathname + location.hash); }
 const KEY = store.get("panel_key") || "";
 
 // ---------- theme ----------
@@ -902,10 +902,12 @@ async function AdminPlatform(body) {
     <label class="f">${esc(t("default_plan"))}</label><select id="dp">${plans.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select>
     <label class="f">${esc(t("oauth_mode"))}</label><select id="om"><option value="testing">${esc(t("oauth_testing"))}</option><option value="production">${esc(t("oauth_production"))}</option></select>
     <label class="f">${esc(t("support_contact"))}</label><input id="sc" placeholder="@support">
+    <label class="f">${esc(t("contact_email"))}</label><input id="ce" type="email" inputmode="email" placeholder="support@example.com">
+    <div class="hint">${esc(t("contact_email_hint"))}</div>
     <button class="btn primary block" id="sv" style="margin-top:16px">${esc(t("save"))}</button></div>`);
-  f.querySelector("#rm").value = s.registration_mode; f.querySelector("#dp").value = s.default_plan; f.querySelector("#om").value = s.oauth_mode; f.querySelector("#sc").value = s.support_contact;
+  f.querySelector("#rm").value = s.registration_mode; f.querySelector("#dp").value = s.default_plan; f.querySelector("#om").value = s.oauth_mode; f.querySelector("#sc").value = s.support_contact; f.querySelector("#ce").value = s.contact_email || "";
   f.querySelector("#sv").onclick = (e) => busy(e.currentTarget, async () => {
-    await api("/api/admin/settings", { method: "PUT", body: JSON.stringify({ registration_mode: f.querySelector("#rm").value, default_plan: f.querySelector("#dp").value, oauth_mode: f.querySelector("#om").value, support_contact: f.querySelector("#sc").value }) });
+    await api("/api/admin/settings", { method: "PUT", body: JSON.stringify({ registration_mode: f.querySelector("#rm").value, default_plan: f.querySelector("#dp").value, oauth_mode: f.querySelector("#om").value, support_contact: f.querySelector("#sc").value, contact_email: f.querySelector("#ce").value.trim() }) });
     toast(t("saved"));
   });
   body.append(f);

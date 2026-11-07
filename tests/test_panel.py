@@ -132,7 +132,25 @@ def test_media_requires_signature(client, tmp_path):
 
 
 def test_index_served(client):
-    assert "telegram-web-app.js" in client.get("/").text
+    assert "telegram-web-app.js" in client.get("/app").text
+    r = client.get("/?key=abc", follow_redirects=False)
+    assert r.status_code == 307 and r.headers["location"] == "/app?key=abc"
+
+
+def test_landing_and_legal_pages(client):
+    uz = client.get("/?lang=uz").text
+    assert "Siz faqat tasdiqlaysiz" in uz and "{{" not in uz and 'href="/privacy?lang=uz"' in uz
+    client.cookies.clear()
+    assert "Вы только одобряете" in client.get("/", headers={"Accept-Language": "ru-RU,ru;q=0.9"}).text
+    assert "You just approve" in client.get("/?lang=en").text
+    assert client.cookies.get("lang") == "en"
+    for path in ("/privacy", "/terms"):
+        for lang in ("uz", "ru", "en"):
+            r = client.get(f"{path}?lang={lang}")
+            assert r.status_code == 200 and "{" + "contact}" not in r.text
+    p = client.get("/privacy?lang=en").text
+    assert "Limited Use" in p and "youtube.upload" in p and "youtube.com/t/terms" in p
+    assert "myaccount.google.com/permissions" in p
 
 
 def test_pause_resume_delete(client, tmp_path):

@@ -31,7 +31,7 @@ def default_plan() -> str:
 
 
 def set_platform_setting(key: str, value: str) -> None:
-    if key not in ("registration_mode", "default_plan", "oauth_mode", "support_contact"):
+    if key not in ("registration_mode", "default_plan", "oauth_mode", "support_contact", "contact_email"):
         raise ValueError(key)
     kv_set(key, value)
 

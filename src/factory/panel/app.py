@@ -9,8 +9,8 @@ from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Query
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi import Cookie, Depends, FastAPI, Header, HTTPException, Query, Request
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from pydantic import BaseModel
 from sqlmodel import func, select
 
@@ -164,9 +164,151 @@ def _user_dict(u: User) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------- pages
+SITE_LANGS = ("uz", "ru", "en")
+
+
+def _site_lang(lang: str | None, cookie: str | None, accept: str | None) -> str:
+    for cand in (lang, cookie):
+        if cand in SITE_LANGS:
+            return cand
+    for part in (accept or "").split(","):
+        code = part.split(";")[0].strip().lower()[:2]
+        if code in SITE_LANGS:
+            return code
+        if code in ("kk", "ky", "tg", "be", "uk"):
+            return "ru"
+    return "uz"
+
+
+def _bot_url() -> str:
+    """Bot link from kv (set at panel startup); never calls Telegram during a page request."""
+    name = kv_get("bot_username")
+    return f"https://t.me/{name}" if name else "/app"
+
+
+WEEK = {
+    "uz": ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"],
+    "ru": ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"],
+    "en": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+}
+
+
+def _plans_html(lang: str) -> str:
+    import html as h
+
+    from factory.i18n import t
+    from factory.users import list_plans
+
+    check = '<svg class="i"><use href="#i-check"/></svg>'
+    plans = list_plans(include_inactive=False)
+    bot, cta = h.escape(_bot_url()), h.escape(t("lp_cta", lang))
+    out = []
+    for i, p in enumerate(plans):
+        if p.price_uzs <= 0 and p.price_usd <= 0:
+            price = ("$0" if lang == "en" else "0 " + ("so'm" if lang == "uz" else "сум")) + (
+                f"<small>{h.escape(t('lp_free', lang))}</small>"
+            )
+            alt = ""
+        elif lang == "en" and p.price_usd > 0:
+            price = f"${p.price_usd:g}<small>{h.escape(t('lp_per_month', lang))}</small>"
+            alt = f"{p.price_uzs:,.0f} UZS".replace(",", " ") if p.price_uzs else ""
+        else:
+            cur = "so'm" if lang == "uz" else "сум"
+            price = (
+                f"{p.price_uzs:,.0f}".replace(",", " ")
+                + f" {cur}<small>{h.escape(t('lp_per_month', lang))}</small>"
+            )
+            alt = f"${p.price_usd:g}" if p.price_usd else ""
+        ch = t("lp_pl_channel1", lang) if p.max_channels == 1 else t("lp_pl_channels", lang, n=p.max_channels)
+        items = [ch, t("lp_pl_videos", lang, n=p.max_videos_month), t("lp_pl_free_mode", lang)]
+        if p.allow_veo:
+            items.append(t("lp_pl_veo", lang))
+        feat = " feat" if len(plans) >= 3 and i == 1 else ""
+        out.append(
+            f'<div class="plan rv{feat}"><h3>{h.escape(p.name)}</h3><div class="price num">{price}</div>'
+            + (f'<div class="alt num">{h.escape(alt)}</div>' if alt else "")
+            + "<ul>"
+            + "".join(f"<li>{check}{h.escape(x)}</li>" for x in items)
+            + "</ul>"
+            + f'<a class="btn{" primary" if feat else ""}" href="{bot}" rel="noopener">{cta}</a></div>'
+        )
+    return "".join(out)
+
+
+def _landing(lang: str) -> str:
+    import html as h
+    import re as _re
+
+    from factory.i18n import t
+
+    tpl = (STATIC / "landing.html").read_text("utf-8")
+    email, tgc = kv_get("contact_email"), kv_get("support_contact")
+    contact = ""
+    if email:
+        contact = f'<a href="mailto:{h.escape(email)}">{h.escape(email)}</a>'
+    elif tgc:
+        contact = f'<a href="https://t.me/{h.escape(tgc.lstrip("@"))}">{h.escape(t("lp_contact", lang))}</a>'
+    days = WEEK[lang]
+    week = "".join(
+        f'<div class="{"on" if i < 5 else ""}">{d}<b class="num">{"18:00" if i < 5 else "12:00"}</b></div>'
+        for i, d in enumerate(days)
+    )
+    langs = "".join(
+        f'<a href="/?lang={c}" hreflang="{c}"{' aria-current="true"' if c == lang else ""}>{c.upper()}</a>'
+        for c in SITE_LANGS
+    )
+    vals = {
+        "lang": lang,
+        "langs": langs,
+        "bot_url": h.escape(_bot_url()),
+        "plans": _plans_html(lang),
+        "week": week,
+        "contact": contact,
+        "year": str(utcnow().year),
+    }
+    tpl = _re.sub(r"\{\{t:(\w+)\}\}", lambda m: h.escape(t(m.group(1), lang)), tpl)
+    return _re.sub(r"\{\{(\w+)\}\}", lambda m: vals.get(m.group(1), ""), tpl)
+
+
 @app.get("/", response_class=HTMLResponse)
+def landing(
+    request: Request,
+    lang: str | None = None,
+    key: str | None = None,
+    lang_cookie: str | None = Cookie(None, alias="lang"),
+):
+    if key:  # old panel links (/?key=...) keep working
+        return RedirectResponse(f"/app?key={key}", status_code=307)
+    chosen = _site_lang(lang, lang_cookie, request.headers.get("accept-language"))
+    resp = HTMLResponse(_landing(chosen))
+    if lang in SITE_LANGS:
+        resp.set_cookie("lang", lang, max_age=365 * 86400, samesite="lax")
+    return resp
+
+
+@app.get("/app", response_class=HTMLResponse)
 def index() -> str:
     return (STATIC / "index.html").read_text("utf-8")
+
+
+@app.get("/privacy", response_class=HTMLResponse)
+def privacy(
+    request: Request, lang: str | None = None, lang_cookie: str | None = Cookie(None, alias="lang")
+) -> str:
+    from factory.panel.legal import render
+
+    chosen = _site_lang(lang, lang_cookie, request.headers.get("accept-language"))
+    return render("privacy", chosen, email=kv_get("contact_email"), telegram=kv_get("support_contact"))
+
+
+@app.get("/terms", response_class=HTMLResponse)
+def terms(
+    request: Request, lang: str | None = None, lang_cookie: str | None = Cookie(None, alias="lang")
+) -> str:
+    from factory.panel.legal import render
+
+    chosen = _site_lang(lang, lang_cookie, request.headers.get("accept-language"))
+    return render("terms", chosen, email=kv_get("contact_email"), telegram=kv_get("support_contact"))
 
 
 @app.get("/static/{name}")
@@ -746,6 +888,7 @@ def admin_settings(_: User = Depends(admin_user)) -> dict[str, str]:
         "default_plan": kv_get("default_plan", "free"),
         "oauth_mode": kv_get("oauth_mode", "testing"),
         "support_contact": kv_get("support_contact"),
+        "contact_email": kv_get("contact_email"),
     }
 
 
