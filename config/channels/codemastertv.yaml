@@ -1,22 +1,33 @@
 id: codemastertv
 name: CodeMasterTv
+active: true
+handle: '@codemastertv01'
+avatar_url: https://yt3.ggpht.com/81wbKmg8pmpECqssJWW5UEvsW3fccpF2gs-ic_Fu8IltNmbi_PG-z7qyYAzW3n9xxnWC-8fhtQ=s240-c-k-c0x00ffffff-no-rj
 language: uz
-niche: dasturlash, AI va texnologiya bo'yicha qisqa darslar   # <- o'zingizga moslang
+niche: dasturlash, AI va texnologiya bo'yicha qisqa darslar
 style: tez, aniq, ekranda kod va sxemalar, do'stona ovoz
 audience: 16-30 yosh, O'zbekiston, dasturlashni o'rganayotganlar
 short_target_s: 35
 long_target_s: 540
 voice: uz-UZ-SardorNeural
-visual_mode: motion     # motion = bepul animatsion kod sahnalari | veo = AI video (pullik)
-competitors: []          # masalan: ["@kanal1", "@kanal2"]
-budget:
-  monthly_cap_usd: 0     # 0 = pullik yopiq. Gemini ovoz+Veo uchun masalan 10 qiling
+visual_mode: motion
+competitors: []
 schedule:
   timezone: Asia/Tashkent
-  approval: manual       # har bir video Telegramda siz tasdiqlaysiz
+  approval: manual
   approval_fallback: skip
   rules:
-    - format: short
-      weekdays: [1, 2, 3, 4, 5, 6, 7]
-      times: ["18:00"]
+  - format: short
+    weekdays:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    times:
+    - '18:00'
+budget:
+  monthly_cap_usd: 0.0
 learnings: []

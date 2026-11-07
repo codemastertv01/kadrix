@@ -158,6 +158,7 @@ def run_due(lead_override_h: float | None = None) -> dict[str, int]:
         channel_ids = [c.id for c in list_channels()]
         if not get_settings().youtube_upload:
             channel_ids += _config_only_channels(set(channel_ids))
+        channel_ids = [c for c in channel_ids if _is_active(c)]
         for cid in channel_ids:
             regenerate(cid)
         lead = timedelta(hours=lead_override_h) if lead_override_h else None
@@ -181,3 +182,10 @@ def _config_only_channels(known: set[str]) -> list[str]:
     """In dry runs a channel may exist only as YAML (no OAuth yet)."""
     d = get_settings().config_dir
     return sorted(p.stem for p in d.glob("*.yaml") if p.stem not in known and not p.stem.startswith("_"))
+
+
+def _is_active(cid: str) -> bool:
+    try:
+        return load_config(cid).active
+    except FileNotFoundError:
+        return False

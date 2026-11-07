@@ -46,6 +46,9 @@ class BudgetConfig(BaseModel):
 class ChannelConfig(BaseModel):
     id: str
     name: str = ""
+    active: bool = True  # False = paused: no new slots, nothing produced or uploaded
+    handle: str = ""
+    avatar_url: str = ""
     language: str = "uz"
     niche: str = ""
     style: str = ""
@@ -54,7 +57,7 @@ class ChannelConfig(BaseModel):
     long_target_s: int = 540
     voice: str = ""
     # veo = AI footage (paid Veo), motion = free animated code/text scenes, image = still images
-    visual_mode: Literal["veo", "motion", "image"] = "veo"
+    visual_mode: Literal["veo", "motion", "image"] = "motion"
     competitors: list[str] = Field(default_factory=list)  # @handles or UC... ids
     schedule: ScheduleConfig = Field(default_factory=ScheduleConfig)
     budget: BudgetConfig = Field(default_factory=BudgetConfig)

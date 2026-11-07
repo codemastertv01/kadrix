@@ -89,3 +89,34 @@ def test_media_requires_signature(client, tmp_path):
 
 def test_index_served(client):
     assert "telegram-web-app.js" in client.get("/").text
+
+
+def test_pause_resume_delete(client, tmp_path):
+    from factory.channels import upsert_channel
+    from factory.crypto import encrypt
+
+    h = {"X-Panel-Key": "localkey"}
+    upsert_channel("UC9", "Ikkinchi Kanal", encrypt("{}"), avatar="https://x/a.jpg", handle="@ikki")
+    ids = {c["id"]: c for c in client.get("/api/channels", headers=h).json()}
+    assert ids["ikkinchikanal"]["avatar_url"] == "https://x/a.jpg"
+    client.put("/api/channels/ikkinchikanal/config", headers=h, json={"data": {}})
+    assert client.get("/api/channels/ikkinchikanal", headers=h).json()["slots"]
+    r = client.post("/api/channels/ikkinchikanal/active", headers=h, json={"active": False})
+    assert r.status_code == 200
+    assert client.get("/api/channels/ikkinchikanal", headers=h).json()["slots"] == []
+    assert client.get("/api/channels/ikkinchikanal", headers=h).json()["config"]["active"] is False
+    client.post("/api/channels/ikkinchikanal/active", headers=h, json={"active": True})
+    assert client.get("/api/channels/ikkinchikanal", headers=h).json()["slots"]
+    d = client.delete("/api/channels/ikkinchikanal", headers=h).json()
+    assert d["had_token"] and d["archived_config"]
+    assert "ikkinchikanal" not in [c["id"] for c in client.get("/api/channels", headers=h).json()]
+
+
+def test_oauth_finish_explains_errors(client):
+    h = {"X-Panel-Key": "localkey"}
+    r = client.post("/api/oauth/finish", headers=h,
+                    json={"url": "http://localhost:8000/oauth/callback?error=access_denied"})
+    assert r.status_code == 400 and "Test users" in r.json()["detail"]
+    r = client.post("/api/oauth/finish", headers=h,
+                    json={"url": "http://localhost:8000/oauth/callback?code=x&state=nope"})
+    assert r.status_code == 400 and "eskirgan" in r.json()["detail"]

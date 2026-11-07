@@ -106,9 +106,16 @@ def me(who: str = Depends(auth)) -> dict[str, Any]:
     return {"user": who, "dry_run": s.dry_run, "youtube_upload": s.youtube_upload, "llm_mode": s.llm_mode}
 
 
+def _next_slot(slots: list[PublishSlot], tz: str) -> dict[str, Any] | None:
+    up = sorted(
+        (x for x in slots if x.publish_at > utcnow() and x.status != "skipped"), key=lambda x: x.publish_at
+    )
+    return _slot_dict(up[0], tz) if up else None
+
+
 @app.get("/api/channels")
 def channels(_: str = Depends(auth)) -> list[dict[str, Any]]:
-    from factory.channels import list_channels
+    from factory.channels import channel_stats, list_channels
 
     connected = {c.id: c for c in list_channels()}
     out = []
@@ -136,6 +143,11 @@ def channels(_: str = Depends(auth)) -> list[dict[str, Any]]:
                 "youtube_channel_id": connected[cid].youtube_channel_id if cid in connected else "",
                 "counts": counts,
                 "review": counts.get("review", 0),
+                "active": cfg.active,
+                "handle": cfg.handle,
+                "avatar_url": cfg.avatar_url,
+                "stats": channel_stats(cid) if cid in connected else None,
+                "next": _next_slot(slots, cfg.schedule.timezone),
                 "spent": round(budget.month_spent(cid), 2),
                 "cap": cfg.budget.monthly_cap_usd,
                 "visual_mode": cfg.visual_mode,
@@ -282,3 +294,89 @@ def media(sid: str, name: str, exp: int = Query(...), sig: str = Query(...)) -> 
     if not p.exists():
         raise HTTPException(404, "Fayl yo'q")
     return FileResponse(p)
+
+
+# ---------------------------------------------------------------- channel management
+class OAuthStart(BaseModel):
+    reconnect_id: str | None = None
+
+
+@app.post("/api/oauth/start")
+def oauth_start(body: OAuthStart, _: str = Depends(auth)) -> dict[str, str]:
+    from factory.channels import ChannelError, start_web_oauth
+
+    try:
+        return {"url": start_web_oauth(body.reconnect_id)}
+    except ChannelError as e:
+        raise HTTPException(400, str(e)) from None
+
+
+class OAuthFinish(BaseModel):
+    url: str
+
+
+@app.post("/api/oauth/finish")
+def oauth_finish(body: OAuthFinish, _: str = Depends(auth)) -> dict[str, str]:
+    from factory.channels import ChannelError, complete_from_url
+
+    try:
+        ch = complete_from_url(body.url)
+    except ChannelError as e:
+        raise HTTPException(400, str(e)) from None
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(400, f"Ulanmadi: {type(e).__name__}") from None
+    return {"id": ch.id, "title": ch.title}
+
+
+@app.get("/oauth/callback", response_class=HTMLResponse)
+def oauth_callback(code: str = "", state: str = "", error: str = "") -> str:
+    """Google redirects here (works when consent happened on this computer)."""
+    from factory.channels import ChannelError, complete_web_oauth, oauth_error_text
+
+    if error:
+        return _result_page(False, oauth_error_text(error))
+    try:
+        ch = complete_web_oauth(code, state)
+    except ChannelError as e:
+        return _result_page(False, str(e))
+    except Exception as e:  # noqa: BLE001
+        log.error("oauth callback: %s", traceback.format_exc())
+        return _result_page(False, f"Ulanmadi: {type(e).__name__}")
+    return _result_page(True, f"{ch.title} ulandi. Panelga qayting.")
+
+
+def _result_page(ok: bool, msg: str) -> str:
+    from html import escape
+
+    color = "#3ddc97" if ok else "#ff6b6b"
+    return (
+        "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
+        "<title>Kanal ulash</title><body style='margin:0;min-height:100vh;display:grid;place-items:center;"
+        "background:#0b0d12;color:#eef1f6;font:16px system-ui'><div style='max-width:420px;padding:24px;"
+        f"text-align:center'><div style='font-size:20px;font-weight:700;color:{color}'>"
+        f"{'Ulandi' if ok else 'Ulanmadi'}</div><p>{escape(msg)}</p></div></body>"
+    )
+
+
+class Active(BaseModel):
+    active: bool
+
+
+@app.post("/api/channels/{cid}/active")
+def channel_active(cid: str, body: Active, _: str = Depends(auth)) -> dict[str, Any]:
+    from factory.channels import set_active
+    from factory.schedule.slots import regenerate
+
+    if not config_path(cid).exists():
+        raise HTTPException(404, "Kanal topilmadi")
+    set_active(cid, body.active)
+    return {"ok": True, "regen": regenerate(cid) if body.active else None}
+
+
+@app.delete("/api/channels/{cid}")
+def channel_delete(cid: str, _: str = Depends(auth)) -> dict[str, Any]:
+    from factory.channels import delete_channel
+
+    if not config_path(cid).exists():
+        raise HTTPException(404, "Kanal topilmadi")
+    return delete_channel(cid)
