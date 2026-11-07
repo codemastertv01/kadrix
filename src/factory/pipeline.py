@@ -160,7 +160,14 @@ class Production:
         for sc in self.storyboard()["scenes"]:
             dur = float(sc["duration_s"])
             wav, w = tts.scene_voice(
-                sc["voiceover"], dur, work, sc["n"], self.cfg.language, self.slot.channel_id
+                sc["voiceover"],
+                dur,
+                work,
+                sc["n"],
+                self.cfg.language,
+                self.slot.channel_id,
+                self.cfg.voice,
+                self.cfg.voice_rate,
             )
             parts.append(wav)
             words += [

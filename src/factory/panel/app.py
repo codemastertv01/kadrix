@@ -2,6 +2,7 @@
 
 import json
 import logging
+import re
 import threading
 import traceback
 from datetime import timedelta
@@ -300,7 +301,61 @@ CLIENT_FIELDS = {
     "schedule",
     "visual_mode",
     "voice",
+    "voice_rate",
+    "seo_languages",
+    "category_id",
 }
+
+PREVIEW_TEXT = {
+    "uz": "Salom! Bugun sizga juda foydali bir sirni ko'rsataman.",
+    "ru": "Привет! Сегодня я покажу вам один очень полезный секрет.",
+    "en": "Hi! Today I'll show you one really useful trick.",
+    "tr": "Merhaba! Bugün size çok faydalı bir sır göstereceğim.",
+    "kk": "Сәлем! Бүгін сізге өте пайдалы бір құпияны көрсетемін.",
+    "de": "Hallo! Heute zeige ich dir einen wirklich nützlichen Trick.",
+    "es": "¡Hola! Hoy te voy a mostrar un truco muy útil.",
+    "fr": "Salut ! Aujourd'hui je vais te montrer une astuce très utile.",
+}
+
+
+@app.get("/api/voices")
+def voices(user: User = Depends(active_user)) -> dict[str, Any]:
+    from factory.media.voices import catalog
+
+    return catalog()
+
+
+class VoicePreview(BaseModel):
+    language: str
+    voice: str = ""
+    rate: str = ""
+
+
+@app.post("/api/voice/preview")
+def voice_preview(body: VoicePreview, user: User = Depends(active_user)) -> dict[str, Any]:
+    """Short free edge-tts sample as a data: URL (cached on disk)."""
+    import asyncio
+    import base64
+    import hashlib
+
+    import edge_tts
+
+    from factory.media.voices import LANGUAGES, resolve_rate, resolve_voice
+
+    if body.language not in LANGUAGES or not re.fullmatch(r"[+-]?\d{1,2}%|", body.rate):
+        raise HTTPException(422, "invalid")
+    voice, rate = resolve_voice(body.language, body.voice), resolve_rate(body.rate)
+    cache = get_settings().production_dir / "_voice_preview"
+    cache.mkdir(parents=True, exist_ok=True)
+    f = cache / (hashlib.sha1(f"{voice}|{rate}".encode()).hexdigest()[:16] + ".mp3")
+    if not f.exists():
+        text = PREVIEW_TEXT.get(body.language, PREVIEW_TEXT["en"])
+        try:
+            asyncio.run(edge_tts.Communicate(text, voice, rate=rate).save(str(f)))
+        except Exception as e:  # noqa: BLE001
+            f.unlink(missing_ok=True)
+            raise HTTPException(502, f"tts: {e}") from None
+    return {"voice": voice, "audio": "data:audio/mpeg;base64," + base64.b64encode(f.read_bytes()).decode()}
 
 
 @app.put("/api/channels/{cid}/config")

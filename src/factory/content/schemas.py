@@ -94,6 +94,17 @@ PACKAGE = {
         "tags": {"type": "array", "items": {"type": "string"}},
         "hashtags": {"type": "array", "items": {"type": "string"}},
         "thumbnail_text": {"type": "string", "maxLength": 40},
+        "localizations": {
+            "type": "object",
+            "additionalProperties": {
+                "type": "object",
+                "required": ["title", "description"],
+                "properties": {
+                    "title": {"type": "string", "maxLength": 100},
+                    "description": {"type": "string"},
+                },
+            },
+        },
     },
 }
 

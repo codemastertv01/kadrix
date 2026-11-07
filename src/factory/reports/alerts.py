@@ -1,5 +1,6 @@
 """Instant alerts + report timetable (called every scheduler tick)."""
 
+import html
 import logging
 from datetime import datetime, timedelta
 from statistics import median
@@ -7,7 +8,7 @@ from statistics import median
 from sqlmodel import select
 
 from factory.db import PublishSlot, kv_get, kv_set, session
-from factory.orchestrator import alert_once
+from factory.orchestrator import alert_once, event_once
 from factory.timeutil import TASHKENT, utcnow
 
 log = logging.getLogger("factory")
@@ -51,16 +52,24 @@ def check_video_alerts(channel_id: str, data) -> int:
         med = median(same) if same else 0
         kind = classify(v["views"], med)
         if kind == "low":
-            sent += alert_once(
+            sent += event_once(
                 f"low:{v['id']}",
-                f"📉 <b>{v['title']}</b>: {v['views']} ko'rish — "
-                f"medianadan ({med:.0f}) 50% past. Hook/thumbnailni tekshiring.",
+                slot.channel_id,
+                "low_views",
+                f"slot/{slot.id}",
+                title=html.escape(v["title"]),
+                views=v["views"],
+                med=f"{med:.0f}",
             )
         elif kind == "high":
-            sent += alert_once(
+            sent += event_once(
                 f"high:{v['id']}",
-                f"🚀 <b>{v['title']}</b>: {v['views']} ko'rish — "
-                f"medianadan {v['views'] / med:.1f}× yuqori! Shu mavzuni davom ettiring.",
+                slot.channel_id,
+                "high_views",
+                f"slot/{slot.id}",
+                title=html.escape(v["title"]),
+                views=v["views"],
+                x=f"{v['views'] / med:.1f}",
             )
     return sent
 

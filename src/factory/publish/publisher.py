@@ -1,10 +1,11 @@
 """Publishing: private + publishAt. Real upload only when YOUTUBE_UPLOAD=true."""
 
+import html
 import json
 import logging
 import uuid
 
-from factory.notify.telegram import notify_channel
+from factory.notify.events import notify_event
 from factory.pipeline import Production, get_slot, save_slot, slot_dir
 from factory.settings import get_settings
 from factory.timeutil import fmt_local, utcnow
@@ -30,9 +31,7 @@ def publish_slot(slot_id: str, uploader=None) -> str:
             uploader.set_thumbnail(vid, d / "thumbnail.jpg")
         except Exception as e:  # noqa: BLE001 - thumbnails need a verified channel
             log.warning("thumbnail o'rnatilmadi: %s", e)
-            notify_channel(
-                slot.channel_id, f"⚠️ Thumbnail o'rnatilmadi ({vid}). Kanal telefon orqali tasdiqlanganmi?"
-            )
+            notify_event(slot.channel_id, "thumb_failed", f"slot/{slot.id}")
         link = f"https://youtu.be/{vid}"
     else:
         vid = "dry-" + uuid.uuid4().hex[:8]
@@ -51,9 +50,16 @@ def publish_slot(slot_id: str, uploader=None) -> str:
         ),
         "utf-8",
     )
-    notify_channel(
-        slot.channel_id,
-        f"📅 <b>{meta['title']}</b>\nJoylash vaqti: {fmt_local(slot.publish_at)} (Toshkent)\n"
-        f"Holat: private + publishAt\n{link}",
-    )
+    title = html.escape(meta["title"])
+    if vid.startswith("dry-"):
+        notify_event(slot.channel_id, "dry", f"slot/{slot.id}", title=title)
+    else:
+        notify_event(
+            slot.channel_id,
+            "scheduled",
+            f"slot/{slot.id}",
+            title=title,
+            when=fmt_local(slot.publish_at),
+            link=link,
+        )
     return vid

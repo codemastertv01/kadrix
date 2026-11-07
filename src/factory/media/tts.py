@@ -1,5 +1,5 @@
-"""Voiceover. Default free: Piper (if model configured) -> espeak-ng -> silence.
-ElevenLabs is optional and paid (behind budget + DRY_RUN)."""
+"""Voiceover. Default free: edge-tts (neural, per-channel voice) -> Piper -> espeak-ng -> silence.
+Gemini TTS / ElevenLabs are optional and paid (behind budget + DRY_RUN); refused -> edge-tts."""
 
 import base64
 import json
@@ -13,6 +13,7 @@ from typing import Any
 from factory import budget
 from factory.budget import PaidCallRefused
 from factory.media import ffmpeg
+from factory.media.voices import VOICES, resolve_rate, resolve_voice
 from factory.settings import get_settings
 
 log = logging.getLogger("factory")
@@ -23,18 +24,16 @@ def _espeak_voice(lang: str) -> str:
     return {"uz": "uz", "ru": "ru", "en": "en-us"}.get(lang, "en-us")
 
 
-def synth_raw(text: str, out: Path, lang: str, channel_id: str) -> tuple[Path, list[Word] | None]:
+def synth_raw(
+    text: str, out: Path, lang: str, channel_id: str, voice: str = "", rate: str = ""
+) -> tuple[Path, list[Word] | None]:
     """Render `text` to WAV. Returns (path, exact word timings or None)."""
     s = get_settings()
     engine = s.tts_engine
+    voice, rate = resolve_voice(lang, voice), resolve_rate(rate)
     if not text.strip():
         ffmpeg.run(["-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", "0.5", str(out)])
         return out, []
-    if engine in ("edge", "auto"):
-        try:
-            return _edge(text, out)
-        except Exception as e:  # noqa: BLE001 - offline / service change -> local fallback
-            log.warning("edge-tts ishlamadi, mahalliy TTS: %s", e)
     if engine == "gemini" and not s.dry_run:
         try:
             return _gemini(text, out, channel_id)
@@ -45,6 +44,15 @@ def synth_raw(text: str, out: Path, lang: str, channel_id: str) -> tuple[Path, l
             return _elevenlabs(text, out, channel_id)
         except PaidCallRefused as e:
             log.info("elevenlabs refused, bepul TTS: %s", e)
+    if engine in ("edge", "auto", "gemini", "elevenlabs"):
+        # The service sometimes returns no audio for one voice+sentence: try the same voice once more,
+        # then the language's other voices, before falling back to robotic local TTS.
+        alts = [v for v, _ in VOICES.get(lang, []) if v != voice]
+        for v in [voice, voice, *alts]:
+            try:
+                return _edge(text, out, v, rate)
+            except Exception as e:  # noqa: BLE001 - offline / service change -> next voice
+                log.warning("edge-tts (%s) ishlamadi: %s", v, e)
     if engine in ("auto", "piper") and s.piper_model and shutil.which("piper"):
         subprocess.run(
             ["piper", "--model", s.piper_model, "--output_file", str(out)],
@@ -78,16 +86,14 @@ def synth_raw(text: str, out: Path, lang: str, channel_id: str) -> tuple[Path, l
     return out, None
 
 
-def _edge(text: str, out: Path) -> tuple[Path, list[Word]]:
+def _edge(text: str, out: Path, voice: str, rate: str) -> tuple[Path, list[Word]]:
     """Free Microsoft neural TTS with exact word timings."""
     import asyncio
 
     import edge_tts
 
-    s = get_settings()
-
     async def run() -> tuple[bytes, list[Word]]:
-        com = edge_tts.Communicate(text, s.edge_voice, rate=s.edge_rate, boundary="WordBoundary")
+        com = edge_tts.Communicate(text, voice, rate=rate, boundary="WordBoundary")
         audio, words = bytearray(), []
         async for ch in com.stream():
             if ch["type"] == "audio":
@@ -213,9 +219,16 @@ def fit_to_duration(src: Path, target_s: float, out: Path) -> float:
 
 
 def scene_voice(
-    text: str, target_s: float, workdir: Path, n: int, lang: str, channel_id: str
+    text: str,
+    target_s: float,
+    workdir: Path,
+    n: int,
+    lang: str,
+    channel_id: str,
+    voice: str = "",
+    rate: str = "",
 ) -> tuple[Path, list[Word]]:
-    raw, exact = synth_raw(text, workdir / f"vo_{n:02d}_raw.wav", lang, channel_id)
+    raw, exact = synth_raw(text, workdir / f"vo_{n:02d}_raw.wav", lang, channel_id, voice, rate)
     fitted = workdir / f"vo_{n:02d}.wav"
     raw_len = ffmpeg.duration(raw)
     speech = fit_to_duration(raw, target_s, fitted)

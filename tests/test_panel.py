@@ -168,3 +168,36 @@ def test_oauth_finish_explains_errors(client):
         "/api/oauth/finish", headers=h, json={"url": "http://localhost:8000/oauth/callback?code=x&state=nope"}
     )
     assert r.status_code == 400 and "eskirgan" in r.json()["detail"]
+
+
+def test_language_voice_seo_settings(client, monkeypatch):
+    k = {"X-Panel-Key": "localkey"}
+    cat = client.get("/api/voices", headers=k).json()
+    assert "ru" in cat["voices"]
+
+    class FakeComm:
+        def __init__(self, text, voice, rate="+0%"):
+            self.voice = voice
+
+        async def save(self, path):
+            open(path, "wb").write(b"ID3")
+
+    monkeypatch.setattr("edge_tts.Communicate", FakeComm)
+    r = client.post("/api/voice/preview", headers=k, json={"language": "ru", "voice": "", "rate": "+10%"})
+    assert r.status_code == 200 and r.json()["voice"] == "ru-RU-SvetlanaNeural"
+    assert r.json()["audio"].startswith("data:audio/mpeg;base64,")
+    assert client.post("/api/voice/preview", headers=k, json={"language": "xx"}).status_code == 422
+
+    data = {
+        "language": "en",
+        "voice": "en-GB-RyanNeural",
+        "voice_rate": "+10%",
+        "seo_languages": ["uz", "ru"],
+    }
+    assert client.put("/api/channels/moribitefood/config", headers=k, json={"data": data}).status_code == 200
+    cfg = client.get("/api/channels/moribitefood", headers=k).json()["config"]
+    assert (
+        cfg["language"] == "en"
+        and cfg["seo_languages"] == ["uz", "ru"]
+        and cfg["voice"] == "en-GB-RyanNeural"
+    )

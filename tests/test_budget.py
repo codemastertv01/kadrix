@@ -51,8 +51,22 @@ def test_zero_cap_means_closed(monkeypatch):
 def test_gemini_tts_refused_in_dry_run_falls_back(tmp_path, monkeypatch):
     monkeypatch.setenv("TTS_ENGINE", "gemini")
     get_settings.cache_clear()
+    from factory.media import tts
     from factory.media.tts import gemini_cost, synth_raw
 
+    used = {}
+
+    def fake_edge(text, out, voice, rate):
+        used.update(voice=voice, rate=rate)
+        out.write_bytes(b"RIFF")
+        return out, []
+
+    monkeypatch.setattr(tts, "_edge", fake_edge)
     assert 0 < gemini_cost("bir ikki uch " * 30) < 0.05
     out, _ = synth_raw("salom dunyo", tmp_path / "a.wav", "uz", "moribitefood")
-    assert out.exists()  # DRY_RUN -> free engine, no Gemini call
+    assert out.exists()  # DRY_RUN -> free neural edge-tts, no Gemini call
+    assert used["voice"].startswith("uz-UZ")
+    synth_raw("hello world", tmp_path / "b.wav", "en", "moribitefood", voice="uz-UZ-MadinaNeural")
+    assert used["voice"] == "en-US-AndrewNeural"  # voice of another language is ignored
+    synth_raw("привет", tmp_path / "c.wav", "ru", "moribitefood", voice="ru-RU-SvetlanaNeural", rate="+10%")
+    assert used == {"voice": "ru-RU-SvetlanaNeural", "rate": "+10%"}

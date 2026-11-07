@@ -23,16 +23,30 @@ def build_body(meta: dict[str, Any], publish_at: datetime | None, synthetic: boo
     if publish_at and publish_at > utcnow():
         status["publishAt"] = rfc3339(publish_at)
     assert status["privacyStatus"] == "private"
-    return {
+    lang = meta.get("language", "uz")
+    body: dict[str, Any] = {
         "snippet": {
             "title": meta["title"][:100],
             "description": meta.get("description", "")[:5000],
             "tags": meta.get("tags", [])[:30],
             "categoryId": str(meta.get("category_id", "22")),
-            "defaultLanguage": meta.get("language", "uz"),
+            "defaultLanguage": lang,
+            "defaultAudioLanguage": lang,
         },
         "status": status,
     }
+    locs = {
+        k: {"title": v["title"][:100], "description": v.get("description", "")[:5000]}
+        for k, v in (meta.get("localizations") or {}).items()
+        if k != lang and v.get("title")
+    }
+    if locs:
+        body["localizations"] = locs
+    return body
+
+
+def parts_for(body: dict[str, Any]) -> str:
+    return "snippet,status" + (",localizations" if body.get("localizations") else "")
 
 
 class YouTubeUploader:
@@ -42,7 +56,7 @@ class YouTubeUploader:
     def upload(self, video: Path, meta: dict[str, Any], publish_at: datetime | None, synthetic: bool) -> str:
         body = build_body(meta, publish_at, synthetic)
         media = MediaFileUpload(str(video), chunksize=8 * 1024 * 1024, resumable=True, mimetype="video/mp4")
-        req = self.yt.videos().insert(part="snippet,status", body=body, media_body=media)
+        req = self.yt.videos().insert(part=parts_for(body), body=body, media_body=media)
         resp = None
         while resp is None:
             _, resp = req.next_chunk()

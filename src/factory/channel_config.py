@@ -55,7 +55,11 @@ class ChannelConfig(BaseModel):
     audience: str = ""
     short_target_s: int = 35
     long_target_s: int = 540
-    voice: str = ""
+    voice: str = ""  # edge-tts voice id; empty or other language -> default voice for `language`
+    voice_rate: str = ""  # e.g. "+5%"; empty -> EDGE_RATE
+    # Extra languages for YouTube title/description translations (localizations) -> search reach
+    seo_languages: list[str] = Field(default_factory=list)
+    category_id: str = "27"  # 27 Education, 28 Science & Tech, 24 Entertainment, 22 People & Blogs
     # veo = AI footage (paid Veo), motion = free animated code/text scenes, image = still images
     visual_mode: Literal["veo", "motion", "image"] = "motion"
     competitors: list[str] = Field(default_factory=list)  # @handles or UC... ids

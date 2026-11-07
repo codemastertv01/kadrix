@@ -4,6 +4,7 @@ Resumable: progress is stored in slot.step and every pipeline step is idempotent
 """
 
 import fcntl
+import html
 import logging
 from contextlib import contextmanager
 from datetime import timedelta
@@ -14,6 +15,7 @@ from sqlmodel import select
 from factory import budget
 from factory.channel_config import load_config
 from factory.db import AlertLog, PublishSlot, session
+from factory.notify.events import notify_event
 from factory.notify.telegram import notify, notify_channel
 from factory.pipeline import Production, QAFailed, get_slot, save_slot
 from factory.publish.approval import poll_telegram, send_for_review
@@ -55,6 +57,17 @@ def alert_once(key: str, text: str, channel_id: str | None = None) -> bool:
     return True
 
 
+def event_once(key: str, channel_id: str | None, event: str, panel_link: str | None = None, **fmt) -> bool:
+    """Localized notification sent at most once per `key`."""
+    with session() as s:
+        if s.exec(select(AlertLog).where(AlertLog.key == key)).first():
+            return False
+        s.add(AlertLog(key=key))
+        s.commit()
+    notify_event(channel_id, event, panel_link, **fmt)
+    return True
+
+
 def check_budget(channel_id: str) -> bool:
     """Returns True when economy mode (no Veo) must be used."""
     cfg = load_config(channel_id)
@@ -64,18 +77,23 @@ def check_budget(channel_id: str) -> bool:
     month = utcnow().strftime("%Y-%m")
     spent = budget.month_spent(channel_id)
     if ratio >= 1.0:
-        alert_once(
+        event_once(
             f"budget100:{channel_id}:{month}",
-            f"🛑 {channel_id}: oylik limit tugadi (${spent:.2f}/"
-            f"${cfg.budget.monthly_cap_usd:.2f}). Ekonom rejim: Veo o'chirildi.",
             channel_id,
+            "budget100",
+            f"channel/{channel_id}/settings",
+            spent=f"{spent:.2f}",
+            cap=f"{cfg.budget.monthly_cap_usd:.2f}",
         )
         return True
     if ratio >= 0.8:
-        alert_once(
+        event_once(
             f"budget80:{channel_id}:{month}",
-            f"⚠️ {channel_id}: oylik limitning {ratio:.0%} ishlatildi (${spent:.2f}).",
             channel_id,
+            "budget80",
+            f"channel/{channel_id}/settings",
+            pct=f"{ratio:.0%}",
+            spent=f"{spent:.2f}",
         )
     return False
 
@@ -88,11 +106,7 @@ def produce(slot: PublishSlot, economy: bool = False) -> None:
     except (LimitReached, AccessDenied) as e:
         slot.status, slot.error = "skipped", f"limit: {e}"
         save_slot(slot)
-        alert_once(
-            f"limit:{slot.channel_id}:{e}:{utcnow():%Y-%m}",
-            f"⛔ {slot.channel_id}: tarif limiti ({e}). Video o'tkazildi.",
-            slot.channel_id,
-        )
+        event_once(f"limit:{slot.channel_id}:{e}:{utcnow():%Y-%m}", slot.channel_id, "limit", "profile")
         return
     economy = economy or not flags["allow_veo"]
     slot.status = "producing"
@@ -104,10 +118,12 @@ def produce(slot: PublishSlot, economy: bool = False) -> None:
     except QAFailed as e:
         slot.status, slot.error = "failed", "QA: " + str(e)[:500]
         save_slot(slot)
-        notify_channel(
+        notify_event(
             slot.channel_id,
-            f"❌ QA o'tmadi: {slot.id} ({slot.channel_id}, {fmt_local(slot.publish_at)})\n"
-            + "\n".join(f"• {r}" for r in e.reasons),
+            "qa_failed",
+            f"slot/{slot.id}",
+            when=fmt_local(slot.publish_at),
+            reasons="\n".join(f"• {html.escape(str(r))}" for r in e.reasons),
         )
         return
     except Exception as e:  # noqa: BLE001
@@ -117,8 +133,13 @@ def produce(slot: PublishSlot, economy: bool = False) -> None:
         save_slot(slot)
         log.exception("produce %s", slot.id)
         if slot.status == "failed":
-            notify_channel(
-                slot.channel_id, f"❌ {slot.id} tayyorlanmadi ({MAX_ATTEMPTS} urinish): {slot.error}"
+            notify_event(
+                slot.channel_id,
+                "failed",
+                f"slot/{slot.id}",
+                n=MAX_ATTEMPTS,
+                when=fmt_local(slot.publish_at),
+                error=html.escape(slot.error[:300]),
             )
         return
     slot.status = "review"
@@ -135,8 +156,8 @@ def advance(slot_id: str, lead: timedelta | None = None) -> str:
         if slot.publish_at <= now:
             slot.status, slot.error = "failed", "vaqt o'tib ketdi"
             save_slot(slot)
-            alert_once(
-                f"late:{slot.id}", f"⏰ {slot.id} vaqtida tayyor bo'lmadi, o'tkazildi.", slot.channel_id
+            event_once(
+                f"late:{slot.id}", slot.channel_id, "late", f"slot/{slot.id}", when=fmt_local(slot.publish_at)
             )
             return slot.status
         produce(slot, economy=check_budget(slot.channel_id))
@@ -151,12 +172,14 @@ def advance(slot_id: str, lead: timedelta | None = None) -> str:
         if slot.approval == "pending" and now >= slot.publish_at - timedelta(hours=1):
             if cfg.schedule.approval_fallback == "auto":
                 slot.approval = "approved"
-                notify_channel(
-                    slot.channel_id, f"⌛ {slot.id}: javob bo'lmadi, avtomatik tasdiqlandi (fallback=auto)."
+                notify_event(
+                    slot.channel_id, "fallback_auto", f"slot/{slot.id}", when=fmt_local(slot.publish_at)
                 )
             else:
                 slot.status, slot.approval = "skipped", "skipped"
-                notify_channel(slot.channel_id, f"⌛ {slot.id}: javob bo'lmadi, o'tkazildi (fallback=skip).")
+                notify_event(
+                    slot.channel_id, "fallback_skip", f"slot/{slot.id}", when=fmt_local(slot.publish_at)
+                )
             save_slot(slot)
         if slot.approval == "approved" and slot.status == "review":
             try:
@@ -167,10 +190,12 @@ def advance(slot_id: str, lead: timedelta | None = None) -> str:
                 if slot.attempts >= MAX_ATTEMPTS:
                     slot.status = "failed"
                 save_slot(slot)
-                alert_once(
+                event_once(
                     f"upload:{slot.id}:{slot.attempts}",
-                    f"❌ Yuklash xatosi {slot.id}: {slot.error}",
                     slot.channel_id,
+                    "upload_failed",
+                    f"slot/{slot.id}",
+                    error=html.escape(slot.error),
                 )
             slot = get_slot(slot_id)
     if slot.status == "scheduled" and slot.publish_at <= now:

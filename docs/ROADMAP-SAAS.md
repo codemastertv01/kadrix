@@ -27,7 +27,10 @@ Admin hamma narsani boshqaradi. Interfeys 3 tilda (uz/ru/en), tarjimalar admin p
 - Admin tasdiqlashi yoki avtomatik faollashtirish sozlanadi.
 - Tarif limitlari: kanallar soni, oyiga videolar soni, Veo ruxsati.
 
-**S2. Ko'p tillilik (uz / ru / en)** — ✅ panel va bot tayyor; tizim ogohlantirishlari hali faqat o'zbekcha
+**S2. Ko'p tillilik (uz / ru / en)** — ✅ tayyor (panel, bot, bildirishnomalar)
+- Video tili kanal bo'yicha tanlanadi (uz, ru, en, tr, kk, de, es, fr): ssenariy, ovoz, subtitr, SEO shu tilda.
+- Har bir til uchun bepul neyron ovozlar, eshitib ko'rish, gapirish tezligi.
+- SEO: YouTube autocomplete'dan haqiqiy qidiruv so'rovlari, qo'shimcha tillarga sarlavha/tavsif (localizations).
 - Panel, bot xabarlari va hisobotlar foydalanuvchi tilida.
 - Tarjimalar bazada saqlanadi, admin paneldan tahrirlanadi, yangi til qo'shish mumkin.
 - Claude hisobot va ssenariy matnini kanal tilida yozadi.
@@ -39,12 +42,12 @@ Admin hamma narsani boshqaradi. Interfeys 3 tilda (uz/ru/en), tarjimalar admin p
 - Tariflar va narxlar, tarjimalar muharriri, tizim sozlamalari.
 - Ommaviy bildirishnoma (barcha foydalanuvchilarga yoki segmentga).
 
-**S4. To'lovlar**
+**S4. To'lovlar** — ⏸ hozircha kerak emas (egasi o'z kanallarini sinamoqda)
 - Tariflar va obuna, invoys, to'lov tarixi.
 - Provayderlar: Click, Payme, Telegram Stars. Webhook orqali avtomatik faollashtirish.
 - Muddati tugaganda eslatma, keyin pauza.
 
-**S5. Bildirishnomalar va qo'llanmalar**
+**S5. Bildirishnomalar va qo'llanmalar** — ✅ tayyor (to'lov xabarlari S4 bilan)
 - Har bir hodisa uchun xabar: video tayyor, yuklandi, xato, to'lov, token eskirdi, limit.
 - Qadam-baqadam qo'llanmalar (3 tilda):
   - kanal ulash;
@@ -66,5 +69,5 @@ Admin hamma narsani boshqaradi. Interfeys 3 tilda (uz/ru/en), tarjimalar admin p
 - Zaxira nusxa, monitoring, loglar.
 - Google verification va YouTube audit topshirish.
 
-**S8. montaj_pro integratsiyasi** (keyinroq)
+**S8. montaj_pro integratsiyasi** (keyinroq) — dastur alohida ishga tushadi: `cd ~/PROJECTS/montaj_pro && python3 app.py` → http://localhost:8001
 - Mavjud montaj dasturini pipeline'ning montaj bosqichiga ulash.

@@ -2,17 +2,21 @@ import json
 from pathlib import Path
 from typing import Any
 
+from factory.content import keywords
 from factory.content.llm import run_skill_json
 from factory.content.schemas import IDEAS
 
 
 def generate_ideas(ctx: dict[str, Any], out_dir: Path, recent_titles: list[str]) -> dict[str, Any]:
-    c = dict(ctx, recent_titles=recent_titles[:30])
+    ch = ctx["channel"]
+    hints = keywords.research([ch.get("niche", "")], ch.get("language", "uz"), limit=20)
+    c = dict(ctx, recent_titles=recent_titles[:30], youtube_search_suggestions=hints)
     res = run_skill_json(
         "content-strategist",
         "Also apply the `trend-researcher` skill. Propose exactly 3 video ideas for this slot, "
         "score each 0-10 (hook potential, search/trend demand, fit with channel learnings), "
-        "do NOT repeat recent_titles, and set `best` to the index of the strongest idea. "
+        "do NOT repeat recent_titles, prefer topics matching youtube_search_suggestions (real "
+        "searches people type), and set `best` to the index of the strongest idea. "
         "Write in the channel language.",
         IDEAS,
         context=c,

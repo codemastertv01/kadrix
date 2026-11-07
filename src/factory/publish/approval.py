@@ -1,11 +1,11 @@
 """Telegram approval: Approve / Regenerate / Skip."""
 
+import html
 import json
 import logging
 import shutil
 from datetime import timedelta
 
-from factory.db import kv_get
 from factory.notify.telegram import TelegramClient, TelegramError
 from factory.pipeline import get_slot, save_slot, slot_dir
 from factory.timeutil import fmt_local, utcnow
@@ -19,24 +19,34 @@ def send_for_review(slot_id: str) -> None:
     d = slot_dir(slot_id)
     meta = json.loads((d / "package.json").read_text("utf-8"))["metadata"]
     qa = json.loads((d / "qa.json").read_text("utf-8"))
-    caption = (
-        f"🎬 <b>{meta['title']}</b>\n{slot.channel_id} · {slot.format} · "
-        f"{fmt_local(slot.publish_at)} (Toshkent)\nQA: {'✅' if qa['pass'] else '❌'}\n"
-        f"Javob kutiladi: {fmt_local(slot.publish_at - timedelta(hours=1))} gacha"
-    )
-    buttons = [
-        [("✅ Tasdiqlash", f"ap:{slot_id}"), ("🔁 Qayta", f"rg:{slot_id}"), ("⏭ O'tkazish", f"sk:{slot_id}")]
-    ]
-
-    panel_url = kv_get("panel_url")
-    if panel_url:
-        buttons.append([("📱 Panelda ochish", panel_url)])
+    from factory.i18n import t
+    from factory.notify.events import owner_lang, panel_button, render
     from factory.users import owner_chat
 
+    lang, caption = render(
+        "review",
+        slot.channel_id,
+        title=html.escape(meta["title"]),
+        fmt=slot.format,
+        when=fmt_local(slot.publish_at),
+        qa="✅" if qa["pass"] else "❌",
+        deadline=fmt_local(slot.publish_at - timedelta(hours=1)),
+    )
+    lang = owner_lang(slot.channel_id)
+    buttons = [
+        [
+            (t("btn_approve", lang), f"ap:{slot_id}"),
+            (t("btn_regen", lang), f"rg:{slot_id}"),
+            (t("btn_skip", lang), f"sk:{slot_id}"),
+        ]
+    ]
+    buttons += panel_button(lang, f"slot/{slot_id}") or []
     tg = TelegramClient(chat_id=owner_chat(slot.channel_id))
     try:
         tg.send_file(d / "final.mp4", caption, buttons)
-        tg.send_file(d / "thumbnail.jpg", "Thumbnail · tavsif:\n" + meta["description"][:800])
+        tg.send_file(
+            d / "thumbnail.jpg", t("n_review_thumb", lang, desc=html.escape(meta["description"][:800]))
+        )
     except TelegramError as e:
         log.warning("review yuborilmadi: %s", e)
     slot.approval = "pending"
