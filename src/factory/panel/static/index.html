@@ -1,279 +1,759 @@
 <!doctype html>
-<html lang="uz">
+<html lang="uz" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AI Factory</title>
+<title>Kadrix</title>
+<link rel="icon" href="/static/logo.svg" type="image/svg+xml">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  :root {
-    --bg: var(--tg-theme-bg-color, #0d1117);
-    --bg2: var(--tg-theme-secondary-bg-color, #161b22);
-    --text: var(--tg-theme-text-color, #e6edf3);
-    --hint: var(--tg-theme-hint-color, #8b949e);
-    --link: var(--tg-theme-link-color, #58a6ff);
-    --btn: var(--tg-theme-button-color, #2f81f7);
-    --btn-text: var(--tg-theme-button-text-color, #ffffff);
-    --ok: #2ea043; --warn: #d29922; --bad: #f85149;
-    --r: 14px;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text);
-         font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  header { position: sticky; top: 0; z-index: 5; background: var(--bg);
-           padding: 12px 16px; display: flex; align-items: center; gap: 10px;
-           border-bottom: 1px solid color-mix(in srgb, var(--hint) 20%, transparent); }
-  header h1 { font-size: 17px; margin: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  main { padding: 12px 16px 90px; max-width: 760px; margin: 0 auto; }
-  .card { background: var(--bg2); border-radius: var(--r); padding: 14px; margin-bottom: 12px; }
-  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .grow { flex: 1; min-width: 0; }
-  .muted { color: var(--hint); font-size: 13px; }
-  .title { font-weight: 600; font-size: 16px; }
-  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px;
-           background: color-mix(in srgb, var(--hint) 22%, transparent); }
-  .b-review { background: color-mix(in srgb, var(--warn) 30%, transparent); }
-  .b-scheduled, .b-published { background: color-mix(in srgb, var(--ok) 30%, transparent); }
-  .b-failed { background: color-mix(in srgb, var(--bad) 30%, transparent); }
-  .b-producing { background: color-mix(in srgb, var(--link) 30%, transparent); }
-  button, .btn { border: 0; border-radius: 10px; padding: 10px 14px; font: inherit; font-weight: 600;
-           background: var(--btn); color: var(--btn-text); cursor: pointer; }
-  button.ghost { background: color-mix(in srgb, var(--hint) 18%, transparent); color: var(--text); }
-  button.ok { background: var(--ok); color: #fff; } button.bad { background: var(--bad); color: #fff; }
-  button:disabled { opacity: .5; }
-  .tabs { display: flex; gap: 6px; overflow-x: auto; margin: 0 0 12px; scrollbar-width: none; }
-  .tabs button { flex: none; background: transparent; color: var(--hint); padding: 8px 12px; }
-  .tabs button.on { background: var(--bg2); color: var(--text); }
-  .back { background: transparent; color: var(--link); padding: 6px 4px; }
-  video { width: 100%; max-height: 70vh; border-radius: var(--r); background: #000; }
-  pre { white-space: pre-wrap; word-break: break-word; font: 13px/1.5 ui-monospace, monospace;
-        background: var(--bg); padding: 10px; border-radius: 10px; margin: 8px 0 0; }
-  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
-  .chip { min-width: 40px; padding: 8px 10px; border-radius: 999px; text-align: center;
-          background: color-mix(in srgb, var(--hint) 18%, transparent); color: var(--text); font-weight: 500; }
-  .chip.on { background: var(--btn); color: var(--btn-text); }
-  input, select, textarea { width: 100%; background: var(--bg); color: var(--text); font: inherit;
-          border: 1px solid color-mix(in srgb, var(--hint) 30%, transparent); border-radius: 10px; padding: 9px 10px; }
-  input[type=time] { width: auto; }
-  label { display: block; margin: 10px 0 4px; font-size: 13px; color: var(--hint); }
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; margin-top: 10px; }
-  .stat { background: var(--bg); border-radius: 10px; padding: 8px; text-align: center; }
-  .stat b { display: block; font-size: 18px; }
-  .qa li { margin: 2px 0; } .qa .p { color: var(--ok); } .qa .f { color: var(--bad); }
-  .toast { position: fixed; left: 16px; right: 16px; bottom: 20px; padding: 12px 14px; border-radius: 12px;
-           background: #1f2937; color: #fff; text-align: center; z-index: 50; }
-  .empty { text-align: center; padding: 40px 10px; color: var(--hint); }
-  .warnbar { background: color-mix(in srgb, var(--warn) 25%, transparent); padding: 8px 12px;
-             border-radius: 10px; font-size: 13px; margin-bottom: 12px; }
+:root {
+  --bg: #0B1220; --surface: #121C2E; --surface-2: #19253B; --line: rgba(150, 175, 210, .13);
+  --text: #EAF0F7; --muted: #93A4BC; --accent: #1FB6C1; --accent-ink: #03161A; --accent-soft: rgba(31, 182, 193, .14);
+  --gold: #F4B740; --gold-soft: rgba(244, 183, 64, .15); --ok: #3DD68C; --ok-soft: rgba(61, 214, 140, .14);
+  --bad: #FF6B6B; --bad-soft: rgba(255, 107, 107, .14); --info: #7AA7FF; --info-soft: rgba(122, 167, 255, .14);
+  --shadow: 0 8px 24px -12px rgba(0, 0, 0, .55);
+  --r-lg: 18px; --r: 14px; --r-sm: 10px;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  --bg: #F3F5F9; --surface: #FFFFFF; --surface-2: #EDF1F7; --line: rgba(15, 27, 45, .10);
+  --text: #0F1B2D; --muted: #56677F; --accent: #0B7C86; --accent-ink: #FFFFFF; --accent-soft: rgba(11, 124, 134, .10);
+  --gold: #9A6400; --gold-soft: rgba(244, 183, 64, .20); --ok: #11804F; --ok-soft: rgba(17, 128, 79, .10);
+  --bad: #C8312F; --bad-soft: rgba(200, 49, 47, .09); --info: #2D5BD7; --info-soft: rgba(45, 91, 215, .09);
+  --shadow: 0 8px 22px -14px rgba(15, 27, 45, .35);
+  color-scheme: light;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--text); }
+body { font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  min-height: 100vh; min-height: 100dvh; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--accent); color: var(--accent-ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+svg.i { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- shell ---------- */
+.top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line); min-height: 56px; }
+.top h1 { margin: 0; font-size: 17px; font-weight: 700; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.top .brand { display: flex; align-items: center; gap: 10px; flex: 1; }
+.top .brand img { width: 30px; height: 30px; border-radius: 9px; }
+.top .brand b { font-size: 18px; letter-spacing: -.01em; }
+.iconbtn { border: 0; background: transparent; color: var(--text); width: 38px; height: 38px; border-radius: 12px;
+  display: grid; place-items: center; cursor: pointer; }
+.iconbtn:active { background: var(--surface-2); }
+main { padding: 14px 16px calc(96px + env(safe-area-inset-bottom)); max-width: 720px; margin: 0 auto; }
+.view { animation: enter .32s var(--ease) both; }
+.view.back { animation-name: enter-back; }
+@keyframes enter { from { opacity: 0; transform: translateX(18px); } }
+@keyframes enter-back { from { opacity: 0; transform: translateX(-18px); } }
+@media (prefers-reduced-motion: reduce) { .view, .toast, .sheet { animation: none !important; } }
+
+nav.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; justify-content: center;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
+nav.tabbar .in { display: flex; gap: 4px; width: 100%; max-width: 480px; }
+nav.tabbar button { flex: 1; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 12px; font-weight: 600;
+  display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0; border-radius: 12px; cursor: pointer; }
+nav.tabbar button.on { color: var(--accent); }
+nav.tabbar button.on svg.i { stroke-width: 2.4; }
+
+/* ---------- primitives ---------- */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px; }
+.stack > * + * { margin-top: 10px; }
+.stack-lg > * + * { margin-top: 18px; }
+.row { display: flex; align-items: center; gap: 10px; }
+.grow { flex: 1; min-width: 0; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.h2 { font-size: 20px; font-weight: 750; letter-spacing: -.01em; margin: 0; }
+.h3 { font-size: 15px; font-weight: 700; margin: 0; }
+.sect { font-size: 13px; font-weight: 700; color: var(--muted); margin: 22px 2px 8px; }
+.ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 650;
+  background: var(--surface-2); color: var(--muted); white-space: nowrap; }
+.chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .9; }
+.chip.plain::before { display: none; }
+.c-review { background: var(--gold-soft); color: var(--gold); }
+.c-scheduled, .c-published, .c-active, .c-ok { background: var(--ok-soft); color: var(--ok); }
+.c-failed, .c-blocked, .c-bad { background: var(--bad-soft); color: var(--bad); }
+.c-producing, .c-info { background: var(--info-soft); color: var(--info); }
+.c-pending, .c-paused { background: var(--gold-soft); color: var(--gold); }
+
+.btn { border: 0; border-radius: var(--r); padding: 12px 16px; font: inherit; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--surface-2); color: var(--text);
+  transition: transform .15s var(--ease), opacity .15s; min-height: 46px; }
+.btn:active { transform: scale(.97); }
+.btn:disabled { opacity: .5; pointer-events: none; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); }
+.btn.gold { background: var(--gold); color: #1B1300; }
+.btn.danger { background: var(--bad-soft); color: var(--bad); }
+.btn.block { width: 100%; }
+.btn.sm { min-height: 36px; padding: 7px 12px; font-size: 14px; border-radius: var(--r-sm); }
+.btn .spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.list { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+.item { display: flex; align-items: center; gap: 12px; padding: 13px 14px; cursor: pointer; transition: background .15s; }
+.item + .item { border-top: 1px solid var(--line); }
+.item:active { background: var(--surface-2); }
+.item .chev { color: var(--muted); }
+
+.avatar { width: 44px; height: 44px; border-radius: 13px; background: var(--surface-2); flex: none; overflow: hidden;
+  display: grid; place-items: center; font-weight: 800; color: var(--accent); }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.avatar.lg { width: 64px; height: 64px; border-radius: 18px; font-size: 22px; }
+
+.seg { display: flex; gap: 4px; padding: 4px; background: var(--surface-2); border-radius: 14px; overflow-x: auto; scrollbar-width: none; }
+.seg button { flex: 1 0 auto; border: 0; background: transparent; color: var(--muted); font: inherit; font-weight: 650; font-size: 14px;
+  padding: 8px 12px; border-radius: 10px; cursor: pointer; white-space: nowrap; transition: background .2s var(--ease), color .2s; }
+.seg button.on { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+
+label.f { display: block; font-size: 13px; font-weight: 650; color: var(--muted); margin: 14px 0 6px; }
+input, select, textarea { width: 100%; font: inherit; color: var(--text); background: var(--surface-2); border: 1px solid transparent;
+  border-radius: var(--r-sm); padding: 11px 12px; transition: border-color .15s; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+input::placeholder, textarea::placeholder { color: var(--muted); }
+input[type=time] { width: 132px; }
+input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--accent); }
+textarea { resize: vertical; min-height: 44px; }
+
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.days button { border: 0; border-radius: 11px; padding: 10px 0; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer;
+  background: var(--surface-2); color: var(--muted); transition: background .15s, color .15s, transform .15s var(--ease); }
+.days button.on { background: var(--accent); color: var(--accent-ink); }
+.days button:active { transform: scale(.94); }
+.times { display: flex; flex-wrap: wrap; gap: 8px; }
+.time { display: flex; align-items: center; gap: 2px; background: var(--surface-2); border-radius: var(--r-sm); padding-right: 2px; }
+.time input { background: transparent; width: 132px; }
+
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border-radius: var(--r); overflow: hidden; }
+.stats > div { background: var(--surface); padding: 10px 12px; }
+.stats b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+.stats span { font-size: 12px; color: var(--muted); }
+
+.callout { display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: var(--r-lg); background: var(--gold-soft); color: var(--text); cursor: pointer; }
+.callout .dot { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: var(--gold); color: #1B1300; flex: none; }
+.note { padding: 12px 14px; border-radius: var(--r); background: var(--info-soft); font-size: 14px; }
+.note.warn { background: var(--gold-soft); }
+
+video { width: 100%; max-height: 72vh; border-radius: var(--r-lg); background: #000; display: block; }
+pre.doc { white-space: pre-wrap; word-break: break-word; font: 13.5px/1.6 ui-monospace, "SF Mono", Menlo, monospace; margin: 0; }
+.qa li { list-style: none; display: flex; gap: 8px; padding: 4px 0; }
+.qa { padding: 0; margin: 0; }
+.qa .p { color: var(--ok); } .qa .f { color: var(--bad); }
+
+.steps { counter-reset: s; padding: 0; margin: 0; }
+.steps li { list-style: none; position: relative; padding: 0 0 14px 40px; }
+.steps li::before { counter-increment: s; content: counter(s); position: absolute; left: 0; top: -2px; width: 28px; height: 28px;
+  border-radius: 9px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 800; font-size: 14px; }
+
+.empty { text-align: center; padding: 34px 18px; }
+.empty .art { width: 72px; height: 72px; margin: 0 auto 14px; border-radius: 22px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
+.empty .art svg.i { width: 34px; height: 34px; }
+
+.skel { border-radius: var(--r-lg); background: linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 50%, var(--surface) 75%);
+  background-size: 200% 100%; animation: sh 1.2s infinite linear; height: 72px; }
+@keyframes sh { to { background-position: -200% 0; } }
+
+.toast { position: fixed; left: 16px; right: 16px; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 50; margin: 0 auto; max-width: 440px;
+  padding: 12px 16px; border-radius: 14px; background: var(--text); color: var(--bg); font-weight: 650; box-shadow: var(--shadow);
+  animation: toast .35s var(--ease) both; }
+.toast.err { background: var(--bad); color: #fff; }
+@keyframes toast { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+
+.gate { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px; text-align: center; }
+.gate img { width: 76px; height: 76px; border-radius: 22px; margin-bottom: 18px; }
+.splash img { animation: frame 1s var(--ease) both; }
+@keyframes frame { from { transform: scale(.82); opacity: 0; filter: blur(6px); } }
+.langs { display: flex; gap: 6px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
+
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 14px; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; text-align: right; }
+.switchrow { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+.switchrow + .switchrow { border-top: 1px solid var(--line); }
+table.plans { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.plans td { padding: 6px 4px; vertical-align: middle; }
+table.plans input { padding: 8px; }
 </style>
 </head>
 <body>
-<header><button class="back" id="back" hidden>‹ Orqaga</button><h1 id="hdr">AI Factory</h1></header>
-<main id="app"><div class="empty">Yuklanmoqda…</div></main>
+<div id="root"></div>
 <script>
+"use strict";
 const tg = window.Telegram?.WebApp;
-if (tg) { tg.ready(); tg.expand(); }
 const qs = new URLSearchParams(location.search);
-if (qs.get("key")) { try { localStorage.setItem("panel_key", qs.get("key")); } catch {} history.replaceState(null, "", "/"); }
-let KEY = ""; try { KEY = localStorage.getItem("panel_key") || ""; } catch {}
-const $ = (h) => { const t = document.createElement("template"); t.innerHTML = h.trim(); return t.content.firstChild; };
-const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const STATUS = {planned:"navbatda", producing:"tayyorlanmoqda", review:"tasdiq kutmoqda", scheduled:"yuklandi",
-                published:"chiqdi", failed:"xato", skipped:"o'tkazildi"};
-const DAYS = ["Du","Se","Ch","Pa","Ju","Sh","Ya"];
-let ME = null, stack = [];
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+if (qs.get("key")) { store.set("panel_key", qs.get("key")); history.replaceState(null, "", "/" + location.hash); }
+const KEY = store.get("panel_key") || "";
+
+// ---------- theme ----------
+function applyTheme() {
+  const forced = qs.get("theme");
+  const dark = forced ? forced === "dark" : tg?.colorScheme ? tg.colorScheme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+  try { tg?.setHeaderColor?.(bg); tg?.setBackgroundColor?.(bg); tg?.setBottomBarColor?.(bg); } catch {}
+}
+applyTheme(); tg?.onEvent?.("themeChanged", applyTheme);
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", applyTheme);
+if (tg) { tg.ready(); tg.expand(); }
+
+// ---------- icons (one stroke family) ----------
+const P = {
+  play: '<path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l12-7.2a1 1 0 0 0 0-1.72l-12-7.2A1 1 0 0 0 7 4.8Z"/>',
+  grid: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+  shield: '<path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.4 7.5 9.5 4.4-1.1 7.5-4.9 7.5-9.5V6Z"/><path d="m9 12 2 2 4-4"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  back: '<path d="m15 5-7 7 7 7"/>',
+  chev: '<path d="m9 5 7 7-7 7"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  refresh: '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/>',
+  skip: '<path d="m5 5 9 7-9 7Z"/><path d="M19 5v14"/>',
+  pause: '<rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',
+  link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>',
+  cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>',
+  film: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/>',
+  send: '<path d="M21 3 10 14M21 3l-7 18-4-7-7-4Z"/>',
+  text: '<path d="M4 6h16M4 12h10M4 18h7"/>',
+  tag: '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9Z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  lock: '<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+  google: '<path d="M20.5 12.2c0-.6 0-1.2-.2-1.7H12v3.3h4.8a4.1 4.1 0 0 1-1.8 2.7v2.2h2.9c1.7-1.6 2.6-3.9 2.6-6.5Z"/><path d="M12 21c2.4 0 4.4-.8 5.9-2.2l-2.9-2.2c-.8.5-1.8.9-3 .9-2.3 0-4.3-1.6-5-3.7H4v2.3A9 9 0 0 0 12 21Z"/><path d="M7 13.8a5.4 5.4 0 0 1 0-3.6V7.9H4a9 9 0 0 0 0 8.2Z"/><path d="M12 6.6c1.3 0 2.5.5 3.4 1.3L18 5.3A9 9 0 0 0 4 7.9l3 2.3c.7-2.1 2.7-3.6 5-3.6Z"/>',
+};
+const ic = (n, cls = "i") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ""}</svg>`;
+
+// ---------- utils ----------
+const $ = (h) => { const t = document.createElement("template"); t.innerHTML = h.trim(); return t.content.firstElementChild; };
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const nf = (n) => new Intl.NumberFormat(LANG === "en" ? "en" : LANG === "ru" ? "ru" : "uz").format(n ?? 0);
+let T = {}, LANG = "uz", LANGS = [], ME = null;
+const t = (k, vars) => { let s = T[k] ?? k; if (vars) for (const [a, b] of Object.entries(vars)) s = s.replaceAll(`{${a}}`, b); return s; };
+const haptic = (k = "light") => { try { tg?.HapticFeedback?.impactOccurred(k); } catch {} };
+const notifyH = (k) => { try { tg?.HapticFeedback?.notificationOccurred(k); } catch {} };
+function toast(msg, err = false) {
+  document.querySelectorAll(".toast").forEach((x) => x.remove());
+  const el = $(`<div class="toast ${err ? "err" : ""}" role="status">${esc(msg)}</div>`);
+  document.body.append(el); setTimeout(() => el.remove(), 2800);
+  notifyH(err ? "error" : "success");
+}
+function confirmBox(msg) {
+  return new Promise((res) => { if (tg?.showConfirm) tg.showConfirm(msg, res); else res(window.confirm(msg)); });
+}
+function openLink(url) { if (tg?.openLink) tg.openLink(url); else window.open(url, "_blank", "noopener"); }
 
 async function api(path, opts = {}) {
-  const r = await fetch(path, {...opts, headers: {"Content-Type": "application/json",
-    "X-Telegram-Init-Data": tg?.initData || "", "X-Panel-Key": KEY, ...(opts.headers || {})}});
-  if (!r.ok) { let m = r.statusText; try { m = (await r.json()).detail || m; } catch {} throw new Error(m); }
+  const r = await fetch(path, { ...opts, headers: { "Content-Type": "application/json", "X-Telegram-Init-Data": tg?.initData || "", "X-Panel-Key": KEY, ...(opts.headers || {}) } });
+  if (!r.ok) {
+    let code = String(r.status); try { const j = await r.json(); code = j.detail || code; } catch {}
+    const e = new Error(T[code] || code); e.code = code; e.status = r.status; throw e;
+  }
   return r.json();
 }
-function toast(msg) { const t = $(`<div class="toast">${esc(msg)}</div>`); document.body.append(t); setTimeout(() => t.remove(), 2600); }
-function haptic(kind = "light") { tg?.HapticFeedback?.impactOccurred?.(kind); }
-function setHeader(title, canBack) { document.getElementById("hdr").textContent = title;
-  document.getElementById("back").hidden = !canBack;
-  if (tg?.BackButton) canBack ? tg.BackButton.show() : tg.BackButton.hide(); }
-function go(view, ...args) { stack.push([view, args]); render(); }
-function back() { if (stack.length > 1) { stack.pop(); render(); } }
-document.getElementById("back").onclick = back; tg?.BackButton?.onClick(back);
-async function render() { const [view, args] = stack[stack.length - 1]; const app = document.getElementById("app");
-  try { await view(app, ...args); } catch (e) { app.innerHTML = `<div class="empty">⚠️ ${esc(e.message)}</div>`; } }
-const badge = (st) => `<span class="badge b-${st}">${STATUS[st] || st}</span>`;
-
-// ---------------------------------------------------------------- views
-async function Home(app) {
-  setHeader("Kanallar", false);
-  const chans = await api("/api/channels");
-  app.innerHTML = "";
-  if (ME.dry_run || !ME.youtube_upload) app.append($(`<div class="warnbar">
-    ${ME.dry_run ? "DRY_RUN: pullik API o'chiq. " : ""}${!ME.youtube_upload ? "YouTube'ga real yuklash o'chiq (YOUTUBE_UPLOAD=false)." : ""}</div>`));
-  if (!chans.length) app.append($(`<div class="empty">Kanal yo'q.<br>Terminalda: <code>uv run factory channel add</code></div>`));
-  for (const c of chans) {
-    const el = $(`<div class="card" role="button">
-      <div class="row"><div class="grow"><div class="title">${esc(c.name)}</div>
-      <div class="muted">${c.connected ? "✅ YouTube ulangan" : "⚪ ulanmagan (faqat sozlama)"} · ${c.visual_mode} · tasdiq: ${c.approval}</div></div>
-      ${c.review ? `<span class="badge b-review">${c.review} tasdiq kutmoqda</span>` : ""}</div>
-      <div class="stats">
-        <div class="stat"><b>${c.counts.planned || 0}</b><span class="muted">navbatda</span></div>
-        <div class="stat"><b>${(c.counts.scheduled || 0) + (c.counts.published || 0)}</b><span class="muted">yuklangan</span></div>
-        <div class="stat"><b>${c.counts.failed || 0}</b><span class="muted">xato</span></div>
-        <div class="stat"><b>$${c.spent}</b><span class="muted">/ $${c.cap} oy</span></div>
-      </div></div>`);
-    el.onclick = () => go(Channel, c.id, "videos"); app.append(el);
-  }
+async function loadTexts(lang) {
+  const b = await api(`/api/i18n?lang=${encodeURIComponent(lang)}`);
+  T = b.texts; LANGS = b.languages; LANG = lang; document.documentElement.lang = lang;
+}
+async function busy(btn, fn) {
+  const html = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<span class="spin"></span>`;
+  try { return await fn(); } catch (e) { toast(e.message, true); } finally { btn.disabled = false; btn.innerHTML = html; }
 }
 
-async function Channel(app, cid, tab) {
-  const data = await api(`/api/channels/${cid}`);
-  const cfg = data.config;
-  setHeader(cfg.name || cid, true);
-  app.innerHTML = "";
-  const tabs = $(`<div class="tabs"></div>`);
-  for (const [k, label] of [["videos","🎬 Videolar"],["schedule","📅 Jadval"],["reports","📊 Hisobotlar"],["settings","⚙️ Sozlamalar"]]) {
-    const b = $(`<button class="${k === tab ? "on" : ""}">${label}</button>`);
-    b.onclick = () => { stack[stack.length - 1] = [Channel, [cid, k]]; render(); }; tabs.append(b);
+// ---------- router ----------
+let stack = [], ROOT = "channels";
+const root = document.getElementById("root");
+function shell(title, canBack, actions = "") {
+  root.innerHTML = "";
+  const top = canBack
+    ? $(`<header class="top"><button class="iconbtn" id="bk" aria-label="${esc(t("back"))}">${ic("back")}</button><h1>${esc(title)}</h1>${actions}</header>`)
+    : $(`<header class="top"><div class="brand"><img src="/static/logo.svg" alt=""><b>${esc(t("app_name"))}</b></div>${actions}</header>`);
+  root.append(top);
+  const main = $(`<main><div class="view ${shell.dir}"></div></main>`); root.append(main);
+  if (!canBack) root.append(tabbar());
+  if (canBack) top.querySelector("#bk").onclick = back;
+  if (tg?.BackButton) canBack ? tg.BackButton.show() : tg.BackButton.hide();
+  return main.firstElementChild;
+}
+shell.dir = "";
+function tabbar() {
+  const items = [["channels", "grid", t("nav_channels")]];
+  if (ME.role === "admin") items.push(["admin", "shield", t("nav_admin")]);
+  items.push(["profile", "user", t("nav_profile")]);
+  const nav = $(`<nav class="tabbar"><div class="in"></div></nav>`);
+  for (const [k, icon, label] of items) {
+    const b = $(`<button class="${k === ROOT ? "on" : ""}">${ic(icon)}<span>${esc(label)}</span></button>`);
+    b.onclick = () => { if (k !== ROOT) { haptic(); ROOT = k; stack = [[ROOTS[k], []]]; shell.dir = ""; render(); } };
+    nav.firstElementChild.append(b);
   }
-  app.append(tabs);
-  const body = $(`<div></div>`); app.append(body);
+  return nav;
+}
+function go(view, ...args) { haptic(); stack.push([view, args]); shell.dir = ""; render(); }
+function back() { if (stack.length > 1) { haptic(); stack.pop(); shell.dir = "back"; render(); } }
+function replace(view, ...args) { stack[stack.length - 1] = [view, args]; shell.dir = ""; render(); }
+tg?.BackButton?.onClick(back);
+async function render() {
+  const [view, args] = stack[stack.length - 1];
+  try { await view(...args); } catch (e) {
+    const v = shell(t("error"), stack.length > 1);
+    v.append($(`<div class="empty"><div class="art">${ic("lock")}</div><p>${esc(e.message)}</p></div>`));
+  }
+  window.scrollTo(0, 0);
+}
+const statusChip = (st) => `<span class="chip c-${esc(st)}">${esc(t("st_" + st))}</span>`;
+const avatar = (c, cls = "") => c.avatar_url ? `<div class="avatar ${cls}"><img src="${esc(c.avatar_url)}" alt="" loading="lazy" referrerpolicy="no-referrer"></div>`
+  : `<div class="avatar ${cls}">${esc((c.name || "?").slice(0, 1).toUpperCase())}</div>`;
+const skeleton = (n = 3) => `<div class="stack">${'<div class="skel"></div>'.repeat(n)}</div>`;
+
+// =====================================================================
+// Channels
+// =====================================================================
+async function Channels() {
+  const v = shell("", false);
+  v.innerHTML = skeleton();
+  const list = await api("/api/channels");
+  v.innerHTML = "";
+  if (ME.dry_run || !ME.youtube_upload) {
+    if (ME.role === "admin") v.append($(`<div class="note warn small" style="margin-bottom:14px">${ME.dry_run ? "DRY_RUN · " : ""}${!ME.youtube_upload ? "YOUTUBE_UPLOAD=false" : ""}</div>`));
+  }
+  const reviews = list.reduce((a, c) => a + (c.review || 0), 0);
+  if (reviews) {
+    const first = list.find((c) => c.review);
+    const co = $(`<div class="callout" role="button"><div class="dot">${ic("play")}</div><div class="grow"><div class="h3 num">${nf(reviews)} ${esc(t("need_review"))}</div><div class="small muted">${esc(first.name)}</div></div>${ic("chev")}</div>`);
+    co.onclick = () => go(Channel, first.id, "videos");
+    v.append(co);
+  }
+  if (!list.length) {
+    v.append($(`<div class="empty card"><div class="art">${ic("film")}</div><p class="h3">${esc(t("add_channel"))}</p><p class="muted small">${esc(t("no_channels"))}</p></div>`));
+  } else {
+    v.append($(`<div class="sect">${esc(t("nav_channels"))}</div>`));
+    const box = $(`<div class="list"></div>`);
+    for (const c of list) {
+      const st = !c.active ? `<span class="chip c-paused">${esc(t("paused"))}</span>`
+        : c.stats && c.stats.token_ok === false ? `<span class="chip c-bad">${esc(t("token_bad"))}</span>` : "";
+      const sub = [c.handle, c.stats?.subscribers != null ? `${nf(c.stats.subscribers)} ${t("subscribers")}` : null,
+        c.next ? `${t("next_video")}: ${c.next.publish_at.slice(5)}` : null, c.owner && ME.role === "admin" ? `${t("owner")}: ${c.owner}` : null].filter(Boolean).join(" · ");
+      const it = $(`<div class="item" role="button">${avatar(c)}<div class="grow"><div class="row"><div class="h3 ellipsis grow">${esc(c.name)}</div>${c.review ? `<span class="chip c-review num">${nf(c.review)}</span>` : ""}${st}</div><div class="small muted ellipsis">${esc(sub)}</div></div><span class="chev">${ic("chev")}</span></div>`);
+      it.onclick = () => go(Channel, c.id, "videos");
+      box.append(it);
+    }
+    v.append(box);
+  }
+  const add = $(`<button class="btn primary block" style="margin-top:16px">${ic("plus")}${esc(t("add_channel"))}</button>`);
+  add.onclick = () => go(AddChannel);
+  v.append(add);
+}
+
+async function Channel(cid, tab = "videos") {
+  const data = await api(`/api/channels/${encodeURIComponent(cid)}`);
+  const cfg = data.config;
+  const v = shell(cfg.name || cid, true);
+  const hero = $(`<div class="row" style="margin-bottom:14px">${avatar({ name: cfg.name, avatar_url: cfg.avatar_url }, "lg")}<div class="grow"><div class="h2 ellipsis">${esc(cfg.name || cid)}</div><div class="muted small">${esc(cfg.handle || "")}${!cfg.active ? ` · <span class="chip c-paused">${esc(t("paused"))}</span>` : ""}</div></div></div>`);
+  v.append(hero);
+  const seg = $(`<div class="seg" role="tablist"></div>`);
+  for (const [k, label] of [["videos", t("tab_videos")], ["schedule", t("tab_schedule")], ["reports", t("tab_reports")], ["settings", t("tab_settings")]]) {
+    const b = $(`<button role="tab" class="${k === tab ? "on" : ""}">${esc(label)}</button>`);
+    b.onclick = () => { if (k !== tab) { haptic(); replace(Channel, cid, k); } };
+    seg.append(b);
+  }
+  v.append(seg);
+  const body = $(`<div style="margin-top:16px"></div>`); v.append(body);
   if (tab === "videos") VideosTab(body, data);
-  if (tab === "schedule") ScheduleTab(body, cid, cfg);
-  if (tab === "reports") await ReportsTab(body, cid);
-  if (tab === "settings") SettingsTab(body, cid, cfg);
+  else if (tab === "schedule") ScheduleTab(body, cid, cfg);
+  else if (tab === "reports") await ReportsTab(body, cid);
+  else SettingsTab(body, cid, cfg);
 }
 
 function VideosTab(body, data) {
-  if (!data.slots.length) { body.append($(`<div class="empty">Yaqin 14 kunda video yo'q. Jadvalni sozlang.</div>`)); return; }
-  for (const s of data.slots) {
-    const el = $(`<div class="card" role="button"><div class="row">
-      <div class="grow"><div class="title">${esc(s.title || (s.format === "short" ? "Short" : "Long video"))}</div>
-      <div class="muted">${s.publish_at} · ${s.format}${s.step && s.status === "producing" ? " · " + s.step : ""}</div></div>
-      ${badge(s.status)}</div>${s.error ? `<div class="muted" style="color:var(--bad)">${esc(s.error)}</div>` : ""}</div>`);
-    el.onclick = () => go(Slot, s.id); body.append(el);
+  if (!data.slots.length) {
+    body.append($(`<div class="empty"><div class="art">${ic("cal")}</div><p class="muted">${esc(t("no_slots"))}</p></div>`));
+    return;
   }
+  const box = $(`<div class="list"></div>`);
+  for (const s of data.slots) {
+    const when = s.publish_at.slice(5);
+    const it = $(`<div class="item" role="button"><div style="width:52px" class="num small"><b>${esc(when.slice(6))}</b><div class="muted">${esc(when.slice(0, 5))}</div></div><div class="grow"><div class="ellipsis" style="font-weight:600">${esc(s.title || (s.format === "short" ? "Short" : t("rule_long")))}</div><div class="row small" style="margin-top:4px"><span class="chip plain">${s.format === "short" ? "Short" : "Long"}</span>${statusChip(s.status)}</div></div><span class="chev">${ic("chev")}</span></div>`);
+    it.onclick = () => go(Slot, s.id);
+    box.append(it);
+  }
+  body.append(box);
 }
 
-async function Slot(app, sid) {
+async function Slot(sid) {
   const s = await api(`/api/slots/${sid}`);
-  setHeader(s.publish_at, true);
-  app.innerHTML = "";
-  const c = $(`<div class="card"></div>`); app.append(c);
-  c.append($(`<div class="row"><div class="grow title">${esc(s.metadata?.title || s.title || "Video")}</div>${badge(s.status)}</div>`));
-  c.append($(`<div class="muted">${s.channel_id} · ${s.format} · ${s.publish_at} (Toshkent)</div>`));
-  if (s.media["final.mp4"]) c.append($(`<video controls playsinline preload="metadata" src="${s.media["final.mp4"]}" poster="${s.media["thumbnail.jpg"] || ""}" style="margin-top:10px"></video>`));
-  if (s.video_id && !s.video_id.startsWith("dry-")) c.append($(`<p><a style="color:var(--link)" href="https://youtu.be/${s.video_id}" target="_blank">▶ YouTube'da ochish</a></p>`));
-  const act = $(`<div class="row" style="margin-top:12px"></div>`); c.append(act);
-  const decide = async (d, label) => { haptic("medium"); try { await api(`/api/slots/${sid}/decision`, {method:"POST", body: JSON.stringify({decision: d})}); toast(label); render(); } catch (e) { toast(e.message); } };
+  const v = shell(s.publish_at, true);
+  v.classList.add("stack-lg");
+  const top = $(`<div class="stack"></div>`); v.append(top);
+  if (s.media["final.mp4"]) top.append($(`<video controls playsinline preload="metadata" src="${s.media["final.mp4"]}" poster="${s.media["thumbnail.jpg"] || ""}"></video>`));
+  top.append($(`<div><div class="h2">${esc(s.metadata?.title || s.title || (s.format === "short" ? "Short" : t("rule_long")))}</div><div class="row small" style="margin-top:8px">${statusChip(s.status)}<span class="muted num">${esc(s.publish_at)} · ${s.format === "short" ? "Short" : "Long"}</span></div></div>`));
+  if (s.error) top.append($(`<div class="note warn small">${esc(s.error)}</div>`));
+  const act = $(`<div class="stack"></div>`); top.append(act);
+  const decide = (d, msg) => async (e) => busy(e.currentTarget, async () => { await api(`/api/slots/${sid}/decision`, { method: "POST", body: JSON.stringify({ decision: d }) }); toast(msg); replace(Slot, sid); });
   if (s.status === "review") {
-    const a = $(`<button class="ok grow">✅ Tasdiqlash</button>`); a.onclick = () => decide("approved", "Tasdiqlandi — yuklanmoqda");
-    const r = $(`<button class="ghost">🔁 Qayta</button>`); r.onclick = () => decide("regenerate", "Qayta tayyorlanadi");
-    const k = $(`<button class="ghost">⏭ O'tkazish</button>`); k.onclick = () => decide("skipped", "O'tkazildi");
-    act.append(a, r, k);
+    const a = $(`<button class="btn primary block">${ic("check")}${esc(t("approve"))}</button>`); a.onclick = decide("approved", t("approved_toast"));
+    const row = $(`<div class="row"></div>`);
+    const r = $(`<button class="btn grow">${ic("refresh")}${esc(t("regenerate"))}</button>`); r.onclick = decide("regenerate", t("regen_toast"));
+    const k = $(`<button class="btn grow">${ic("skip")}${esc(t("skip"))}</button>`); k.onclick = decide("skipped", t("skipped_toast"));
+    row.append(r, k); act.append(a, row);
   } else if (["planned", "producing", "failed"].includes(s.status)) {
-    const p = $(`<button class="grow">🎬 Hozir tayyorlash</button>`);
-    p.onclick = async () => { haptic(); try { await api(`/api/slots/${sid}/produce`, {method:"POST"}); toast("Boshlandi, bir necha daqiqa…"); } catch (e) { toast(e.message); } };
+    const p = $(`<button class="btn primary block">${ic("play")}${esc(t("produce_now"))}</button>`);
+    p.onclick = (e) => busy(e.currentTarget, async () => { await api(`/api/slots/${sid}/produce`, { method: "POST" }); toast(t("started_toast")); });
     act.append(p);
-    if (s.status !== "producing") { const k = $(`<button class="ghost">⏭ O'tkazish</button>`); k.onclick = () => decide("skipped", "O'tkazildi"); act.append(k); }
+    if (s.status !== "producing") { const k = $(`<button class="btn block">${ic("skip")}${esc(t("skip"))}</button>`); k.onclick = decide("skipped", t("skipped_toast")); act.append(k); }
   }
-  if (s.metadata) app.append($(`<div class="card"><div class="title">YouTube ma'lumotlari</div>
-    <label>Tavsif</label><pre>${esc(s.metadata.description)}</pre>
-    <label>Teglar</label><div class="muted">${esc((s.metadata.tags || []).join(", "))}</div></div>`));
-  if (s.qa) app.append($(`<div class="card"><div class="title">QA: ${s.qa.pass ? "✅ o'tdi" : "❌ o'tmadi"}</div>
-    <ul class="qa">${Object.entries(s.qa.checks || {}).map(([k, v]) => `<li class="${v.pass ? "p" : "f"}">${v.pass ? "✔" : "✘"} ${k}: <span class="muted">${esc(typeof v.detail === "string" ? v.detail : JSON.stringify(v.detail))}</span></li>`).join("")}</ul></div>`));
-  if (s.script_md) app.append($(`<div class="card"><div class="title">Ssenariy</div><pre>${esc(s.script_md)}</pre></div>`));
+  if (s.video_id && !s.video_id.startsWith("dry-")) { const y = $(`<button class="btn block">${ic("link")}${esc(t("open_youtube"))}</button>`); y.onclick = () => openLink(`https://youtu.be/${s.video_id}`); act.append(y); }
+  if (s.metadata) v.append($(`<section><div class="sect">${esc(t("description"))}</div><div class="card"><pre class="doc">${esc(s.metadata.description)}</pre></div><div class="sect">${esc(t("tags"))}</div><div class="row" style="flex-wrap:wrap;gap:6px">${(s.metadata.tags || []).map((x) => `<span class="chip plain">${esc(x)}</span>`).join("")}</div></section>`));
+  if (s.qa) v.append($(`<section><div class="sect">${esc(t("qa"))}</div><div class="card"><ul class="qa">${Object.entries(s.qa.checks || {}).map(([k, x]) => `<li class="${x.pass ? "p" : "f"}">${ic(x.pass ? "check" : "plus")}<span class="grow"><b>${esc(k)}</b> <span class="muted small">${esc(typeof x.detail === "string" ? x.detail : JSON.stringify(x.detail))}</span></span></li>`).join("")}</ul></div></section>`));
+  if (s.script_md) v.append($(`<section><div class="sect">${esc(t("script"))}</div><div class="card"><pre class="doc">${esc(s.script_md)}</pre></div></section>`));
 }
 
 function ScheduleTab(body, cid, cfg) {
   const sch = structuredClone(cfg.schedule);
-  const wrap = $(`<div></div>`); body.append(wrap);
   const draw = () => {
-    wrap.innerHTML = "";
-    const g = $(`<div class="card"><div class="title">Umumiy</div>
-      <label>Tasdiqlash</label><select id="ap"><option value="manual">Har bir videoni men tasdiqlayman</option><option value="auto">Avtomatik (QA o'tsa yuklanadi)</option></select>
-      <label>Javob bo'lmasa (slotdan 1 soat oldin)</label><select id="fb"><option value="skip">O'tkazib yuborish</option><option value="auto">Avtomatik tasdiqlash</option></select>
-      <div class="muted" style="margin-top:8px">Vaqt mintaqasi: ${esc(sch.timezone)}</div></div>`);
-    g.querySelector("#ap").value = sch.approval; g.querySelector("#ap").onchange = e => sch.approval = e.target.value;
-    g.querySelector("#fb").value = sch.approval_fallback; g.querySelector("#fb").onchange = e => sch.approval_fallback = e.target.value;
-    wrap.append(g);
+    body.innerHTML = "";
+    const g = $(`<div class="card"><div class="h3">${esc(t("general"))}</div>
+      <label class="f">${esc(t("approval"))}</label><select id="ap"><option value="manual">${esc(t("approval_manual"))}</option><option value="auto">${esc(t("approval_auto"))}</option></select>
+      <label class="f">${esc(t("fallback"))}</label><select id="fb"><option value="skip">${esc(t("fallback_skip"))}</option><option value="auto">${esc(t("fallback_auto"))}</option></select>
+      <p class="small muted" style="margin:12px 0 0">${esc(t("timezone_note"))}</p></div>`);
+    g.querySelector("#ap").value = sch.approval; g.querySelector("#ap").onchange = (e) => (sch.approval = e.target.value);
+    g.querySelector("#fb").value = sch.approval_fallback; g.querySelector("#fb").onchange = (e) => (sch.approval_fallback = e.target.value);
+    body.append(g);
     sch.rules.forEach((rule, i) => {
-      const c = $(`<div class="card"><div class="row"><select class="grow fmt"><option value="short">Short</option><option value="long">Long</option></select>
-        <button class="ghost del">🗑</button></div><label>Kunlar</label><div class="chips days"></div>
-        <label>Vaqtlar (kuniga ${rule.times.length} ta video)</label><div class="chips times"></div></div>`);
-      c.querySelector(".fmt").value = rule.format; c.querySelector(".fmt").onchange = e => rule.format = e.target.value;
-      c.querySelector(".del").onclick = () => { sch.rules.splice(i, 1); draw(); };
-      DAYS.forEach((d, k) => { const ch = $(`<button class="chip ${rule.weekdays.includes(k + 1) ? "on" : ""}">${d}</button>`);
-        ch.onclick = () => { const n = k + 1; rule.weekdays = rule.weekdays.includes(n) ? rule.weekdays.filter(x => x !== n) : [...rule.weekdays, n].sort(); haptic(); draw(); };
-        c.querySelector(".days").append(ch); });
-      rule.times.forEach((t, k) => { const box = $(`<span class="row" style="gap:4px"><input type="time" value="${t}"><button class="ghost" style="padding:8px 10px">✕</button></span>`);
-        box.querySelector("input").onchange = e => rule.times[k] = e.target.value;
-        box.querySelector("button").onclick = () => { rule.times.splice(k, 1); draw(); };
-        c.querySelector(".times").append(box); });
-      const add = $(`<button class="ghost">+ vaqt</button>`); add.onclick = () => { rule.times.push("12:00"); draw(); };
+      const c = $(`<div class="card" style="margin-top:12px"><div class="row"><select class="grow fmt"><option value="short">${esc(t("rule_short"))}</option><option value="long">${esc(t("rule_long"))}</option></select><button class="iconbtn del" aria-label="del">${ic("trash")}</button></div>
+        <label class="f">${esc(t("days"))}</label><div class="days"></div>
+        <label class="f">${esc(t("times"))} · ${esc(t("per_day", { n: rule.times.length }))}</label><div class="times"></div></div>`);
+      c.querySelector(".fmt").value = rule.format; c.querySelector(".fmt").onchange = (e) => (rule.format = e.target.value);
+      c.querySelector(".del").onclick = () => { haptic(); sch.rules.splice(i, 1); draw(); };
+      for (let d = 1; d <= 7; d++) {
+        const b = $(`<button class="${rule.weekdays.includes(d) ? "on" : ""}" aria-pressed="${rule.weekdays.includes(d)}">${esc(t("d" + d))}</button>`);
+        b.onclick = () => { haptic(); rule.weekdays = rule.weekdays.includes(d) ? rule.weekdays.filter((x) => x !== d) : [...rule.weekdays, d].sort(); b.classList.toggle("on"); };
+        c.querySelector(".days").append(b);
+      }
+      rule.times.forEach((tm, k) => {
+        const el = $(`<div class="time"><input type="time" value="${esc(tm)}"><button class="iconbtn" aria-label="del">${ic("trash")}</button></div>`);
+        el.querySelector("input").onchange = (e) => (rule.times[k] = e.target.value);
+        el.querySelector("button").onclick = () => { rule.times.splice(k, 1); draw(); };
+        c.querySelector(".times").append(el);
+      });
+      const add = $(`<button class="btn sm">${ic("plus")}${esc(t("add_time"))}</button>`);
+      add.onclick = () => { rule.times.push("12:00"); draw(); };
       c.querySelector(".times").append(add);
-      wrap.append(c);
+      body.append(c);
     });
-    const addRule = $(`<button class="ghost" style="width:100%;margin-bottom:12px">+ Qoida qo'shish</button>`);
-    addRule.onclick = () => { sch.rules.push({format: "short", weekdays: [1,2,3,4,5,6,7], times: ["18:00"]}); draw(); };
-    const save = $(`<button style="width:100%">💾 Saqlash</button>`);
-    save.onclick = async () => {
-      if (sch.rules.some(r => !r.weekdays.length || !r.times.length)) { toast("Har bir qoidada kamida 1 kun va 1 vaqt bo'lsin"); return; }
-      save.disabled = true;
-      try { const r = await api(`/api/channels/${cid}/config`, {method: "PUT", body: JSON.stringify({data: {schedule: sch}})});
-        haptic("medium"); toast(`Saqlandi: +${r.regen.added} slot, −${r.regen.removed}`); } catch (e) { toast(e.message); }
-      save.disabled = false;
+    const addRule = $(`<button class="btn block" style="margin-top:12px">${ic("plus")}${esc(t("add_rule"))}</button>`);
+    addRule.onclick = () => { sch.rules.push({ format: "short", weekdays: [1, 2, 3, 4, 5, 6, 7], times: ["18:00"] }); draw(); };
+    const save = $(`<button class="btn primary block" style="margin-top:10px">${ic("check")}${esc(t("save"))}</button>`);
+    save.onclick = (e) => {
+      if (sch.rules.some((r) => !r.weekdays.length || !r.times.length)) return toast(t("rule_need"), true);
+      busy(e.currentTarget, async () => {
+        const r = await api(`/api/channels/${cid}/config`, { method: "PUT", body: JSON.stringify({ data: { schedule: sch } }) });
+        toast(r.regen ? t("saved_regen", { a: r.regen.added, r: r.regen.removed }) : t("saved"));
+      });
     };
-    wrap.append(addRule, save);
+    body.append(addRule, save);
   };
   draw();
 }
 
 async function ReportsTab(body, cid) {
-  const audit = $(`<button style="width:100%;margin-bottom:12px">🔍 Yangi audit (1–2 daqiqa)</button>`);
-  audit.onclick = async () => { try { await api(`/api/channels/${cid}/audit`, {method: "POST"}); toast("Audit boshlandi"); } catch (e) { toast(e.message); } };
-  body.append(audit);
+  const a = $(`<button class="btn primary block">${ic("chart")}${esc(t("new_audit"))}</button>`);
+  a.onclick = (e) => busy(e.currentTarget, async () => { await api(`/api/channels/${cid}/audit`, { method: "POST" }); toast(t("audit_started")); });
+  body.append(a);
   const list = await api(`/api/channels/${cid}/reports`);
-  if (!list.length) body.append($(`<div class="empty">Hali hisobot yo'q</div>`));
-  for (const r of list) { const el = $(`<div class="card" role="button"><div class="title">${esc(r.name.replace(".md", ""))}</div></div>`);
-    el.onclick = () => go(Report, cid, r.name); body.append(el); }
+  if (!list.length) { body.append($(`<div class="empty"><div class="art">${ic("chart")}</div><p class="muted">${esc(t("no_reports"))}</p></div>`)); return; }
+  const box = $(`<div class="list" style="margin-top:14px"></div>`);
+  for (const r of list) {
+    const it = $(`<div class="item" role="button"><span class="muted">${ic("text")}</span><div class="grow ellipsis">${esc(r.name.replace(".md", ""))}</div><span class="chev">${ic("chev")}</span></div>`);
+    it.onclick = () => go(Report, cid, r.name); box.append(it);
+  }
+  body.append(box);
 }
 
-async function Report(app, cid, name) {
+async function Report(cid, name) {
   const r = await api(`/api/channels/${cid}/reports/${encodeURIComponent(name)}`);
-  setHeader(name.replace(".md", ""), true);
-  app.innerHTML = ""; app.append($(`<div class="card"><pre>${esc(r.text)}</pre></div>`));
+  const v = shell(name.replace(".md", ""), true);
+  v.append($(`<div class="card"><pre class="doc">${esc(r.text)}</pre></div>`));
 }
 
 function SettingsTab(body, cid, cfg) {
+  const isAdmin = ME.role === "admin";
   const f = $(`<div class="card">
-    <label>Kanal nomi</label><input id="name">
-    <label>Mavzu (niche)</label><textarea id="niche" rows="2"></textarea>
-    <label>Uslub</label><textarea id="style" rows="2"></textarea>
-    <label>Auditoriya</label><input id="audience">
-    <label>Video turi</label><select id="vm"><option value="motion">Animatsion kod/matn (bepul)</option><option value="veo">AI video — Veo (pullik)</option><option value="image">Rasmlar (bepul)</option></select>
-    <label>Short uzunligi (soniya)</label><input id="st" type="number" min="10" max="60">
-    <label>Long uzunligi (soniya)</label><input id="lt" type="number" min="120" max="1800">
-    <label>Raqobatchilar (@handle, vergul bilan)</label><input id="comp">
-    <label>Oylik limit, $ (0 = pullik yopiq)</label><input id="cap" type="number" min="0" step="1">
-    <button id="save" style="width:100%;margin-top:14px">💾 Saqlash</button></div>`);
-  const v = (id) => f.querySelector("#" + id);
-  v("name").value = cfg.name; v("niche").value = cfg.niche; v("style").value = cfg.style; v("audience").value = cfg.audience;
-  v("vm").value = cfg.visual_mode; v("st").value = cfg.short_target_s; v("lt").value = cfg.long_target_s;
-  v("comp").value = cfg.competitors.join(", "); v("cap").value = cfg.budget.monthly_cap_usd;
-  v("save").onclick = async () => {
-    const data = {name: v("name").value, niche: v("niche").value, style: v("style").value, audience: v("audience").value,
-      visual_mode: v("vm").value, short_target_s: +v("st").value, long_target_s: +v("lt").value,
-      competitors: v("comp").value.split(",").map(x => x.trim()).filter(Boolean),
-      budget: {monthly_cap_usd: +v("cap").value}};
-    try { await api(`/api/channels/${cid}/config`, {method: "PUT", body: JSON.stringify({data})}); haptic("medium"); toast("Saqlandi"); }
-    catch (e) { toast(e.message); }
+    <label class="f" style="margin-top:0">${esc(t("ch_name"))}</label><input id="name">
+    <label class="f">${esc(t("niche"))}</label><textarea id="niche" rows="2"></textarea>
+    <label class="f">${esc(t("style"))}</label><textarea id="style" rows="2"></textarea>
+    <label class="f">${esc(t("audience"))}</label><input id="aud">
+    <label class="f">${esc(t("visual_mode"))}</label><select id="vm"><option value="motion">${esc(t("vm_motion"))}</option><option value="veo">${esc(t("vm_veo"))}</option><option value="image">${esc(t("vm_image"))}</option></select>
+    <div class="row"><div class="grow"><label class="f">${esc(t("short_len"))}</label><input id="st" type="number" min="10" max="60" inputmode="numeric"></div>
+    <div class="grow"><label class="f">${esc(t("long_len"))}</label><input id="lt" type="number" min="120" max="1800" inputmode="numeric"></div></div>
+    <label class="f">${esc(t("competitors"))}</label><input id="comp" placeholder="@channel1, @channel2">
+    ${isAdmin ? `<label class="f">${esc(t("cap"))}</label><input id="cap" type="number" min="0" step="1" inputmode="decimal">` : ""}
+    <button class="btn primary block" id="save" style="margin-top:16px">${ic("check")}${esc(t("save"))}</button></div>`);
+  const $f = (id) => f.querySelector("#" + id);
+  $f("name").value = cfg.name; $f("niche").value = cfg.niche; $f("style").value = cfg.style; $f("aud").value = cfg.audience;
+  $f("vm").value = cfg.visual_mode; $f("st").value = cfg.short_target_s; $f("lt").value = cfg.long_target_s; $f("comp").value = cfg.competitors.join(", ");
+  if (isAdmin) $f("cap").value = cfg.budget.monthly_cap_usd;
+  $f("save").onclick = (e) => busy(e.currentTarget, async () => {
+    const data = { name: $f("name").value, niche: $f("niche").value, style: $f("style").value, audience: $f("aud").value, visual_mode: $f("vm").value,
+      short_target_s: +$f("st").value, long_target_s: +$f("lt").value, competitors: $f("comp").value.split(",").map((x) => x.trim()).filter(Boolean) };
+    if (isAdmin) data.budget = { monthly_cap_usd: +$f("cap").value };
+    await api(`/api/channels/${cid}/config`, { method: "PUT", body: JSON.stringify({ data }) }); toast(t("saved"));
+  });
+  body.append(f);
+
+  body.append($(`<div class="sect">${esc(t("danger"))}</div>`));
+  const ctl = $(`<div class="card"></div>`);
+  const pause = $(`<div class="switchrow"><span class="muted">${ic(cfg.active ? "pause" : "play")}</span><div class="grow"><div style="font-weight:650">${esc(t(cfg.active ? "pause_channel" : "resume_channel"))}</div><div class="small muted">${esc(t("pause_hint"))}</div></div><button class="btn sm">${esc(t(cfg.active ? "pause_channel" : "resume_channel"))}</button></div>`);
+  pause.querySelector("button").onclick = (e) => busy(e.currentTarget, async () => {
+    await api(`/api/channels/${cid}/active`, { method: "POST", body: JSON.stringify({ active: !cfg.active }) });
+    toast(t(cfg.active ? "paused_toast" : "resumed_toast")); replace(Channel, cid, "settings");
+  });
+  const rec = $(`<div class="switchrow"><span class="muted">${ic("refresh")}</span><div class="grow" style="font-weight:650">${esc(t("reconnect"))}</div><button class="btn sm">${ic("google")}Google</button></div>`);
+  rec.querySelector("button").onclick = () => go(AddChannel, cid);
+  const del = $(`<div class="switchrow"><span style="color:var(--bad)">${ic("lock")}</span><div class="grow"><div style="font-weight:650">${esc(t("delete_channel"))}</div><div class="small muted">${esc(t("delete_hint"))}</div></div><button class="btn sm danger" aria-label="${esc(t("delete_channel"))}">${ic("trash")}${esc(t("delete"))}</button></div>`);
+  del.querySelector("button").onclick = async (e) => {
+    if (!(await confirmBox(t("delete_confirm", { name: cfg.name || cid })))) return;
+    busy(e.currentTarget, async () => { await api(`/api/channels/${cid}`, { method: "DELETE" }); toast(t("deleted_toast")); stack = [[Channels, []]]; shell.dir = "back"; render(); });
   };
+  ctl.append(pause, rec, del);
+  body.append(ctl);
+}
+
+// =====================================================================
+// Add / reconnect channel
+// =====================================================================
+async function AddChannel(reconnectId) {
+  const v = shell(t("add_title"), true);
+  v.classList.add("stack-lg");
+  const testing = ME.oauth_mode !== "production" && ME.role !== "admin";
+  const guide = $(`<div class="card"><ol class="steps"><li>${esc(t("add_s1"))}</li><li>${esc(t("add_s2"))}</li><li>${esc(t("add_s3"))}</li></ol>
+    <label class="f">${esc(t("add_email"))}</label><input id="em" type="email" inputmode="email" autocomplete="email" placeholder="name@gmail.com" value="${esc(ME.google_email || "")}"></div>`);
+  v.append(guide);
+  if (testing) {
+    const req = $(`<button class="btn block">${ic("send")}${esc(t("request_access"))}</button>`);
+    req.onclick = (e) => busy(e.currentTarget, async () => {
+      await api("/api/oauth/request", { method: "POST", body: JSON.stringify({ email: guide.querySelector("#em").value }) });
+      toast(t("saved")); v.insertBefore($(`<div class="note small">${esc(t("testing_note"))}</div>`), req.nextSibling);
+    });
+    v.append(req);
+  }
+  const go_ = $(`<button class="btn primary block">${ic("google")}${esc(t("add_google"))}</button>`);
+  go_.onclick = (e) => busy(e.currentTarget, async () => {
+    const em = guide.querySelector("#em").value.trim();
+    if (em && em !== ME.google_email) await api("/api/me", { method: "PUT", body: JSON.stringify({ google_email: em }) });
+    const r = await api("/api/oauth/start", { method: "POST", body: JSON.stringify({ reconnect_id: reconnectId || null }) });
+    openLink(r.url);
+  });
+  v.append(go_);
+  const paste = $(`<div class="card"><label class="f" style="margin-top:0">${esc(t("add_paste"))}</label><textarea id="u" rows="3" placeholder="http://localhost:8000/oauth/callback?state=…&code=…"></textarea>
+    <button class="btn block" id="fin" style="margin-top:10px">${ic("check")}${esc(t("add_finish"))}</button></div>`);
+  paste.querySelector("#fin").onclick = (e) => busy(e.currentTarget, async () => {
+    const r = await api("/api/oauth/finish", { method: "POST", body: JSON.stringify({ url: paste.querySelector("#u").value }) });
+    toast(t("add_done", { title: r.title })); stack = [[Channels, []]]; render();
+  });
+  v.append(paste);
+}
+
+// =====================================================================
+// Admin
+// =====================================================================
+async function Admin(tab = "users") {
+  const v = shell("", false);
+  const ov = await api("/api/admin/overview");
+  v.append($(`<div class="stats" style="margin-bottom:14px"><div><b>${nf(ov.users)}</b><span>${esc(t("admin_users"))}</span></div><div><b style="color:var(--gold)">${nf(ov.by_status.pending || 0)}</b><span>${esc(t("u_pending"))}</span></div><div><b>${nf(ov.channels)}</b><span>${esc(t("nav_channels"))}</span></div></div>`));
+  const seg = $(`<div class="seg" role="tablist"></div>`);
+  for (const [k, label] of [["users", t("admin_users")], ["plans", t("admin_plans")], ["texts", t("admin_texts")], ["platform", t("admin_settings")], ["broadcast", t("admin_broadcast")]]) {
+    const b = $(`<button class="${k === tab ? "on" : ""}">${esc(label)}</button>`);
+    b.onclick = () => { if (k !== tab) { haptic(); replace(Admin, k); } };
+    seg.append(b);
+  }
+  v.append(seg);
+  const body = $(`<div style="margin-top:16px"></div>`); v.append(body);
+  await ({ users: AdminUsers, plans: AdminPlans, texts: AdminTexts, platform: AdminPlatform, broadcast: AdminBroadcast })[tab](body);
+}
+
+async function AdminUsers(body, q = "", status = "") {
+  body.innerHTML = "";
+  const bar = $(`<div class="stack"><input id="q" type="search" placeholder="${esc(t("search"))}" value="${esc(q)}"><div class="seg"></div></div>`);
+  for (const [k, label] of [["", t("all")], ["pending", t("u_pending")], ["active", t("u_active")], ["blocked", t("u_blocked")]]) {
+    const b = $(`<button class="${k === status ? "on" : ""}">${esc(label)}</button>`);
+    b.onclick = () => AdminUsers(body, bar.querySelector("#q").value, k);
+    bar.querySelector(".seg").append(b);
+  }
+  let timer; bar.querySelector("#q").oninput = (e) => { clearTimeout(timer); timer = setTimeout(() => refresh(e.target.value), 250); };
+  body.append(bar);
+  const box = $(`<div class="list" style="margin-top:12px"></div>`); body.append(box);
+  async function refresh(qq) {
+    const users = await api(`/api/admin/users?q=${encodeURIComponent(qq)}&status=${status}`);
+    box.innerHTML = "";
+    if (!users.length) { box.append($(`<div class="empty muted">—</div>`)); return; }
+    for (const u of users) {
+      const it = $(`<div class="item" role="button"><div class="avatar">${esc((u.first_name || "?").slice(0, 1).toUpperCase())}</div><div class="grow"><div class="row"><div class="h3 ellipsis grow">${esc(u.first_name || u.telegram_id)}</div><span class="chip c-${u.status}">${esc(t("u_" + u.status))}</span></div><div class="small muted ellipsis">${esc([u.username && "@" + u.username, u.plan.name, `${u.channels} ${t("nav_channels").toLowerCase()}`, u.role === "admin" ? "admin" : null].filter(Boolean).join(" · "))}</div></div></div>`);
+      it.onclick = () => go(AdminUser, u.id);
+      box.append(it);
+    }
+  }
+  await refresh(q);
+}
+
+async function AdminUser(uid) {
+  const users = await api(`/api/admin/users`);
+  const u = users.find((x) => x.id === uid);
+  const plans = await api("/api/admin/plans");
+  const v = shell(u.first_name || u.telegram_id, true);
+  v.classList.add("stack-lg");
+  v.append($(`<div class="card"><dl class="kv"><dt>Telegram</dt><dd class="num">${esc(u.username ? "@" + u.username : u.telegram_id)}</dd><dt>${esc(t("status"))}</dt><dd><span class="chip c-${u.status}">${esc(t("u_" + u.status))}</span></dd><dt>${esc(t("role"))}</dt><dd>${esc(u.role)}</dd><dt>${esc(t("plan"))}</dt><dd>${esc(u.plan.name)}</dd><dt>${esc(t("nav_channels"))}</dt><dd class="num">${nf(u.channels)} / ${nf(u.plan.max_channels)}</dd><dt>${esc(t("videos"))} · ${esc(t("this_month"))}</dt><dd class="num">${nf(u.videos_month)} / ${nf(u.plan.max_videos_month)}</dd><dt>Google</dt><dd class="ellipsis">${esc(u.google_email || "—")}</dd><dt>${esc(t("joined"))}</dt><dd class="num">${esc(u.created_at)}</dd><dt>${esc(t("last_seen"))}</dt><dd class="num">${esc(u.last_seen_at)}</dd></dl></div>`));
+  const patch = (data, msg) => async (e) => busy(e.currentTarget, async () => { await api(`/api/admin/users/${uid}`, { method: "PATCH", body: JSON.stringify(data) }); toast(msg || t("saved")); replace(AdminUser, uid); });
+  const acts = $(`<div class="stack"></div>`);
+  if (u.status !== "active") { const b = $(`<button class="btn primary block">${ic("check")}${esc(t("activate"))}</button>`); b.onclick = patch({ status: "active" }); acts.append(b); }
+  if (u.status !== "blocked") { const b = $(`<button class="btn danger block">${ic("lock")}${esc(t("block"))}</button>`); b.onclick = patch({ status: "blocked" }); acts.append(b); }
+  const role = $(`<button class="btn block">${ic("shield")}${esc(t(u.role === "admin" ? "make_client" : "make_admin"))}</button>`);
+  role.onclick = patch({ role: u.role === "admin" ? "client" : "admin" }); acts.append(role);
+  v.append(acts);
+  const pf = $(`<div class="card"><label class="f" style="margin-top:0">${esc(t("plan"))}</label><select id="pl">${plans.map((p) => `<option value="${esc(p.id)}">${esc(p.name)} — ${esc(t("plan_limits", { c: p.max_channels, v: p.max_videos_month }))}</option>`).join("")}</select>
+    <label class="f">${esc(t("note"))}</label><textarea id="nt" rows="2">${esc(u.note)}</textarea><button class="btn primary block" id="sv" style="margin-top:12px">${esc(t("save"))}</button></div>`);
+  pf.querySelector("#pl").value = u.plan_id;
+  pf.querySelector("#sv").onclick = (e) => patch({ plan_id: pf.querySelector("#pl").value, note: pf.querySelector("#nt").value })(e);
+  v.append(pf);
+}
+
+async function AdminPlans(body) {
+  const plans = await api("/api/admin/plans");
+  for (const p of plans) {
+    const c = $(`<div class="card" style="margin-bottom:12px"><div class="row"><input id="name" class="grow" value="${esc(p.name)}" style="font-weight:700"><label class="row small"><input type="checkbox" id="act" ${p.active ? "checked" : ""}>${esc(t("plan_active"))}</label></div>
+      <table class="plans"><tr><td>${esc(t("max_channels"))}</td><td><input id="mc" type="number" min="0" value="${p.max_channels}"></td><td>${esc(t("max_videos"))}</td><td><input id="mv" type="number" min="0" value="${p.max_videos_month}"></td></tr>
+      <tr><td>UZS</td><td><input id="pu" type="number" min="0" value="${p.price_uzs}"></td><td>USD</td><td><input id="pd" type="number" min="0" step="0.01" value="${p.price_usd}"></td></tr></table>
+      <label class="row small" style="margin-top:8px"><input type="checkbox" id="veo" ${p.allow_veo ? "checked" : ""}>${esc(t("allow_veo"))}</label>
+      <button class="btn sm primary" id="sv" style="margin-top:10px">${esc(t("save"))}</button></div>`);
+    const q = (id) => c.querySelector("#" + id);
+    q("sv").onclick = (e) => busy(e.currentTarget, async () => {
+      await api(`/api/admin/plans/${p.id}`, { method: "PUT", body: JSON.stringify({ ...p, name: q("name").value, active: q("act").checked, max_channels: +q("mc").value, max_videos_month: +q("mv").value, price_uzs: +q("pu").value, price_usd: +q("pd").value, allow_veo: q("veo").checked }) });
+      toast(t("saved"));
+    });
+    body.append(c);
+  }
+}
+
+async function AdminTexts(body) {
+  const data = await api("/api/admin/i18n");
+  let lang = data.languages.find((l) => l.code !== "uz")?.code || "uz";
+  const head = $(`<div class="stack"><div class="row"><select id="lg" class="grow">${data.languages.map((l) => `<option value="${esc(l.code)}">${esc(l.name)} (${esc(l.code)})</option>`).join("")}</select></div><input id="q" type="search" placeholder="${esc(t("search"))}"></div>`);
+  head.querySelector("#lg").value = lang;
+  body.append(head);
+  const add = $(`<details class="card" style="margin-top:12px"><summary style="cursor:pointer;font-weight:650">${ic("globe")} ${esc(t("add_language"))}</summary><div class="row" style="margin-top:10px"><input id="lc" placeholder="${esc(t("lang_code"))}" style="width:110px"><input id="ln" class="grow" placeholder="${esc(t("lang_name"))}"><button class="btn sm primary" id="la">${ic("plus")}</button></div></details>`);
+  add.querySelector("#la").onclick = (e) => busy(e.currentTarget, async () => { await api("/api/admin/languages", { method: "POST", body: JSON.stringify({ code: add.querySelector("#lc").value, name: add.querySelector("#ln").value }) }); toast(t("saved")); replace(Admin, "texts"); });
+  body.append(add);
+  const box = $(`<div class="stack" style="margin-top:12px"></div>`); body.append(box);
+  const draw = () => {
+    const q = head.querySelector("#q").value.toLowerCase();
+    box.innerHTML = "";
+    for (const r of data.rows) {
+      const val = r.values[lang] || "", uz = r.values.uz || "";
+      if (q && !(r.key + val + uz).toLowerCase().includes(q)) continue;
+      const c = $(`<div class="card"><div class="row small"><code class="muted grow ellipsis">${esc(r.key)}</code>${r.custom[lang] ? '<span class="chip c-info plain">edited</span>' : ""}${!val ? `<span class="chip c-review plain">${esc(t("missing"))}</span>` : ""}</div>${lang !== "uz" ? `<div class="small muted" style="margin:6px 0">${esc(uz)}</div>` : ""}<textarea rows="2"></textarea></div>`);
+      const ta = c.querySelector("textarea"); ta.value = val;
+      ta.onchange = async () => { try { await api("/api/admin/i18n", { method: "PUT", body: JSON.stringify({ key: r.key, lang, text: ta.value }) }); r.values[lang] = ta.value; toast(t("saved")); } catch (e) { toast(e.message, true); } };
+      box.append(c);
+    }
+  };
+  head.querySelector("#lg").onchange = (e) => { lang = e.target.value; draw(); };
+  head.querySelector("#q").oninput = draw;
+  draw();
+}
+
+async function AdminPlatform(body) {
+  const [s, plans] = await Promise.all([api("/api/admin/settings"), api("/api/admin/plans")]);
+  const f = $(`<div class="card"><label class="f" style="margin-top:0">${esc(t("reg_mode"))}</label><select id="rm"><option value="approval">${esc(t("reg_approval"))}</option><option value="auto">${esc(t("reg_auto"))}</option></select>
+    <label class="f">${esc(t("default_plan"))}</label><select id="dp">${plans.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select>
+    <label class="f">${esc(t("oauth_mode"))}</label><select id="om"><option value="testing">${esc(t("oauth_testing"))}</option><option value="production">${esc(t("oauth_production"))}</option></select>
+    <label class="f">${esc(t("support_contact"))}</label><input id="sc" placeholder="@support">
+    <button class="btn primary block" id="sv" style="margin-top:16px">${esc(t("save"))}</button></div>`);
+  f.querySelector("#rm").value = s.registration_mode; f.querySelector("#dp").value = s.default_plan; f.querySelector("#om").value = s.oauth_mode; f.querySelector("#sc").value = s.support_contact;
+  f.querySelector("#sv").onclick = (e) => busy(e.currentTarget, async () => {
+    await api("/api/admin/settings", { method: "PUT", body: JSON.stringify({ registration_mode: f.querySelector("#rm").value, default_plan: f.querySelector("#dp").value, oauth_mode: f.querySelector("#om").value, support_contact: f.querySelector("#sc").value }) });
+    toast(t("saved"));
+  });
   body.append(f);
 }
 
-(async () => {
-  try { ME = await api("/api/me"); stack = [[Home, []]]; render(); }
-  catch (e) { document.getElementById("app").innerHTML = `<div class="empty">🔒 Ruxsat yo'q.<br><span class="muted">Panelni Telegram botdagi tugma orqali yoki <code>factory panel</code> bergan havola orqali oching.</span></div>`; }
-})();
+async function AdminBroadcast(body) {
+  const plans = await api("/api/admin/plans");
+  const f = $(`<div class="card"><label class="f" style="margin-top:0">${esc(t("bc_text"))}</label><textarea id="tx" rows="5"></textarea>
+    <label class="f">${esc(t("bc_segment"))}</label><select id="sg"><option value="active">${esc(t("u_active"))}</option><option value="all">${esc(t("seg_all"))}</option><option value="pending">${esc(t("u_pending"))}</option>${plans.map((p) => `<option value="plan:${esc(p.id)}">${esc(t("plan"))}: ${esc(p.name)}</option>`).join("")}</select>
+    <button class="btn primary block" id="sd" style="margin-top:16px">${ic("send")}${esc(t("bc_send"))}</button></div>`);
+  f.querySelector("#sd").onclick = (e) => busy(e.currentTarget, async () => {
+    const r = await api("/api/admin/broadcast", { method: "POST", body: JSON.stringify({ text: f.querySelector("#tx").value, segment: f.querySelector("#sg").value }) });
+    toast(t("bc_sent", { n: r.count })); f.querySelector("#tx").value = "";
+  });
+  body.append(f);
+}
+
+// =====================================================================
+// Profile
+// =====================================================================
+async function Profile() {
+  ME = await api("/api/me");
+  const v = shell("", false);
+  v.classList.add("stack-lg");
+  v.append($(`<div class="row"><div class="avatar lg">${esc((ME.first_name || "?").slice(0, 1).toUpperCase())}</div><div class="grow"><div class="h2">${esc(ME.first_name || ME.telegram_id)}</div><div class="muted small">${esc(ME.username ? "@" + ME.username : "")}${ME.role === "admin" ? " · admin" : ""}</div></div></div>`));
+  v.append($(`<div class="card"><div class="row"><div class="grow"><div class="small muted">${esc(t("plan"))}</div><div class="h3">${esc(ME.plan.name)}</div></div><span class="chip c-ok">${esc(t("active"))}</span></div>
+    <div class="small muted" style="margin-top:8px">${esc(t("plan_limits", { c: ME.plan.max_channels, v: ME.plan.max_videos_month }))}</div>
+    <div class="small" style="margin-top:4px">${esc(t("videos_used", { n: ME.videos_month, m: ME.plan.max_videos_month }))}</div></div>`));
+  const lg = $(`<div class="card"><label class="f" style="margin-top:0">${ic("globe")} ${esc(t("language"))}</label><div class="seg"></div></div>`);
+  for (const l of LANGS) {
+    const b = $(`<button class="${l.code === LANG ? "on" : ""}">${esc(l.name)}</button>`);
+    b.onclick = async () => { haptic(); await api("/api/me", { method: "PUT", body: JSON.stringify({ language: l.code }) }); await loadTexts(l.code); render(); };
+    lg.querySelector(".seg").append(b);
+  }
+  v.append(lg);
+  if (ME.support) { const s = $(`<button class="btn block">${ic("send")}${esc(ME.support)}</button>`); s.onclick = () => openLink(`https://t.me/${ME.support.replace("@", "")}`); v.append(s); }
+  v.append($(`<p class="small muted" style="text-align:center">${esc(t("app_name"))} — ${esc(t("tagline"))}</p>`));
+}
+
+const ROOTS = { channels: Channels, admin: Admin, profile: Profile };
+
+// =====================================================================
+// Boot / gates
+// =====================================================================
+function gate(icon, title, text, withLangs = false) {
+  root.innerHTML = "";
+  const g = $(`<div class="gate"><div><img src="/static/logo.svg" alt=""><div class="h2">${esc(title)}</div><p class="muted">${esc(text)}</p></div></div>`);
+  if (withLangs) {
+    const l = $(`<div class="langs"></div>`);
+    for (const x of LANGS) { const b = $(`<button class="btn sm ${x.code === LANG ? "primary" : ""}">${esc(x.name)}</button>`); b.onclick = async () => { await api("/api/me", { method: "PUT", body: JSON.stringify({ language: x.code }) }).catch(() => {}); await loadTexts(x.code); boot(); }; l.append(b); }
+    g.firstElementChild.append(l);
+  }
+  root.append(g);
+  tg?.BackButton?.hide();
+}
+
+async function boot() {
+  root.innerHTML = `<div class="gate splash"><img src="/static/logo.svg" alt="Kadrix"></div>`;
+  const guess = (tg?.initDataUnsafe?.user?.language_code || navigator.language || "uz").slice(0, 2);
+  try { await loadTexts(["uz", "ru", "en"].includes(guess) ? guess : "uz"); } catch {}
+  try { ME = await api("/api/me"); } catch (e) { return gate("lock", t("app_name"), t("no_access")); }
+  if (ME.language && ME.language !== LANG) await loadTexts(ME.language);
+  if (ME.status === "pending") return gate("clock", t("pending_title"), t("pending_text"), true);
+  if (ME.status === "blocked") return gate("lock", t("blocked_title"), t("blocked_text"));
+  stack = [[ROOTS[ROOT], []]];
+  // deep links: #channel/<id>/<tab>, #slot/<id>, #admin/<tab>, #profile, #add (also Telegram start_param "slot_<id>")
+  const sp = tg?.initDataUnsafe?.start_param || "";
+  const h = (location.hash.slice(1) || sp.replace(/_/g, "/")).split("/").filter(Boolean);
+  if (h[0] === "admin" && ME.role === "admin") { ROOT = "admin"; stack = [[Admin, [h[1] || "users"]]]; }
+  else if (h[0] === "profile") { ROOT = "profile"; stack = [[Profile, []]]; }
+  else if (h[0] === "channel" && h[1]) stack.push([Channel, [h[1], h[2] || "videos"]]);
+  else if (h[0] === "slot" && h[1]) stack.push([Slot, [h[1]]]);
+  else if (h[0] === "add") stack.push([AddChannel, []]);
+  render();
+}
+boot();
 </script>
 </body>
 </html>

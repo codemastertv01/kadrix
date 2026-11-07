@@ -162,6 +162,7 @@ _D: dict[str, tuple[str, str, str]] = {
     ),
     "resume_channel": ("Davom ettirish", "Возобновить", "Resume"),
     "reconnect": ("Qayta ulash", "Переподключить", "Reconnect"),
+    "delete": ("O'chirish", "Удалить", "Remove"),
     "delete_channel": ("Kanalni o'chirish", "Удалить канал", "Remove channel"),
     "delete_hint": (
         "Faqat bu platformadan o'chadi. YouTube'dagi kanal va videolarga tegilmaydi.",
