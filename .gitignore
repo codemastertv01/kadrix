@@ -1,0 +1,13 @@
+.env
+data/
+production/
+secrets/
+logs/
+*.token
+*token*.json
+client_secret*.json
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
