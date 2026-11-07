@@ -84,13 +84,21 @@ def channel_list() -> None:
 
 
 @channel_app.command("remove")
-def channel_remove(channel_id: str) -> None:
-    """Faqat lokal bazadan o'chiradi (YouTube'da hech narsa o'zgarmaydi)."""
-    from factory.channels import remove_channel
+def channel_remove(channel_id: str, yes: bool = typer.Option(False, "--yes", "-y")) -> None:
+    """Kanalni tizimdan to'liq chiqarish: token, navbatdagi videolar, sozlama (arxivga).
+    YouTube'dagi kanal va videolarga tegmaydi."""
+    from factory.channel_config import config_path
+    from factory.channels import delete_channel
 
-    if not typer.confirm(f"{channel_id} lokal bazadan o'chirilsinmi?"):
+    if not config_path(channel_id).exists():
+        typer.secho(f"{channel_id} topilmadi", fg="red")
+        raise typer.Exit(1)
+    if not yes and not typer.confirm(f"{channel_id} tizimdan o'chirilsinmi? (YouTube'ga tegilmaydi)"):
         raise typer.Exit()
-    typer.echo("O'chirildi" if remove_channel(channel_id) else "Topilmadi")
+    r = delete_channel(channel_id)
+    typer.secho(f"O'chirildi. Navbatdan {r['removed_slots']} ta video olib tashlandi.", fg="green")
+    if r["archived_config"]:
+        typer.echo(f"Sozlama arxivda: {r['archived_config']}")
 
 
 # ---------------- audit ----------------

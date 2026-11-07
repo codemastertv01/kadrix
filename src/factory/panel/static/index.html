@@ -264,7 +264,13 @@ function toast(msg, err = false) {
   notifyH(err ? "error" : "success");
 }
 function confirmBox(msg) {
-  return new Promise((res) => { if (tg?.showConfirm) tg.showConfirm(msg, res); else res(window.confirm(msg)); });
+  // Telegram's popup only works inside a Telegram client that supports it (Bot API 6.2+);
+  // elsewhere the call silently never answers, so fall back to the browser dialog.
+  const inTg = !!(tg?.initData && tg.showConfirm && (!tg.isVersionAtLeast || tg.isVersionAtLeast("6.2")));
+  return new Promise((res) => {
+    if (!inTg) return res(window.confirm(msg));
+    try { tg.showConfirm(String(msg).slice(0, 250), (ok) => res(!!ok)); } catch { res(window.confirm(msg)); }
+  });
 }
 function openLink(url) { if (tg?.openLink) tg.openLink(url); else window.open(url, "_blank", "noopener"); }
 
@@ -281,8 +287,9 @@ async function loadTexts(lang) {
   T = b.texts; LANGS = b.languages; LANG = lang; document.documentElement.lang = lang;
 }
 async function busy(btn, fn) {
+  if (!btn) { try { return await fn(); } catch (e) { toast(e.message, true); } return; }
   const html = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<span class="spin"></span>`;
-  try { return await fn(); } catch (e) { toast(e.message, true); } finally { btn.disabled = false; btn.innerHTML = html; }
+  try { return await fn(); } catch (e) { toast(e.message, true); } finally { if (btn.isConnected) { btn.disabled = false; btn.innerHTML = html; } }
 }
 
 // ---------- router ----------
@@ -594,8 +601,9 @@ async function SettingsTab(body, cid, cfg) {
   rec.querySelector("button").onclick = () => go(AddChannel, cid);
   const del = $(`<div class="switchrow"><span style="color:var(--bad)">${ic("lock")}</span><div class="grow"><div style="font-weight:650">${esc(t("delete_channel"))}</div><div class="small muted">${esc(t("delete_hint"))}</div></div><button class="btn sm danger" aria-label="${esc(t("delete_channel"))}">${ic("trash")}${esc(t("delete"))}</button></div>`);
   del.querySelector("button").onclick = async (e) => {
+    const btn = e.currentTarget; // read before await: the browser clears currentTarget afterwards
     if (!(await confirmBox(t("delete_confirm", { name: cfg.name || cid })))) return;
-    busy(e.currentTarget, async () => { await api(`/api/channels/${cid}`, { method: "DELETE" }); toast(t("deleted_toast")); stack = [[Channels, []]]; shell.dir = "back"; render(); });
+    busy(btn, async () => { await api(`/api/channels/${cid}`, { method: "DELETE" }); toast(t("deleted_toast")); stack = [[Channels, []]]; shell.dir = "back"; render(); });
   };
   ctl.append(pause, rec, del);
   body.append(ctl);
