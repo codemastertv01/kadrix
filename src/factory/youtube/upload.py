@@ -64,5 +64,19 @@ class YouTubeUploader:
             raise UploadError(f"upload javobida id yo'q: {resp}")
         return resp["id"]
 
+    def find_recent_upload(self, title: str, limit: int = 15) -> str | None:
+        """Id of a recent upload with exactly this title (duplicate guard, ~2 quota units)."""
+        try:
+            ch = self.yt.channels().list(part="contentDetails", mine=True).execute()["items"][0]
+            pl = ch["contentDetails"]["relatedPlaylists"]["uploads"]
+            items = self.yt.playlistItems().list(part="snippet", playlistId=pl, maxResults=limit).execute()
+        except Exception:  # noqa: BLE001 - guard only; never block an upload on it
+            return None
+        want = title[:100].strip()
+        for it in items.get("items", []):
+            if it["snippet"]["title"].strip() == want:
+                return it["snippet"]["resourceId"]["videoId"]
+        return None
+
     def set_thumbnail(self, video_id: str, thumb: Path) -> None:
         self.yt.thumbnails().set(videoId=video_id, media_body=MediaFileUpload(str(thumb))).execute()

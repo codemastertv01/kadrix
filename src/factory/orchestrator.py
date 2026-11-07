@@ -185,6 +185,7 @@ def advance(slot_id: str, lead: timedelta | None = None) -> str:
             try:
                 publish_slot(slot.id)
             except Exception as e:  # noqa: BLE001
+                slot = get_slot(slot.id)  # keep a video_id the publisher already saved
                 slot.attempts += 1
                 slot.error = f"upload: {type(e).__name__}: {str(e)[:300]}"
                 if slot.attempts >= MAX_ATTEMPTS:

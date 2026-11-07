@@ -143,6 +143,7 @@ def test_publisher_real_upload_private(fake_pipeline):
     Production(get_slot(sid)).run()
     up = MagicMock()
     up.upload.return_value = "YT123"
+    up.find_recent_upload.return_value = None
     assert publish_slot(sid, uploader=up) == "YT123"
     _, meta, publish_at, synthetic = up.upload.call_args.args
     assert publish_at == get_slot(sid).publish_at and synthetic is True
@@ -161,3 +162,28 @@ def test_run_due_tick(fake_pipeline):
     _approval("auto")
     stats = orchestrator.run_due(lead_override_h=48)
     assert stats["advanced"] >= 1  # slots within 24 h got produced/scheduled
+
+
+def test_publish_never_uploads_twice(fake_pipeline, monkeypatch):
+    """Regression: a crash after upload (e.g. in a notification) must not cause a duplicate upload."""
+    from factory.publish import publisher
+
+    sid = _slot(30)
+    Production(get_slot(sid)).run()
+    up = MagicMock()
+    up.upload.return_value = "YT1"
+    up.find_recent_upload.return_value = None
+    monkeypatch.setattr(publisher, "notify_event", lambda *a, **k: 1 / 0)
+    assert publish_slot(sid, uploader=up) == "YT1"  # notification error is swallowed
+    assert get_slot(sid).video_id == "YT1" and get_slot(sid).status == "scheduled"
+    assert publish_slot(sid, uploader=up) == "YT1"  # retry -> no second upload
+    assert up.upload.call_count == 1
+
+
+def test_publish_adopts_existing_copy(fake_pipeline):
+    sid = _slot(30)
+    Production(get_slot(sid)).run()
+    up = MagicMock()
+    up.find_recent_upload.return_value = "OLD1"
+    assert publish_slot(sid, uploader=up) == "OLD1"
+    up.upload.assert_not_called()
