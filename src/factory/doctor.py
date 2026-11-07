@@ -20,22 +20,41 @@ class Check:
 
 def run_checks(settings: Settings) -> list[Check]:
     py_ok = sys.version_info[:2] == (3, 12)
-    tts = "piper" if settings.piper_model and shutil.which("piper") else (
-        "espeak-ng" if shutil.which("espeak-ng") else "")
+    tts = (
+        "piper"
+        if settings.piper_model and shutil.which("piper")
+        else ("espeak-ng" if shutil.which("espeak-ng") else "")
+    )
     checks = [
         Check("python 3.12", py_ok, detail=sys.version.split()[0]),
         Check("ffmpeg", shutil.which("ffmpeg") is not None),
         Check("claude CLI", shutil.which("claude") is not None),
         Check("TTS (piper/espeak-ng)", bool(tts), required=False, detail=tts or "ovozsiz bo'ladi"),
-        Check("faster-whisper", importlib.util.find_spec("faster_whisper") is not None, required=False,
-              detail="uv sync --extra media"),
+        Check(
+            "faster-whisper",
+            importlib.util.find_spec("faster_whisper") is not None,
+            required=False,
+            detail="uv sync --extra media",
+        ),
         Check("shrift", Path(settings.font_path).exists(), detail=settings.font_path),
-        Check("client_secret.json", Path(settings.google_client_secret_path).exists(), required=False,
-              detail=settings.google_client_secret_path),
-        Check("DRY_RUN yoqilgan", settings.dry_run, required=False,
-              detail="" if settings.dry_run else "PULLIK rejim!"),
-        Check("YOUTUBE_UPLOAD", settings.youtube_upload, required=False,
-              detail="real yuklash (private)" if settings.youtube_upload else "o'chiq (DRY)"),
+        Check(
+            "client_secret.json",
+            Path(settings.google_client_secret_path).exists(),
+            required=False,
+            detail=settings.google_client_secret_path,
+        ),
+        Check(
+            "DRY_RUN yoqilgan",
+            settings.dry_run,
+            required=False,
+            detail="" if settings.dry_run else "PULLIK rejim!",
+        ),
+        Check(
+            "YOUTUBE_UPLOAD",
+            settings.youtube_upload,
+            required=False,
+            detail="real yuklash (private)" if settings.youtube_upload else "o'chiq (DRY)",
+        ),
     ]
     for key in REQUIRED_KEYS:
         checks.append(Check(f".env: {key.upper()}", bool(getattr(settings, key))))

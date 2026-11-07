@@ -55,7 +55,20 @@ SCENE = {
         "visual_prompt": {"type": "string", "minLength": 5},
         "voiceover": {"type": "string"},
         "on_screen_text": {"type": "string"},
-        "kind": {"enum": ["veo", "image"]},
+        "kind": {"enum": ["veo", "image", "motion"]},
+        "motion": {
+            "type": "object",
+            "required": ["type"],
+            "properties": {
+                "type": {"enum": ["code", "bullets", "title"]},
+                "title": {"type": "string"},
+                "subtitle": {"type": "string"},
+                "code": {"type": "string"},
+                "language": {"type": "string"},
+                "filename": {"type": "string"},
+                "bullets": {"type": "array", "items": {"type": "string"}},
+            },
+        },
         "realistic": {"type": "boolean"},
     },
 }

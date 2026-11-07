@@ -53,6 +53,8 @@ class ChannelConfig(BaseModel):
     short_target_s: int = 35
     long_target_s: int = 540
     voice: str = ""
+    # veo = AI footage (paid Veo), motion = free animated code/text scenes, image = still images
+    visual_mode: Literal["veo", "motion", "image"] = "veo"
     competitors: list[str] = Field(default_factory=list)  # @handles or UC... ids
     schedule: ScheduleConfig = Field(default_factory=ScheduleConfig)
     budget: BudgetConfig = Field(default_factory=BudgetConfig)

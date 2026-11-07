@@ -12,6 +12,7 @@ def make_storyboard(
     ctx: dict[str, Any], script: dict[str, Any], out_dir: Path, economy: bool = False
 ) -> dict[str, Any]:
     fmt = ctx["slot"]["format"]
+    mode = ctx["channel"].get("visual_mode", "veo")
     rules = (
         "Short 9:16: every scene kind=veo, each scene <= 8 s."
         if fmt == "short"
@@ -20,6 +21,15 @@ def make_storyboard(
     )
     if economy:
         rules += " ECONOMY MODE: all scenes kind=image (no Veo)."
+    if mode == "motion":
+        rules = (
+            "MOTION MODE (free animated scenes, no AI footage): every scene kind=motion with a "
+            "`motion` object: type=title (opening hook / outro: title<=8 words, subtitle), "
+            "type=code (title + REAL, correct, runnable code <= 12 lines, <= 38 chars per line, "
+            "language, filename) or type=bullets (title + 2-5 short bullets). Prefer code scenes "
+            "for programming topics; code must match what the voiceover explains. "
+            "Scenes 3-10 s each (long videos: up to 30 s). visual_prompt = short scene description."
+        )
     res = run_skill_json(
         "storyboard-creator",
         "Split the script into scenes. Scene durations must sum to script.target_s. Each scene: "
@@ -30,15 +40,23 @@ def make_storyboard(
         context=dict(ctx, script=script),
         fake=lambda: _fake(ctx, script, economy),
     )
-    res = normalize(res, fmt, economy)
+    res = normalize(res, fmt, economy, mode)
     (out_dir / "storyboard.json").write_text(json.dumps(res, ensure_ascii=False, indent=2), "utf-8")
     return res
 
 
-def normalize(sb: dict[str, Any], fmt: str, economy: bool) -> dict[str, Any]:
+def normalize(sb: dict[str, Any], fmt: str, economy: bool, mode: str = "veo") -> dict[str, Any]:
     veo_total = 0.0
     for i, sc in enumerate(sb["scenes"], 1):
         sc["n"] = i
+        if mode == "motion" or sc.get("kind") == "motion":
+            sc["kind"] = "motion"
+            sc.setdefault("motion", {"type": "title", "title": sc.get("on_screen_text", "")})
+            sc["realistic"] = False
+            continue
+        if mode == "image":
+            sc["kind"], sc["realistic"] = "image", False
+            continue
         kind = sc.get("kind") or ("veo" if fmt == "short" else "image")
         if economy:
             kind = "image"
@@ -55,6 +73,8 @@ def normalize(sb: dict[str, Any], fmt: str, economy: bool) -> dict[str, Any]:
 
 def _fake(ctx: dict[str, Any], script: dict[str, Any], economy: bool) -> dict[str, Any]:
     fmt = ctx["slot"]["format"]
+    if ctx["channel"].get("visual_mode") == "motion":
+        return _fake_motion(script)
     scenes = []
     for i, sec in enumerate(script["sections"]):
         dur = sec["end_s"] - sec["start_s"]
@@ -83,3 +103,35 @@ def _scene(sec: dict[str, Any], dur: float, kind: str, voice: bool = True) -> di
         "on_screen_text": sec["title"],
         "realistic": kind == "veo",
     }
+
+
+def _fake_motion(script: dict[str, Any]) -> dict[str, Any]:
+    specs = [
+        {"type": "title", "title": "Python: 3 ta sir", "subtitle": "oxirigacha ko'ring"},
+        {
+            "type": "code",
+            "title": "Ro'yxatni teskari qilish",
+            "language": "python",
+            "code": "sonlar = [1, 2, 3, 4]\nprint(sonlar[::-1])\n# [4, 3, 2, 1]",
+        },
+        {
+            "type": "bullets",
+            "title": "Eslab qoling",
+            "bullets": ["[::-1] nusxa yaratadi", "reverse() joyida o'zgartiradi"],
+        },
+    ]
+    scenes = []
+    for i, sec in enumerate(script["sections"]):
+        scenes.append(
+            {
+                "n": i + 1,
+                "duration_s": round(sec["end_s"] - sec["start_s"], 2),
+                "kind": "motion",
+                "motion": specs[i % len(specs)],
+                "visual_prompt": "animated code scene",
+                "voiceover": sec["text"],
+                "on_screen_text": sec["title"],
+                "realistic": False,
+            }
+        )
+    return {"scenes": scenes}

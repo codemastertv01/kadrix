@@ -6,7 +6,8 @@ style: tez, aniq, ekranda kod va sxemalar, do'stona ovoz
 audience: 16-30 yosh, O'zbekiston, dasturlashni o'rganayotganlar
 short_target_s: 35
 long_target_s: 540
-voice: Charon
+voice: uz-UZ-SardorNeural
+visual_mode: motion     # motion = bepul animatsion kod sahnalari | veo = AI video (pullik)
 competitors: []          # masalan: ["@kanal1", "@kanal2"]
 budget:
   monthly_cap_usd: 0     # 0 = pullik yopiq. Gemini ovoz+Veo uchun masalan 10 qiling

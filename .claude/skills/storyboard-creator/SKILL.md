@@ -10,3 +10,10 @@ Each scene: `n, duration_s, kind (veo|image), visual_prompt, voiceover, on_scree
 - visual_prompt in English: subject, action, camera move, lens, light, mood, aspect. No text, logos, real people, brands.
 - Consistent look across scenes (same kitchen, palette, props) — repeat style keywords.
 - on_screen_text ≤ 6 words, channel language. `realistic: true` for photoreal footage (→ YouTube synthetic-media label).
+
+## Motion mode (`channel.visual_mode == "motion"`, free)
+Every scene `kind: motion` with a `motion` object instead of AI footage:
+- `{"type":"title","title":"<=8 words","subtitle":"..."}` — opening hook and outro.
+- `{"type":"code","title":"...","language":"python","filename":"main.py","code":"..."}` — REAL, correct, runnable code, ≤ 12 lines, ≤ 38 chars per line; it must be exactly what the voiceover explains.
+- `{"type":"bullets","title":"...","bullets":["...", "..."]}` — 2–5 short points.
+Typical Short: title (hook) → code → code/bullets → title (CTA). Scenes 3–10 s.

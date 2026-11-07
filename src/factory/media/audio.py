@@ -20,8 +20,15 @@ def pick_music(music_dir: Path, seed: str) -> Path | None:
 
 def _measure(path: Path) -> dict[str, str]:
     err = ffmpeg.run_stderr(
-        ["-i", str(path), "-af", f"loudnorm=I={TARGET_LUFS}:TP={TP}:LRA={LRA}:print_format=json",
-         "-f", "null", "-"]
+        [
+            "-i",
+            str(path),
+            "-af",
+            f"loudnorm=I={TARGET_LUFS}:TP={TP}:LRA={LRA}:print_format=json",
+            "-f",
+            "null",
+            "-",
+        ]
     )
     m = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", err, re.S)
     if not m:
@@ -46,8 +53,18 @@ def mix_and_normalize(voice: Path, music: Path | None, total_s: float, out: Path
             "[m][vsc]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=300[duck];"
             "[v][duck]amix=inputs=2:duration=first:normalize=0[a]"
         )
-        args = ["-i", str(voice), "-stream_loop", "-1", "-i", str(music), "-filter_complex", fc,
-                "-map", "[a]"]
+        args = [
+            "-i",
+            str(voice),
+            "-stream_loop",
+            "-1",
+            "-i",
+            str(music),
+            "-filter_complex",
+            fc,
+            "-map",
+            "[a]",
+        ]
     else:
         args = ["-i", str(voice)]
     ffmpeg.run([*args, "-t", f"{total_s:.3f}", "-ar", "44100", "-ac", "2", str(pre)])
@@ -57,6 +74,5 @@ def mix_and_normalize(voice: Path, music: Path | None, total_s: float, out: Path
         f"measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:"
         f"measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true"
     )
-    ffmpeg.run(["-i", str(pre), "-af", ln, "-ar", "44100", "-ac", "2", "-t", f"{total_s:.3f}",
-                str(out)])
+    ffmpeg.run(["-i", str(pre), "-af", ln, "-ar", "44100", "-ac", "2", "-t", f"{total_s:.3f}", str(out)])
     return out

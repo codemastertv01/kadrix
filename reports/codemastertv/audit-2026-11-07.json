@@ -1,0 +1,77 @@
+{
+  "date": "2026-11-07",
+  "channel": {
+    "id": "UCxUTz4e6VlDAbJ2WJSUURIw",
+    "title": "CodeMasterTv",
+    "subscribers": 0,
+    "total_views": 0,
+    "video_count": 0
+  },
+  "analytics_28d": {
+    "period": {
+      "start": "2026-10-10",
+      "end": "2026-11-06",
+      "days": 28
+    },
+    "totals": {
+      "views": 0,
+      "estimatedMinutesWatched": 0,
+      "averageViewDuration": 0,
+      "averageViewPercentage": 0,
+      "subscribersGained": 0,
+      "subscribersLost": 0,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0,
+      "net_subscribers": 0,
+      "impressionClickThroughRate": null
+    },
+    "traffic_sources": []
+  },
+  "analytics_90d": {
+    "period": {
+      "start": "2026-08-09",
+      "end": "2026-11-06",
+      "days": 90
+    },
+    "totals": {
+      "views": 0,
+      "estimatedMinutesWatched": 0,
+      "averageViewDuration": 0,
+      "averageViewPercentage": 0,
+      "subscribersGained": 0,
+      "subscribersLost": 0,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0,
+      "net_subscribers": 0,
+      "impressionClickThroughRate": null
+    },
+    "traffic_sources": []
+  },
+  "formats": {
+    "short": {
+      "count": 0,
+      "median_views": 0,
+      "total_views": 0,
+      "top": [],
+      "bottom": []
+    },
+    "long": {
+      "count": 0,
+      "median_views": 0,
+      "total_views": 0,
+      "top": [],
+      "bottom": []
+    }
+  },
+  "best_upload_hours": [],
+  "competitors": [],
+  "videos": [],
+  "config": {
+    "language": "uz",
+    "niche": "dasturlash, AI va texnologiya bo'yicha qisqa darslar",
+    "style": "tez, aniq, ekranda kod va sxemalar, do'stona ovoz",
+    "audience": "16-30 yosh, O'zbekiston, dasturlashni o'rganayotganlar"
+  }
+}

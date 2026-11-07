@@ -32,3 +32,29 @@ def test_long_storyboard_caps_veo_and_economy():
 def test_chapters_start_at_zero():
     t = chapters_text([{"start_s": 0.4, "title": "Kirish"}, {"start_s": 75, "title": "Asosiy"}])
     assert t.splitlines() == ["0:00 Kirish", "1:15 Asosiy"]
+
+
+def test_motion_mode_reaches_storyboard(tmp_path):
+    from factory.channel_config import load_config, save_config
+    from factory.content.context import slot_context
+    from factory.content.storyboard import make_storyboard
+    from factory.db import PublishSlot
+    from factory.timeutil import utcnow
+
+    cfg = load_config("moribitefood")
+    cfg.visual_mode = "motion"
+    save_config(cfg)
+    ctx = slot_context(cfg, PublishSlot(id="x", channel_id=cfg.id, format="short", publish_at=utcnow()))
+    assert ctx["channel"]["visual_mode"] == "motion"
+    script = {"sections": [{"start_s": 0, "end_s": 5, "title": "a", "text": "b"}], "target_s": 5}
+    sb = make_storyboard(ctx, script, tmp_path)
+    assert all(s["kind"] == "motion" and s["motion"]["type"] for s in sb["scenes"])
+
+
+def test_motion_scene_renders(tmp_path):
+    from factory.media import ffmpeg
+    from factory.media.motion import render_scene
+
+    out = render_scene({"type": "code", "title": "T", "code": "print(1)", "language": "python"},
+                       (540, 960), 1.0, tmp_path / "m.mp4")
+    assert abs(ffmpeg.duration(out) - 1.0) < 0.1

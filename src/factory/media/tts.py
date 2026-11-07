@@ -30,6 +30,11 @@ def synth_raw(text: str, out: Path, lang: str, channel_id: str) -> tuple[Path, l
     if not text.strip():
         ffmpeg.run(["-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", "0.5", str(out)])
         return out, []
+    if engine in ("edge", "auto"):
+        try:
+            return _edge(text, out)
+        except Exception as e:  # noqa: BLE001 - offline / service change -> local fallback
+            log.warning("edge-tts ishlamadi, mahalliy TTS: %s", e)
     if engine == "gemini" and not s.dry_run:
         try:
             return _gemini(text, out, channel_id)
@@ -71,6 +76,40 @@ def synth_raw(text: str, out: Path, lang: str, channel_id: str) -> tuple[Path, l
         ]
     )
     return out, None
+
+
+def _edge(text: str, out: Path) -> tuple[Path, list[Word]]:
+    """Free Microsoft neural TTS with exact word timings."""
+    import asyncio
+
+    import edge_tts
+
+    s = get_settings()
+
+    async def run() -> tuple[bytes, list[Word]]:
+        com = edge_tts.Communicate(text, s.edge_voice, rate=s.edge_rate, boundary="WordBoundary")
+        audio, words = bytearray(), []
+        async for ch in com.stream():
+            if ch["type"] == "audio":
+                audio += ch["data"]
+            elif ch["type"] == "WordBoundary":
+                st = ch["offset"] / 1e7
+                words.append({"word": ch["text"], "start": st, "end": st + ch["duration"] / 1e7})
+        return bytes(audio), words
+
+    audio, words = asyncio.run(run())
+    if not audio:
+        raise RuntimeError("edge-tts bo'sh audio qaytardi")
+    mp3 = out.with_suffix(".mp3")
+    mp3.write_bytes(audio)
+    ffmpeg.run(["-i", str(mp3), "-ar", "44100", "-ac", "1", str(out)])
+    # Captions must be spelled from the script: map script words onto service timings.
+    script_words = text.split()
+    if len(words) == len(script_words):
+        words = [dict(w, word=sw) for w, sw in zip(words, script_words, strict=True)]
+    else:
+        words = []  # mismatch -> caller falls back to proportional timings
+    return out, words
 
 
 def gemini_cost(text: str) -> float:
@@ -180,7 +219,7 @@ def scene_voice(
     fitted = workdir / f"vo_{n:02d}.wav"
     raw_len = ffmpeg.duration(raw)
     speech = fit_to_duration(raw, target_s, fitted)
-    if exact:
+    if exact:  # non-empty exact timings
         k = speech / raw_len if raw_len else 1
         words = [{"word": w["word"], "start": w["start"] * k, "end": w["end"] * k} for w in exact]
     else:

@@ -17,7 +17,7 @@ from factory.content.package import make_package
 from factory.content.script import write_script
 from factory.content.storyboard import make_storyboard
 from factory.db import PublishSlot, session
-from factory.media import audio, edit, images, subtitles, tts
+from factory.media import audio, edit, images, motion, subtitles, tts
 from factory.media.qa import run_qa
 from factory.media.specs import aspect_for, size_for
 from factory.media.veo import VeoClient
@@ -122,6 +122,10 @@ class Production:
             if norm.exists():
                 continue
             used = sc["kind"]
+            if used == "motion":
+                motion.render_scene(
+                    sc.get("motion") or {"type": "title", "title": sc["on_screen_text"]}, self.size, dur, norm
+                )
             if used == "veo":
                 raw = clips / f"veo_{n:02d}.mp4"
                 try:

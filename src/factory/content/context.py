@@ -9,7 +9,7 @@ def slot_context(cfg: ChannelConfig, slot: PublishSlot) -> dict[str, Any]:
     target = cfg.short_target_s if slot.format == "short" else cfg.long_target_s
     return {
         "channel": cfg.model_dump(
-            include={"id", "name", "language", "niche", "style", "audience", "learnings"}
+            include={"id", "name", "language", "niche", "style", "audience", "learnings", "visual_mode"}
         ),
         "slot": {
             "id": slot.id,
