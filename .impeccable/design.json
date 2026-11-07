@@ -1,0 +1,532 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-07T19:34:00.697094+00:00",
+  "title": "Design System: Kadrix",
+  "extensions": {
+    "colorMeta": {
+      "lapis-night": {
+        "role": "neutral",
+        "displayName": "Lapis Night",
+        "canonical": "#0B1220",
+        "tonalRamp": [
+          "#1B2331",
+          "#2A3856",
+          "#364D7D",
+          "#3F65B0",
+          "#6D8AC5",
+          "#9EAFD1",
+          "#CAD2E2",
+          "#EFF1F5"
+        ]
+      },
+      "lapis-deep": {
+        "role": "neutral",
+        "displayName": "Lapis Deep",
+        "canonical": "#0E1729",
+        "tonalRamp": [
+          "#1B2331",
+          "#2A3856",
+          "#354D7D",
+          "#3F65B1",
+          "#6D8AC5",
+          "#9EAFD1",
+          "#CAD2E2",
+          "#EFF1F5"
+        ]
+      },
+      "slate-surface": {
+        "role": "neutral",
+        "displayName": "Slate Surface",
+        "canonical": "#121C2E",
+        "tonalRamp": [
+          "#1D2330",
+          "#2C3A53",
+          "#395079",
+          "#4569AA",
+          "#728EC0",
+          "#A1B1CF",
+          "#CCD3E1",
+          "#F0F2F5"
+        ]
+      },
+      "slate-raised": {
+        "role": "neutral",
+        "displayName": "Slate Raised",
+        "canonical": "#19253B",
+        "tonalRamp": [
+          "#1D242F",
+          "#2E3A52",
+          "#3C5177",
+          "#496AA7",
+          "#758EBD",
+          "#A2B1CD",
+          "#CCD3E0",
+          "#F0F2F5"
+        ]
+      },
+      "frost-ink": {
+        "role": "neutral",
+        "displayName": "Frost Ink",
+        "canonical": "#EAF0F7",
+        "tonalRamp": [
+          "#1C2530",
+          "#2C3E54",
+          "#38577A",
+          "#4474AC",
+          "#7196C1",
+          "#A0B6CF",
+          "#CBD5E1",
+          "#F0F2F5"
+        ]
+      },
+      "haze-muted": {
+        "role": "neutral",
+        "displayName": "Haze Muted",
+        "canonical": "#93A4BC",
+        "tonalRamp": [
+          "#21252B",
+          "#353E4A",
+          "#48566A",
+          "#5D7393",
+          "#8495AE",
+          "#ABB5C4",
+          "#D1D5DC",
+          "#F1F2F4"
+        ]
+      },
+      "haze-dim": {
+        "role": "neutral",
+        "displayName": "Haze Dim",
+        "canonical": "#7E90A9",
+        "tonalRamp": [
+          "#22262B",
+          "#373E49",
+          "#4B5768",
+          "#61748F",
+          "#8796AB",
+          "#ADB6C2",
+          "#D1D5DB",
+          "#F1F2F3"
+        ]
+      },
+      "samarkand-turquoise": {
+        "role": "primary",
+        "displayName": "Samarkand Turquoise",
+        "canonical": "#1FB6C1",
+        "tonalRamp": [
+          "#163436",
+          "#1F5C60",
+          "#24878E",
+          "#24C0CB",
+          "#58D1DA",
+          "#92D8DE",
+          "#C5E5E8",
+          "#EEF6F6"
+        ]
+      },
+      "turquoise-ink": {
+        "role": "primary",
+        "displayName": "Turquoise Ink",
+        "canonical": "#03161A",
+        "tonalRamp": [
+          "#153238",
+          "#1C5763",
+          "#1F7F93",
+          "#1CB4D3",
+          "#52C7E0",
+          "#8ED3E1",
+          "#C3E3E9",
+          "#EEF5F7"
+        ]
+      },
+      "tilework-gold": {
+        "role": "secondary",
+        "displayName": "Tilework Gold",
+        "canonical": "#F4B740",
+        "tonalRamp": [
+          "#3A2D12",
+          "#684D18",
+          "#9A6E18",
+          "#DF9911",
+          "#E9B349",
+          "#E6C789",
+          "#ECDDC1",
+          "#F7F4ED"
+        ]
+      },
+      "signal-green": {
+        "role": "status",
+        "displayName": "Signal Green",
+        "canonical": "#3DD68C",
+        "tonalRamp": [
+          "#183527",
+          "#235D41",
+          "#2A895B",
+          "#2DC37A",
+          "#5FD39B",
+          "#95DAB9",
+          "#C6E6D7",
+          "#EEF6F2"
+        ]
+      },
+      "signal-red": {
+        "role": "status",
+        "displayName": "Signal Red",
+        "canonical": "#FF6B6B",
+        "tonalRamp": [
+          "#3C1010",
+          "#6C1313",
+          "#A21010",
+          "#EB0404",
+          "#F33F3F",
+          "#EC8383",
+          "#EEBEBE",
+          "#F8ECEC"
+        ]
+      },
+      "signal-blue": {
+        "role": "status",
+        "displayName": "Signal Blue",
+        "canonical": "#7AA7FF",
+        "tonalRamp": [
+          "#101F3C",
+          "#13316C",
+          "#1042A2",
+          "#0452EB",
+          "#3F7CF3",
+          "#83A7EC",
+          "#BECEEE",
+          "#ECF0F8"
+        ]
+      },
+      "chart-teal": {
+        "role": "tertiary",
+        "displayName": "Chart Teal",
+        "canonical": "#17A3AE",
+        "tonalRamp": [
+          "#153537",
+          "#1E5D62",
+          "#218991",
+          "#1FC4D0",
+          "#54D4DE",
+          "#8FDAE0",
+          "#C4E6E9",
+          "#EEF6F7"
+        ]
+      },
+      "day-bg": {
+        "role": "neutral",
+        "displayName": "Day Background",
+        "canonical": "#F3F5F9",
+        "tonalRamp": [
+          "#1F242E",
+          "#313B4F",
+          "#415172",
+          "#516B9E",
+          "#7B8FB7",
+          "#A6B2C9",
+          "#CED4DE",
+          "#F0F2F4"
+        ]
+      },
+      "day-surface": {
+        "role": "neutral",
+        "displayName": "Day Surface",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#262626",
+          "#404040",
+          "#595959",
+          "#787878",
+          "#999999",
+          "#B8B8B8",
+          "#D6D6D6",
+          "#F2F2F2"
+        ]
+      },
+      "day-raised": {
+        "role": "neutral",
+        "displayName": "Day Raised",
+        "canonical": "#EDF1F7",
+        "tonalRamp": [
+          "#1E252F",
+          "#2F3C51",
+          "#3D5475",
+          "#4B6FA4",
+          "#7692BC",
+          "#A3B4CC",
+          "#CDD4DF",
+          "#F0F2F5"
+        ]
+      },
+      "day-ink": {
+        "role": "neutral",
+        "displayName": "Day Ink",
+        "canonical": "#0F1B2D",
+        "tonalRamp": [
+          "#1B2431",
+          "#293B56",
+          "#35527E",
+          "#3E6CB2",
+          "#6C90C6",
+          "#9DB2D2",
+          "#CAD4E2",
+          "#EFF2F5"
+        ]
+      },
+      "day-muted": {
+        "role": "neutral",
+        "displayName": "Day Muted",
+        "canonical": "#56677F",
+        "tonalRamp": [
+          "#22262B",
+          "#373E48",
+          "#4B5767",
+          "#62748E",
+          "#8896AA",
+          "#ADB6C2",
+          "#D2D5DB",
+          "#F1F2F3"
+        ]
+      },
+      "day-turquoise": {
+        "role": "primary",
+        "displayName": "Day Turquoise",
+        "canonical": "#0B7C86",
+        "tonalRamp": [
+          "#133639",
+          "#1A5F66",
+          "#1B8D97",
+          "#16CADA",
+          "#4DD9E5",
+          "#8BDDE4",
+          "#C2E7EB",
+          "#EDF6F7"
+        ]
+      },
+      "day-gold": {
+        "role": "secondary",
+        "displayName": "Day Gold",
+        "canonical": "#9A6400",
+        "tonalRamp": [
+          "#3C2D10",
+          "#6C4D13",
+          "#A26F10",
+          "#EB9A04",
+          "#F3B43F",
+          "#ECC783",
+          "#EEDDBE",
+          "#F8F4EC"
+        ]
+      },
+      "day-chart": {
+        "role": "tertiary",
+        "displayName": "Day Chart",
+        "canonical": "#008C99",
+        "tonalRamp": [
+          "#10393C",
+          "#13656C",
+          "#1096A2",
+          "#04D8EB",
+          "#3FE4F3",
+          "#83E3EC",
+          "#BEEAEE",
+          "#ECF7F8"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Site hero headline only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Site section heads and legal title."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Rundown stations, FAQ, legal sections."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Site and legal copy."
+      },
+      "app-body": {
+        "displayName": "App Body",
+        "purpose": "Panel and Mini App text (system stack)."
+      },
+      "app-title": {
+        "displayName": "App Title",
+        "purpose": "Panel screen titles."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Form and section labels in the panel."
+      }
+    },
+    "shadows": [
+      {
+        "name": "panel-lift",
+        "value": "0 8px 24px -12px rgba(0,0,0,.55)",
+        "purpose": "Active segment, toasts, sheets (light: 0 8px 22px -14px rgba(15,27,45,.35))."
+      },
+      {
+        "name": "board-lift",
+        "value": "0 30px 60px -30px rgba(0,0,0,.6)",
+        "purpose": "Hero rundown board on the site."
+      },
+      {
+        "name": "chip-lift",
+        "value": "0 10px 20px -12px rgba(0,0,0,.7)",
+        "purpose": "Sticky playhead chip."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "All transitions: view enter (.32s, 18px slide), presses, reveals (.7s)."
+      },
+      {
+        "name": "press",
+        "value": "transform: scale(.97) .15s",
+        "purpose": "Button press feedback."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "560px"
+      },
+      {
+        "name": "legal-stack",
+        "value": "860px"
+      },
+      {
+        "name": "site-stack",
+        "value": "900px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action in the panel (approve, save, connect).",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Tasdiqlash</button>",
+      "css": ":host{--accent:#1FB6C1;--accent-ink:#03161A;--surface:#121C2E;--surface-2:#19253B;--text:#EAF0F7;--muted:#93A4BC;--gold:#F4B740;--bad:#FF6B6B;}.ds-btn{border:0;border-radius:14px;padding:12px 16px;min-height:46px;font:700 15px/1 system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:transform .15s cubic-bezier(.16,1,.3,1),opacity .15s}.ds-btn:active{transform:scale(.97)}.ds-btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}.ds-btn-primary{background:var(--accent);color:var(--accent-ink)}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Neutral action.",
+      "html": "<button class=\"ds-btn ds-btn-sec\">Qayta</button>",
+      "css": ":host{--accent:#1FB6C1;--accent-ink:#03161A;--surface:#121C2E;--surface-2:#19253B;--text:#EAF0F7;--muted:#93A4BC;--gold:#F4B740;--bad:#FF6B6B;}.ds-btn{border:0;border-radius:14px;padding:12px 16px;min-height:46px;font:700 15px/1 system-ui,sans-serif;cursor:pointer;transition:transform .15s}.ds-btn:active{transform:scale(.97)}.ds-btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}.ds-btn-sec{background:var(--surface-2);color:var(--text)}"
+    },
+    {
+      "name": "Site Primary Button",
+      "kind": "button",
+      "refersTo": "button-site-primary",
+      "description": "Pill CTA on the public site.",
+      "html": "<a class=\"ds-pill\" href=\"#\">Telegram'da boshlash</a>",
+      "css": ":host{--accent:#1FB6C1;--accent-ink:#03161A;--surface:#121C2E;--surface-2:#19253B;--text:#EAF0F7;--muted:#93A4BC;--gold:#F4B740;--bad:#FF6B6B;}.ds-pill{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font:600 15px/1 Onest,system-ui,sans-serif;text-decoration:none;transition:background .2s}.ds-pill:hover{background:#2CC6D1}.ds-pill:focus-visible{outline:2px solid var(--gold);outline-offset:3px}"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Text field in panel forms.",
+      "html": "<input class=\"ds-input\" placeholder=\"@channel\">",
+      "css": ":host{--accent:#1FB6C1;--accent-ink:#03161A;--surface:#121C2E;--surface-2:#19253B;--text:#EAF0F7;--muted:#93A4BC;--gold:#F4B740;--bad:#FF6B6B;}.ds-input{width:240px;font:15px system-ui,sans-serif;color:var(--text);background:var(--surface-2);border:1px solid transparent;border-radius:10px;padding:11px 12px;transition:border-color .15s}.ds-input:focus{outline:none;border-color:var(--accent)}.ds-input::placeholder{color:var(--muted)}"
+    },
+    {
+      "name": "Status Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Video/user status with a leading dot.",
+      "html": "<span class=\"ds-chip\">Rejalashtirildi</span>",
+      "css": ":host{--accent:#1FB6C1;--accent-ink:#03161A;--surface:#121C2E;--surface-2:#19253B;--text:#EAF0F7;--muted:#93A4BC;--gold:#F4B740;--bad:#FF6B6B;}.ds-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font:650 12px system-ui,sans-serif;background:rgba(31,182,193,.14);color:var(--accent)}.ds-chip::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Panel container.",
+      "html": "<div class=\"ds-card\"><b>CodeMasterTv</b><div class=\"ds-m\">Keyingi video: 18:00</div></div>",
+      "css": ":host{--accent:#1FB6C1;--accent-ink:#03161A;--surface:#121C2E;--surface-2:#19253B;--text:#EAF0F7;--muted:#93A4BC;--gold:#F4B740;--bad:#FF6B6B;}.ds-card{background:var(--surface);border:1px solid rgba(150,175,210,.13);border-radius:18px;padding:14px;color:var(--text);font:15px/1.45 system-ui,sans-serif;width:260px}.ds-m{color:var(--muted);font-size:13px}"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "nav",
+      "refersTo": "segmented",
+      "description": "Tabs inside a screen.",
+      "html": "<div class=\"ds-seg\"><button class=\"on\">Videolar</button><button>Jadval</button><button>Sozlamalar</button></div>",
+      "css": ":host{--accent:#1FB6C1;--accent-ink:#03161A;--surface:#121C2E;--surface-2:#19253B;--text:#EAF0F7;--muted:#93A4BC;--gold:#F4B740;--bad:#FF6B6B;}.ds-seg{display:flex;gap:4px;padding:4px;background:var(--surface-2);border-radius:14px}.ds-seg button{border:0;background:transparent;color:var(--muted);font:650 14px system-ui,sans-serif;padding:8px 12px;border-radius:10px;cursor:pointer}.ds-seg button.on{background:var(--surface);color:var(--text);box-shadow:0 8px 24px -12px rgba(0,0,0,.55)}"
+    },
+    {
+      "name": "Rundown Row",
+      "kind": "custom",
+      "refersTo": "rundown",
+      "description": "Signature: time rail with the live station in gold.",
+      "html": "<div class=\"ds-run\"><div class=\"r done\"><b>12:00</b><i></i><span>Sahnalar</span></div><div class=\"r live\"><b>13:00</b><i></i><span>Ovoz</span></div><div class=\"r\"><b>14:30</b><i></i><span>Montaj</span></div></div>",
+      "css": ":host{--accent:#1FB6C1;--accent-ink:#03161A;--surface:#121C2E;--surface-2:#19253B;--text:#EAF0F7;--muted:#93A4BC;--gold:#F4B740;--bad:#FF6B6B;}.ds-run{display:grid;gap:4px;width:280px;font:500 15px Onest,system-ui,sans-serif;color:#7E90A9}.ds-run .r{display:grid;grid-template-columns:56px 20px 1fr;align-items:center;gap:8px;padding:8px;border-radius:12px}.ds-run b{font:600 14px Unbounded,system-ui,sans-serif;font-variant-numeric:tabular-nums}.ds-run i{width:10px;height:10px;border-radius:50%;border:2px solid currentColor}.ds-run .done{color:var(--muted)}.ds-run .done i{background:var(--accent);border-color:var(--accent)}.ds-run .live{color:var(--text);background:rgba(244,183,64,.14)}.ds-run .live i{background:var(--gold);border-color:var(--gold);outline:2px solid rgba(244,183,64,.35);outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Night Rundown",
+    "overview": "Kadrix is a broadcast desk that works while the channel owner is away: a lapis night sky, Samarkand turquoise for everything that is done or actionable, and tilework gold for the one thing happening *now*. The name comes from *kadr* (a film frame), and the system behaves like a studio rundown sheet: times on a rail, stations in order, one live row lit.\n\nThere are two registers on one palette. The panel and Telegram Mini App are an operating tool used on a phone inside Telegram: system fonts, compact rounded-rectangle controls, Telegram's own light/dark scheme honoured. The public site and legal pages are a statement: the Unbounded display face, pill buttons, generous scale, and committed dark lapis. Both share the colour roles, the icon set, and the rule that gold means \"live\".\n\nThe brand never decorates with glow, gradient text or emoji icons. Depth comes from tonal surfaces and a single soft neutral shadow; emphasis comes from weight and size.",
+    "keyCharacteristics": [
+      "Night-lapis ground with tonal slate surfaces, one turquoise accent, gold reserved for the live moment.",
+      "Two registers: system-font operating UI (panel) and Unbounded/Onest statement pages (site, legal).",
+      "Authored stroke icons (1.9px stroke, round caps) everywhere; never emoji or glyph icons.",
+      "Times and numbers in tabular figures.",
+      "Three interface languages (Uzbek, Russian, English); every face covers Latin, Latin-ext and Cyrillic."
+    ],
+    "rules": [
+      {
+        "name": "The Live Gold Rule",
+        "body": "Gold marks the single thing happening now (or the single thing that needs the owner). Never use it for a second series, a decorative accent, or more than one element per view.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Themes, One Meaning Rule",
+        "body": "The panel follows Telegram's colour scheme (`day-*` tokens in light); roles never change meaning between themes. Public pages stay on Lapis Night.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Kicker Rule",
+        "body": "Headings carry their own weight. No eyebrow or tracked-caps label above a heading.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Time Rule",
+        "body": "Every time, count, price and quota number uses tabular figures.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Glow Rule",
+        "body": "Shadows are neutral and offset. Live state is shown with a solid fill and a crisp outline ring (`outline: 2px solid` gold at 35–40% with 2–3px offset), never a coloured blurred halo.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep gold for one live or needs-attention element per view (The Live Gold Rule).",
+      "**Do** use the authored stroke icon set (24px grid, 1.9px stroke, round caps and joins) for every icon.",
+      "**Do** set times, counts and prices in tabular figures.",
+      "**Do** honour Telegram's colour scheme in the panel via the `day-*` tokens; keep public pages on Lapis Night.",
+      "**Do** self-host fonts with Latin, Latin-ext and Cyrillic subsets so Uzbek, Russian and English render identically.",
+      "**Do** theme browser surfaces on the site: gold selection, gold focus ring, slate scrollbar."
+    ],
+    "donts": [
+      "**Don't** use coloured glow shadows or zero-offset halos (The No Glow Rule).",
+      "**Don't** use emoji or Unicode glyphs as icons in the UI.",
+      "**Don't** put an eyebrow or kicker label above a heading.",
+      "**Don't** use gradient text or coloured side-stripe borders on cards and callouts.",
+      "**Don't** reuse status colours (green, red) as chart series.",
+      "**Don't** pulse or animate indicators that are not tied to live data."
+    ]
+  }
+}

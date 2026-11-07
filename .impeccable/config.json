@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "src/factory/panel/static/landing.html"
+        ],
+        "createdAt": "2026-11-07T19:31:54.505Z",
+        "reason": "Claude: headings use clamp() (h1 34-66px, h2 28-44px); checker resolves them as 16px"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "src/factory/panel/static/landing.html"
+        ],
+        "createdAt": "2026-11-07T19:32:01.840Z",
+        "reason": "Claude: all 4 hits are clamp()-padded sections/CTA box and the 9:16 frame mock; verified in desktop+mobile renders"
+      }
+    ]
+  }
+}

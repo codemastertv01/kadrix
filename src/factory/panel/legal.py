@@ -772,7 +772,7 @@ PAGE = """<!doctype html>
 <title>{title} — Kadrix</title><meta name="description" content="{intro}"><link rel="icon" href="/static/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/fonts.css"><meta name="theme-color" content="#0B1220">
 <style>
-:root {{ --bg:#0B1220; --surface:#121C2E; --line:rgba(150,175,210,.14); --text:#EEF3F9; --muted:#9AABC2; --dim:#6F819B; --accent:#1FB6C1; --gold:#F4B740; color-scheme:dark; }}
+:root {{ --bg:#0B1220; --surface:#121C2E; --line:rgba(150,175,210,.14); --text:#EEF3F9; --muted:#9AABC2; --dim:#7E90A9; --accent:#1FB6C1; --gold:#F4B740; color-scheme:dark; }}
 * {{ box-sizing:border-box; }} html {{ -webkit-text-size-adjust:100%; scrollbar-color:#19253B var(--bg); }}
 body {{ margin:0; background:var(--bg); color:var(--text); font:400 17px/1.7 "Onest",system-ui,sans-serif; -webkit-font-smoothing:antialiased; }}
 ::selection {{ background:var(--gold); color:#1A1204; }} :focus-visible {{ outline:2px solid var(--gold); outline-offset:3px; border-radius:4px; }}
