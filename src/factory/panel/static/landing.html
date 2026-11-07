@@ -81,8 +81,7 @@ h1 em { font-style: normal; color: var(--gold); }
 .slots li .n { font-weight: 500; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .slots li.done { color: var(--muted); } .slots li.done .dot { background: var(--accent); border-color: var(--accent); }
 .slots li.now { color: var(--text); background: var(--gold-soft); } .slots li.now .dot { border-color: var(--gold); background: var(--gold); outline: 2px solid rgba(244, 183, 64, .35); outline-offset: 2px; }
-.slots li.now .n::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 8px; border-radius: 50%; background: var(--gold); vertical-align: middle; animation: pulse 1.6s ease-in-out infinite; }
-@keyframes pulse { 50% { opacity: .25; } }
+.slots li.now .n::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 8px; border-radius: 50%; background: var(--gold); vertical-align: middle; }
 .board-foot { font-size: 12px; color: var(--dim); padding: 10px 6px 4px; }
 
 /* ---- sections ---- */

@@ -1,6 +1,6 @@
 id: codemastertv
 name: CodeMasterTv
-active: true
+active: false
 handle: '@codemastertv01'
 avatar_url: https://yt3.ggpht.com/81wbKmg8pmpECqssJWW5UEvsW3fccpF2gs-ic_Fu8IltNmbi_PG-z7qyYAzW3n9xxnWC-8fhtQ=s240-c-k-c0x00ffffff-no-rj
 language: uz
@@ -10,6 +10,9 @@ audience: 16-30 yosh, O'zbekiston, dasturlashni o'rganayotganlar
 short_target_s: 35
 long_target_s: 540
 voice: uz-UZ-SardorNeural
+voice_rate: ''
+seo_languages: []
+category_id: '27'
 visual_mode: motion
 competitors: []
 schedule:
