@@ -380,4 +380,7 @@ def panel(
                 pass
 
         threading.Thread(target=run_tunnel, daemon=True).start()
+    from factory.bot import start_background
+
+    start_background()  # Telegram bot (registration, buttons) long-polls inside this process
     uvicorn.run("factory.panel.app:app", host=host, port=port, log_level="warning")

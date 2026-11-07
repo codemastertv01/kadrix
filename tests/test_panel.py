@@ -12,7 +12,7 @@ from factory.settings import get_settings
 BOT = "123:ABC"
 
 
-def _init_data(user_id: int, token: str = BOT, age: int = 0) -> str:
+def _init_data(user_id: int, token: str = BOT, age: int = 0) -> str:  # noqa: D103
     fields = {
         "auth_date": str(int(time.time()) - age),
         "query_id": "q",
@@ -39,19 +39,63 @@ def test_rejects_without_auth(client):
     assert client.get("/api/channels").status_code == 401
 
 
-def test_rejects_forged_and_foreign_and_stale(client):
-    assert (
-        client.get("/api/me", headers={"X-Telegram-Init-Data": _init_data(777, "999:X")}).status_code == 401
-    )
-    assert client.get("/api/me", headers={"X-Telegram-Init-Data": _init_data(555)}).status_code == 401
-    assert (
-        client.get("/api/me", headers={"X-Telegram-Init-Data": _init_data(777, age=90000)}).status_code == 401
-    )
+def tg(uid, **kw):
+    return {"X-Telegram-Init-Data": _init_data(uid, **kw)}
 
 
-def test_owner_telegram_ok(client):
-    r = client.get("/api/me", headers={"X-Telegram-Init-Data": _init_data(777)})
-    assert r.status_code == 200 and r.json()["user"] == "Ega"
+def test_rejects_forged_and_stale(client):
+    assert client.get("/api/me", headers=tg(777, token="999:X")).status_code == 401
+    assert client.get("/api/me", headers=tg(777, age=90000)).status_code == 401
+
+
+def test_stranger_registers_as_pending(client, monkeypatch):
+    monkeypatch.setattr("factory.bot._send", lambda *a, **k: None)
+    me = client.get("/api/me", headers=tg(555)).json()
+    assert me["status"] == "pending" and me["role"] == "client"
+    assert client.get("/api/channels", headers=tg(555)).status_code == 403
+    assert client.get("/api/admin/users", headers=tg(555)).status_code == 403
+
+
+def test_owner_telegram_is_admin(client):
+    me = client.get("/api/me", headers=tg(777)).json()
+    assert me["first_name"] == "Ega" and me["role"] == "admin" and me["status"] == "active"
+
+
+def test_client_sees_only_own_channels(client, monkeypatch):
+    from factory.channels import upsert_channel
+    from factory.crypto import encrypt
+    from factory.users import find_by_telegram, update_user
+
+    monkeypatch.setattr("factory.bot._send", lambda *a, **k: None)
+    h = tg(555)
+    client.get("/api/me", headers=h)
+    u = find_by_telegram("555")
+    admin = {"X-Panel-Key": "localkey"}
+    assert (
+        client.patch(f"/api/admin/users/{u.id}", headers=admin, json={"status": "active"}).status_code == 200
+    )
+    upsert_channel("UCmine", "Mening Kanalim", encrypt("{}"), owner_id=u.id)
+    ids = [c["id"] for c in client.get("/api/channels", headers=h).json()]
+    assert ids == ["meningkanalim"]  # not the admin's moribitefood
+    assert client.get("/api/channels/moribitefood", headers=h).status_code == 404
+    assert client.post("/api/oauth/start", headers=h, json={}).json()["detail"] == "limit_channels"  # free=1
+    client.put(
+        "/api/channels/meningkanalim/config", headers=h, json={"data": {"budget": {"monthly_cap_usd": 99}}}
+    )
+    cfg = client.get("/api/channels/meningkanalim", headers=h).json()["config"]
+    assert cfg["budget"]["monthly_cap_usd"] == 0  # clients cannot change the budget
+    update_user(u.id, status="blocked")
+    assert client.get("/api/channels", headers=h).status_code == 403
+
+
+def test_i18n_and_admin_texts(client):
+    admin = {"X-Panel-Key": "localkey"}
+    assert client.get("/api/i18n?lang=ru").json()["texts"]["approve"] == "Одобрить"
+    client.put("/api/admin/i18n", headers=admin, json={"key": "approve", "lang": "ru", "text": "Утвердить"})
+    assert client.get("/api/i18n?lang=ru").json()["texts"]["approve"] == "Утвердить"
+    langs = client.post("/api/admin/languages", headers=admin, json={"code": "kk", "name": "Qazaq"}).json()
+    assert "kk" in [x["code"] for x in langs]
+    assert client.get("/api/i18n?lang=kk").json()["texts"]["approve"] == "Tasdiqlash"  # falls back to uz
 
 
 def test_schedule_edit_regenerates(client):
@@ -114,9 +158,13 @@ def test_pause_resume_delete(client, tmp_path):
 
 def test_oauth_finish_explains_errors(client):
     h = {"X-Panel-Key": "localkey"}
-    r = client.post("/api/oauth/finish", headers=h,
-                    json={"url": "http://localhost:8000/oauth/callback?error=access_denied"})
+    r = client.post(
+        "/api/oauth/finish",
+        headers=h,
+        json={"url": "http://localhost:8000/oauth/callback?error=access_denied"},
+    )
     assert r.status_code == 400 and "Test users" in r.json()["detail"]
-    r = client.post("/api/oauth/finish", headers=h,
-                    json={"url": "http://localhost:8000/oauth/callback?code=x&state=nope"})
+    r = client.post(
+        "/api/oauth/finish", headers=h, json={"url": "http://localhost:8000/oauth/callback?code=x&state=nope"}
+    )
     assert r.status_code == 400 and "eskirgan" in r.json()["detail"]

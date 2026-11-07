@@ -1,4 +1,4 @@
-"""Web panel + Telegram Mini App backend (FastAPI)."""
+"""Web panel + Telegram Mini App backend (FastAPI). Multi-user: clients see only their channels."""
 
 import json
 import logging
@@ -11,40 +11,85 @@ from typing import Any
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel
-from sqlmodel import select
+from sqlmodel import func, select
 
 from factory import budget
 from factory.channel_config import ChannelConfig, config_path, load_config, save_config
-from factory.db import PublishSlot, session
-from factory.panel.auth import check_request, sign_media, verify_media
+from factory.db import Channel, PublishSlot, User, kv_get, session
+from factory.panel.auth import resolve_user, sign_media, verify_media
 from factory.settings import get_settings
 from factory.timeutil import fmt_local, utcnow
+from factory.users import (
+    AccessDenied,
+    LimitReached,
+    can_access_channel,
+    check_can_add_channel,
+    get_plan,
+    list_plans,
+    list_users,
+    save_plan,
+    set_platform_setting,
+    update_user,
+    user_ids_for_broadcast,
+    videos_this_month,
+)
 
 log = logging.getLogger("factory")
 STATIC = Path(__file__).parent / "static"
 MEDIA_FILES = {"final.mp4", "thumbnail.jpg", "thumbnail_B.jpg", "thumbnail_C.jpg"}
 
-app = FastAPI(title="YouTube AI Factory", docs_url=None, redoc_url=None)
+app = FastAPI(title="Kadrix", docs_url=None, redoc_url=None)
 _jobs: dict[str, dict[str, Any]] = {}
 _jobs_lock = threading.Lock()
 
 
-def auth(
+# ---------------------------------------------------------------- auth
+def current_user(
     x_telegram_init_data: str | None = Header(default=None),
     x_panel_key: str | None = Header(default=None),
-) -> str:
-    who = check_request(x_telegram_init_data, x_panel_key)
-    if not who:
-        raise HTTPException(401, "Ruxsat yo'q")
-    return who
+) -> User:
+    user = resolve_user(x_telegram_init_data, x_panel_key)
+    if not user:
+        raise HTTPException(401, "no_access")
+    return user
+
+
+def active_user(user: User = Depends(current_user)) -> User:
+    if user.status != "active":
+        raise HTTPException(403, f"user_{user.status}")
+    return user
+
+
+def admin_user(user: User = Depends(active_user)) -> User:
+    if user.role != "admin":
+        raise HTTPException(403, "admin_only")
+    return user
+
+
+def _channel_ids(user: User) -> list[str]:
+    d = get_settings().config_dir
+    all_ids = sorted(p.stem for p in d.glob("*.yaml") if not p.stem.startswith("_"))
+    return [c for c in all_ids if can_access_channel(user, c)] if user.role != "admin" else all_ids
+
+
+def _need_channel(user: User, cid: str) -> ChannelConfig:
+    if not config_path(cid).exists() or (user.role != "admin" and not can_access_channel(user, cid)):
+        raise HTTPException(404, "not_found")
+    return load_config(cid)
+
+
+def _need_slot(user: User, sid: str) -> PublishSlot:
+    from factory.pipeline import get_slot
+
+    try:
+        x = get_slot(sid)
+    except KeyError:
+        raise HTTPException(404, "not_found") from None
+    _need_channel(user, x.channel_id)
+    return x
 
 
 # ---------------------------------------------------------------- helpers
-def _channel_ids() -> list[str]:
-    d = get_settings().config_dir
-    return sorted(p.stem for p in d.glob("*.yaml") if not p.stem.startswith("_"))
-
-
 def _slot_dict(x: PublishSlot, tz: str = "Asia/Tashkent") -> dict[str, Any]:
     return {
         "id": x.id,
@@ -55,6 +100,7 @@ def _slot_dict(x: PublishSlot, tz: str = "Asia/Tashkent") -> dict[str, Any]:
         "approval": x.approval,
         "title": x.title or _working_title(x.id),
         "publish_at": fmt_local(x.publish_at, tz),
+        "publish_iso": x.publish_at.isoformat() + "Z",
         "video_id": x.video_id,
         "error": x.error[:300],
         "has_video": (get_settings().production_dir / x.id / "final.mp4").exists(),
@@ -77,7 +123,7 @@ def _working_title(slot_id: str) -> str:
 def _start_job(name: str, fn, *args) -> str:
     with _jobs_lock:
         if any(j["name"] == name and j["state"] == "running" for j in _jobs.values()):
-            raise HTTPException(409, "Bu ish allaqachon bajarilmoqda")
+            raise HTTPException(409, "already_running")
         jid = f"{name}:{utcnow().strftime('%H%M%S%f')}"
         _jobs[jid] = {"name": name, "state": "running", "error": ""}
 
@@ -93,19 +139,83 @@ def _start_job(name: str, fn, *args) -> str:
     return jid
 
 
+def _user_dict(u: User) -> dict[str, Any]:
+    plan = get_plan(u.plan_id)
+    with session() as s:
+        n_ch = s.exec(select(func.count()).select_from(Channel).where(Channel.owner_id == u.id)).one()
+    return {
+        "id": u.id,
+        "telegram_id": u.telegram_id,
+        "first_name": u.first_name,
+        "username": u.username,
+        "language": u.language,
+        "role": u.role,
+        "status": u.status,
+        "plan_id": u.plan_id,
+        "plan": plan.model_dump(),
+        "google_email": u.google_email,
+        "note": u.note,
+        "channels": n_ch,
+        "videos_month": videos_this_month(u.id) if u.id else 0,
+        "created_at": fmt_local(u.created_at),
+        "last_seen_at": fmt_local(u.last_seen_at),
+    }
+
+
 # ---------------------------------------------------------------- pages
 @app.get("/", response_class=HTMLResponse)
 def index() -> str:
     return (STATIC / "index.html").read_text("utf-8")
 
 
-# ---------------------------------------------------------------- api
+@app.get("/static/{name}")
+def static_file(name: str) -> FileResponse:
+    p = STATIC / Path(name).name
+    if not p.exists() or p.suffix not in (".svg", ".png", ".ico", ".css", ".js", ".woff2"):
+        raise HTTPException(404, "not_found")
+    return FileResponse(p)
+
+
+# ---------------------------------------------------------------- i18n & me
+@app.get("/api/i18n")
+def i18n_bundle(lang: str = "uz") -> dict[str, Any]:
+    from factory.i18n import bundle, languages
+
+    return {"lang": lang, "texts": bundle(lang), "languages": languages()}
+
+
 @app.get("/api/me")
-def me(who: str = Depends(auth)) -> dict[str, Any]:
+def me(user: User = Depends(current_user)) -> dict[str, Any]:
     s = get_settings()
-    return {"user": who, "dry_run": s.dry_run, "youtube_upload": s.youtube_upload, "llm_mode": s.llm_mode}
+    return {
+        **_user_dict(user),
+        "dry_run": s.dry_run,
+        "youtube_upload": s.youtube_upload,
+        "support": kv_get("support_contact"),
+        "oauth_mode": kv_get("oauth_mode", "testing"),
+    }
 
 
+class MePatch(BaseModel):
+    language: str | None = None
+    google_email: str | None = None
+
+
+@app.put("/api/me")
+def me_update(body: MePatch, user: User = Depends(current_user)) -> dict[str, Any]:
+    from factory.i18n import languages
+
+    fields: dict[str, Any] = {}
+    if body.language:
+        if body.language not in {x["code"] for x in languages()}:
+            raise HTTPException(422, "language")
+        fields["language"] = body.language
+    if body.google_email is not None:
+        fields["google_email"] = body.google_email.strip()[:200]
+    return _user_dict(update_user(user.id, **fields)) if fields else _user_dict(user)
+
+
+# ---------------------------------------------------------------- channels
 def _next_slot(slots: list[PublishSlot], tz: str) -> dict[str, Any] | None:
     up = sorted(
         (x for x in slots if x.publish_at > utcnow() and x.status != "skipped"), key=lambda x: x.publish_at
@@ -114,13 +224,17 @@ def _next_slot(slots: list[PublishSlot], tz: str) -> dict[str, Any] | None:
 
 
 @app.get("/api/channels")
-def channels(_: str = Depends(auth)) -> list[dict[str, Any]]:
+def channels(user: User = Depends(active_user)) -> list[dict[str, Any]]:
     from factory.channels import channel_stats, list_channels
 
     connected = {c.id: c for c in list_channels()}
+    owners = {}
+    if user.role == "admin":
+        with session() as s:
+            owners = {u.id: u for u in s.exec(select(User))}
     out = []
     now = utcnow()
-    for cid in _channel_ids():
+    for cid in _channel_ids(user):
         cfg = load_config(cid)
         with session() as s:
             slots = list(
@@ -135,35 +249,35 @@ def channels(_: str = Depends(auth)) -> list[dict[str, Any]]:
         counts: dict[str, int] = {}
         for x in slots:
             counts[x.status] = counts.get(x.status, 0) + 1
+        ch = connected.get(cid)
+        owner = owners.get(ch.owner_id) if ch and ch.owner_id else None
         out.append(
             {
                 "id": cid,
                 "name": cfg.name or cid,
-                "connected": cid in connected,
-                "youtube_channel_id": connected[cid].youtube_channel_id if cid in connected else "",
+                "connected": ch is not None,
                 "counts": counts,
                 "review": counts.get("review", 0),
                 "active": cfg.active,
                 "handle": cfg.handle,
                 "avatar_url": cfg.avatar_url,
-                "stats": channel_stats(cid) if cid in connected else None,
+                "stats": channel_stats(cid) if ch else None,
                 "next": _next_slot(slots, cfg.schedule.timezone),
                 "spent": round(budget.month_spent(cid), 2),
                 "cap": cfg.budget.monthly_cap_usd,
                 "visual_mode": cfg.visual_mode,
                 "approval": cfg.schedule.approval,
+                "owner": (owner.first_name or owner.telegram_id) if owner else None,
             }
         )
     return out
 
 
 @app.get("/api/channels/{cid}")
-def channel(cid: str, days: int = 14, _: str = Depends(auth)) -> dict[str, Any]:
-    if not config_path(cid).exists():
-        raise HTTPException(404, "Kanal topilmadi")
+def channel(cid: str, days: int = 14, user: User = Depends(active_user)) -> dict[str, Any]:
     from factory.schedule.slots import upcoming
 
-    cfg = load_config(cid)
+    cfg = _need_channel(user, cid)
     return {
         "config": cfg.model_dump(),
         "slots": [_slot_dict(x, cfg.schedule.timezone) for x in upcoming(cid, days)],
@@ -174,44 +288,43 @@ class ConfigPatch(BaseModel):
     data: dict[str, Any]
 
 
+CLIENT_FIELDS = {
+    "name",
+    "language",
+    "niche",
+    "style",
+    "audience",
+    "short_target_s",
+    "long_target_s",
+    "competitors",
+    "schedule",
+    "visual_mode",
+    "voice",
+}
+
+
 @app.put("/api/channels/{cid}/config")
-def update_config(cid: str, patch: ConfigPatch, _: str = Depends(auth)) -> dict[str, Any]:
+def update_config(cid: str, patch: ConfigPatch, user: User = Depends(active_user)) -> dict[str, Any]:
     from factory.schedule.slots import regenerate
 
-    cur = load_config(cid).model_dump()
-    allowed = {
-        "name",
-        "language",
-        "niche",
-        "style",
-        "audience",
-        "short_target_s",
-        "long_target_s",
-        "competitors",
-        "schedule",
-        "budget",
-        "visual_mode",
-        "voice",
-    }
+    cur = _need_channel(user, cid).model_dump()
+    allowed = CLIENT_FIELDS | ({"budget"} if user.role == "admin" else set())
     for k, v in patch.data.items():
         if k in allowed:
             cur[k] = v
+    if user.role != "admin" and cur.get("visual_mode") == "veo" and not get_plan(user.plan_id).allow_veo:
+        raise HTTPException(403, "plan_no_veo")
     try:
         cfg = ChannelConfig.model_validate(cur)
     except Exception as e:  # noqa: BLE001
-        raise HTTPException(422, f"Noto'g'ri sozlama: {e}") from None
+        raise HTTPException(422, f"invalid: {e}") from None
     save_config(cfg)
-    return {"ok": True, "regen": regenerate(cid)}
+    return {"ok": True, "regen": regenerate(cid) if cfg.active else None}
 
 
 @app.get("/api/slots/{sid}")
-def slot(sid: str, _: str = Depends(auth)) -> dict[str, Any]:
-    from factory.pipeline import get_slot
-
-    try:
-        x = get_slot(sid)
-    except KeyError:
-        raise HTTPException(404, "Slot topilmadi") from None
+def slot(sid: str, user: User = Depends(active_user)) -> dict[str, Any]:
+    x = _need_slot(user, sid)
     d = get_settings().production_dir / sid
     out = _slot_dict(x)
 
@@ -236,125 +349,163 @@ class Decision(BaseModel):
 
 
 @app.post("/api/slots/{sid}/decision")
-def decide(sid: str, body: Decision, _: str = Depends(auth)) -> dict[str, Any]:
+def decide(sid: str, body: Decision, user: User = Depends(active_user)) -> dict[str, Any]:
     from factory.orchestrator import advance
     from factory.publish.approval import apply_decision
 
+    _need_slot(user, sid)
     if body.decision not in ("approved", "regenerate", "skipped"):
-        raise HTTPException(422, "decision: approved | regenerate | skipped")
+        raise HTTPException(422, "decision")
     apply_decision(sid, body.decision)
     job = _start_job(f"advance:{sid}", advance, sid) if body.decision == "approved" else None
     return {"ok": True, "job": job}
 
 
 @app.post("/api/slots/{sid}/produce")
-def produce(sid: str, _: str = Depends(auth)) -> dict[str, Any]:
+def produce(sid: str, user: User = Depends(active_user)) -> dict[str, Any]:
     from factory.orchestrator import produce as do_produce
     from factory.pipeline import get_slot
 
-    def run() -> None:
-        s = get_slot(sid)
-        do_produce(s)
-
-    return {"job": _start_job(f"produce:{sid}", run)}
+    _need_slot(user, sid)
+    return {"job": _start_job(f"produce:{sid}", lambda: do_produce(get_slot(sid)))}
 
 
 @app.post("/api/channels/{cid}/audit")
-def audit(cid: str, _: str = Depends(auth)) -> dict[str, Any]:
+def audit(cid: str, user: User = Depends(active_user)) -> dict[str, Any]:
     from factory.analysis.audit import run_audit
 
+    _need_channel(user, cid)
     return {"job": _start_job(f"audit:{cid}", run_audit, cid)}
 
 
 @app.get("/api/channels/{cid}/reports")
-def reports(cid: str, _: str = Depends(auth)) -> list[dict[str, str]]:
+def reports(cid: str, user: User = Depends(active_user)) -> list[dict[str, str]]:
+    _need_channel(user, cid)
     d = get_settings().reports_dir / cid
     files = sorted(d.glob("*.md"), key=lambda p: p.stat().st_mtime, reverse=True) if d.exists() else []
     return [{"name": p.name} for p in files[:50]]
 
 
 @app.get("/api/channels/{cid}/reports/{name}")
-def report(cid: str, name: str, _: str = Depends(auth)) -> dict[str, str]:
+def report(cid: str, name: str, user: User = Depends(active_user)) -> dict[str, str]:
+    _need_channel(user, cid)
     p = get_settings().reports_dir / cid / Path(name).name
     if p.suffix != ".md" or not p.exists():
-        raise HTTPException(404, "Topilmadi")
+        raise HTTPException(404, "not_found")
     return {"name": p.name, "text": p.read_text("utf-8")}
 
 
 @app.get("/api/jobs")
-def jobs(_: str = Depends(auth)) -> dict[str, Any]:
+def jobs(_: User = Depends(active_user)) -> dict[str, Any]:
     return dict(list(_jobs.items())[-20:])
 
 
 @app.get("/media/{sid}/{name}")
 def media(sid: str, name: str, exp: int = Query(...), sig: str = Query(...)) -> FileResponse:
     if name not in MEDIA_FILES or not verify_media(f"{sid}/{name}", exp, sig):
-        raise HTTPException(403, "Havola eskirgan")
+        raise HTTPException(403, "expired")
     p = get_settings().production_dir / Path(sid).name / name
     if not p.exists():
-        raise HTTPException(404, "Fayl yo'q")
+        raise HTTPException(404, "not_found")
     return FileResponse(p)
 
 
-# ---------------------------------------------------------------- channel management
+# ---------------------------------------------------------------- connect / manage channels
 class OAuthStart(BaseModel):
     reconnect_id: str | None = None
 
 
 @app.post("/api/oauth/start")
-def oauth_start(body: OAuthStart, _: str = Depends(auth)) -> dict[str, str]:
+def oauth_start(body: OAuthStart, user: User = Depends(active_user)) -> dict[str, str]:
     from factory.channels import ChannelError, start_web_oauth
 
+    if body.reconnect_id:
+        _need_channel(user, body.reconnect_id)
+    else:
+        try:
+            check_can_add_channel(user)
+        except LimitReached:
+            raise HTTPException(403, "limit_channels") from None
     try:
-        return {"url": start_web_oauth(body.reconnect_id)}
+        return {"url": start_web_oauth(body.reconnect_id, owner_id=user.id)}
     except ChannelError as e:
         raise HTTPException(400, str(e)) from None
+
+
+class EmailRequest(BaseModel):
+    email: str
+
+
+@app.post("/api/oauth/request")
+def oauth_request(body: EmailRequest, user: User = Depends(active_user)) -> dict[str, Any]:
+    """Testing mode: ask the admin to add this Google email to OAuth Test users."""
+    from factory.bot import notify_admins
+
+    email = body.email.strip()
+    if "@" not in email or len(email) > 200:
+        raise HTTPException(422, "email")
+    update_user(user.id, google_email=email)
+    if user.role != "admin":
+        notify_admins(
+            "bot_testing_email",
+            [[("✅ Qo'shdim / Добавил / Added", f"em:{user.id}")]],
+            name=user.first_name or user.telegram_id,
+            email=email,
+        )
+    return {"ok": True}
 
 
 class OAuthFinish(BaseModel):
     url: str
 
 
+def _connect_error(e: Exception) -> HTTPException:
+    if isinstance(e, LimitReached):
+        return HTTPException(403, "limit_channels")
+    if isinstance(e, AccessDenied):
+        return HTTPException(403, "channel_taken")
+    return HTTPException(400, str(e) or type(e).__name__)
+
+
 @app.post("/api/oauth/finish")
-def oauth_finish(body: OAuthFinish, _: str = Depends(auth)) -> dict[str, str]:
-    from factory.channels import ChannelError, complete_from_url
+def oauth_finish(body: OAuthFinish, _: User = Depends(active_user)) -> dict[str, str]:
+    from factory.channels import complete_from_url
 
     try:
         ch = complete_from_url(body.url)
-    except ChannelError as e:
-        raise HTTPException(400, str(e)) from None
     except Exception as e:  # noqa: BLE001
-        raise HTTPException(400, f"Ulanmadi: {type(e).__name__}") from None
+        raise _connect_error(e) from None
     return {"id": ch.id, "title": ch.title}
 
 
 @app.get("/oauth/callback", response_class=HTMLResponse)
 def oauth_callback(code: str = "", state: str = "", error: str = "") -> str:
-    """Google redirects here (works when consent happened on this computer)."""
+    """Google redirects here when consent happened on this computer."""
     from factory.channels import ChannelError, complete_web_oauth, oauth_error_text
 
     if error:
         return _result_page(False, oauth_error_text(error))
     try:
         ch = complete_web_oauth(code, state)
-    except ChannelError as e:
+    except (ChannelError, LimitReached, AccessDenied) as e:
         return _result_page(False, str(e))
     except Exception as e:  # noqa: BLE001
         log.error("oauth callback: %s", traceback.format_exc())
-        return _result_page(False, f"Ulanmadi: {type(e).__name__}")
-    return _result_page(True, f"{ch.title} ulandi. Panelga qayting.")
+        return _result_page(False, type(e).__name__)
+    return _result_page(True, ch.title)
 
 
 def _result_page(ok: bool, msg: str) -> str:
     from html import escape
 
     color = "#3ddc97" if ok else "#ff6b6b"
+    title = "✓" if ok else "✕"
     return (
         "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
-        "<title>Kanal ulash</title><body style='margin:0;min-height:100vh;display:grid;place-items:center;"
-        "background:#0b0d12;color:#eef1f6;font:16px system-ui'><div style='max-width:420px;padding:24px;"
-        f"text-align:center'><div style='font-size:20px;font-weight:700;color:{color}'>"
-        f"{'Ulandi' if ok else 'Ulanmadi'}</div><p>{escape(msg)}</p></div></body>"
+        "<title>Kadrix</title><body style='margin:0;min-height:100vh;display:grid;place-items:center;"
+        "background:#101014;color:#f2efe8;font:16px system-ui'><div style='max-width:420px;padding:24px;"
+        f"text-align:center'><div style='font-size:40px;font-weight:800;color:{color}'>{title}</div>"
+        f"<p>{escape(msg)}</p></div></body>"
     )
 
 
@@ -363,20 +514,169 @@ class Active(BaseModel):
 
 
 @app.post("/api/channels/{cid}/active")
-def channel_active(cid: str, body: Active, _: str = Depends(auth)) -> dict[str, Any]:
+def channel_active(cid: str, body: Active, user: User = Depends(active_user)) -> dict[str, Any]:
     from factory.channels import set_active
     from factory.schedule.slots import regenerate
 
-    if not config_path(cid).exists():
-        raise HTTPException(404, "Kanal topilmadi")
+    _need_channel(user, cid)
     set_active(cid, body.active)
     return {"ok": True, "regen": regenerate(cid) if body.active else None}
 
 
 @app.delete("/api/channels/{cid}")
-def channel_delete(cid: str, _: str = Depends(auth)) -> dict[str, Any]:
+def channel_delete(cid: str, user: User = Depends(active_user)) -> dict[str, Any]:
     from factory.channels import delete_channel
 
-    if not config_path(cid).exists():
-        raise HTTPException(404, "Kanal topilmadi")
+    _need_channel(user, cid)
     return delete_channel(cid)
+
+
+# ---------------------------------------------------------------- admin
+@app.get("/api/admin/overview")
+def admin_overview(_: User = Depends(admin_user)) -> dict[str, Any]:
+    users = list_users()
+    by: dict[str, int] = {}
+    for u in users:
+        by[u.status] = by.get(u.status, 0) + 1
+    with session() as s:
+        n_channels = s.exec(select(func.count()).select_from(Channel)).one()
+        month = utcnow().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+        produced = s.exec(
+            select(func.count())
+            .select_from(PublishSlot)
+            .where(
+                PublishSlot.created_at >= month, PublishSlot.status.in_(["review", "scheduled", "published"])
+            )
+        ).one()
+    return {"users": len(users), "by_status": by, "channels": n_channels, "videos_month": produced}
+
+
+@app.get("/api/admin/users")
+def admin_users(q: str = "", status: str = "", _: User = Depends(admin_user)) -> list[dict[str, Any]]:
+    return [_user_dict(u) for u in list_users(q, status)]
+
+
+class UserPatch(BaseModel):
+    status: str | None = None
+    role: str | None = None
+    plan_id: str | None = None
+    note: str | None = None
+
+
+@app.patch("/api/admin/users/{uid}")
+def admin_user_update(uid: int, body: UserPatch, _: User = Depends(admin_user)) -> dict[str, Any]:
+    from factory.bot import notify_user
+    from factory.users import get_user
+
+    before = get_user(uid)
+    fields = {k: v for k, v in body.model_dump().items() if v is not None}
+    try:
+        u = update_user(uid, **fields)
+    except (ValueError, KeyError) as e:
+        raise HTTPException(422, f"invalid: {e}") from None
+    if before.status != "active" and u.status == "active":
+        notify_user(u.telegram_id, "bot_activated", with_panel=True)
+    elif before.status != "blocked" and u.status == "blocked":
+        notify_user(u.telegram_id, "bot_blocked")
+    return _user_dict(u)
+
+
+@app.get("/api/admin/plans")
+def admin_plans(_: User = Depends(admin_user)) -> list[dict[str, Any]]:
+    return [p.model_dump() for p in list_plans()]
+
+
+@app.put("/api/admin/plans/{pid}")
+def admin_plan_save(pid: str, body: dict[str, Any], _: User = Depends(admin_user)) -> dict[str, Any]:
+    body["id"] = pid
+    try:
+        return save_plan(body).model_dump()
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(422, f"invalid: {e}") from None
+
+
+@app.get("/api/admin/settings")
+def admin_settings(_: User = Depends(admin_user)) -> dict[str, str]:
+    return {
+        "registration_mode": kv_get("registration_mode", "approval"),
+        "default_plan": kv_get("default_plan", "free"),
+        "oauth_mode": kv_get("oauth_mode", "testing"),
+        "support_contact": kv_get("support_contact"),
+    }
+
+
+@app.put("/api/admin/settings")
+def admin_settings_save(body: dict[str, str], _: User = Depends(admin_user)) -> dict[str, str]:
+    for k, v in body.items():
+        try:
+            set_platform_setting(k, str(v))
+        except ValueError:
+            raise HTTPException(422, f"invalid: {k}") from None
+    return admin_settings(_)
+
+
+@app.get("/api/admin/i18n")
+def admin_i18n(_: User = Depends(admin_user)) -> dict[str, Any]:
+    from factory.i18n import table
+
+    return table()
+
+
+class TextPatch(BaseModel):
+    key: str
+    lang: str
+    text: str
+
+
+@app.put("/api/admin/i18n")
+def admin_i18n_save(body: TextPatch, _: User = Depends(admin_user)) -> dict[str, bool]:
+    from factory.i18n import set_text
+
+    try:
+        set_text(body.key, body.lang, body.text)
+    except KeyError:
+        raise HTTPException(404, "not_found") from None
+    return {"ok": True}
+
+
+class LangAdd(BaseModel):
+    code: str
+    name: str
+
+
+@app.post("/api/admin/languages")
+def admin_lang_add(body: LangAdd, _: User = Depends(admin_user)) -> list[dict[str, str]]:
+    from factory.i18n import add_language, languages
+
+    try:
+        add_language(body.code, body.name)
+    except ValueError:
+        raise HTTPException(422, "code") from None
+    return languages()
+
+
+class Broadcast(BaseModel):
+    text: str
+    segment: str = "active"  # all | active | pending | plan:<id>
+
+
+@app.post("/api/admin/broadcast")
+def admin_broadcast(body: Broadcast, _: User = Depends(admin_user)) -> dict[str, Any]:
+    from factory.notify.telegram import TelegramClient
+
+    text = body.text.strip()
+    if not text:
+        raise HTTPException(422, "text")
+    ids = user_ids_for_broadcast(body.segment)
+
+    def run() -> None:
+        import time
+
+        for tid in ids:
+            try:
+                TelegramClient(chat_id=tid).send(text)
+            except Exception:  # noqa: BLE001
+                log.warning("broadcast %s failed", tid)
+            time.sleep(0.05)  # stay under Telegram's 30 msg/s
+
+    return {"count": len(ids), "job": _start_job("broadcast", run)}

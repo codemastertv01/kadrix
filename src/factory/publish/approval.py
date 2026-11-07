@@ -5,7 +5,7 @@ import logging
 import shutil
 from datetime import timedelta
 
-from factory.db import kv_get, kv_set
+from factory.db import kv_get
 from factory.notify.telegram import TelegramClient, TelegramError
 from factory.pipeline import get_slot, save_slot, slot_dir
 from factory.timeutil import fmt_local, utcnow
@@ -31,7 +31,9 @@ def send_for_review(slot_id: str) -> None:
     panel_url = kv_get("panel_url")
     if panel_url:
         buttons.append([("📱 Panelda ochish", panel_url)])
-    tg = TelegramClient()
+    from factory.users import owner_chat
+
+    tg = TelegramClient(chat_id=owner_chat(slot.channel_id))
     try:
         tg.send_file(d / "final.mp4", caption, buttons)
         tg.send_file(d / "thumbnail.jpg", "Thumbnail · tavsif:\n" + meta["description"][:800])
@@ -59,31 +61,14 @@ def apply_decision(slot_id: str, decision: str) -> str:
 
 
 def poll_telegram() -> int:
-    """Process pending button presses (called each run-due tick). Returns decisions applied."""
-    tg = TelegramClient()
-    if not tg.enabled:
+    """Run-due tick fallback: process bot updates only when the panel's bot loop is not running."""
+    from factory.bot import bot_alive, poll_once
+
+    tg = TelegramClient(chat_id="")
+    if not tg.token or bot_alive():
         return 0
-    offset = int(kv_get("tg_offset", "0") or 0)
     try:
-        updates = tg.get_updates(offset)
+        return poll_once(tg, timeout=0)
     except TelegramError as e:
         log.warning("telegram updates: %s", e)
         return 0
-    n = 0
-    for u in updates:
-        offset = max(offset, u["update_id"] + 1)
-        cq = u.get("callback_query")
-        if not cq or str(cq.get("message", {}).get("chat", {}).get("id")) != str(tg.chat_id):
-            continue
-        action, _, slot_id = cq.get("data", "").partition(":")
-        if action in ACTIONS:
-            try:
-                apply_decision(slot_id, ACTIONS[action])
-                tg.answer_callback(
-                    cq["id"], {"ap": "Tasdiqlandi", "rg": "Qayta tayyorlanadi", "sk": "O'tkazildi"}[action]
-                )
-                n += 1
-            except KeyError:
-                tg.answer_callback(cq["id"], "Slot topilmadi")
-    kv_set("tg_offset", str(offset))
-    return n

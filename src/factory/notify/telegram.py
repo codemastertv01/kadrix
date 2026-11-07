@@ -126,6 +126,16 @@ def _kb(buttons: list[list[tuple[str, str]]]) -> dict:
     return {"inline_keyboard": [[btn(t, d) for t, d in row] for row in buttons]}
 
 
+def notify_channel(channel_id: str, text: str) -> None:
+    """Send to the channel owner's Telegram (falls back to the platform owner). Never raises."""
+    try:
+        from factory.users import owner_chat
+
+        TelegramClient(chat_id=owner_chat(channel_id)).send(text)
+    except Exception as e:  # noqa: BLE001
+        log.warning("telegram xabar yuborilmadi: %s", e)
+
+
 def notify(text: str) -> None:
     """Best-effort alert; never raises."""
     try:

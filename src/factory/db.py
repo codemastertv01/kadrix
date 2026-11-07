@@ -6,7 +6,7 @@ from pathlib import Path
 
 from pydantic import NaiveDatetime
 from sqlalchemy import Engine
-from sqlmodel import Field, Session, SQLModel, create_engine
+from sqlmodel import Field, Session, SQLModel, create_engine, select
 
 from factory.settings import get_settings
 from factory.timeutil import utcnow
@@ -14,8 +14,42 @@ from factory.timeutil import utcnow
 SLOT_STATUSES = ("planned", "producing", "review", "scheduled", "published", "failed", "skipped")
 
 
+class User(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    telegram_id: str = Field(index=True, unique=True)
+    first_name: str = ""
+    username: str = ""
+    language: str = "uz"
+    role: str = "client"  # admin | client
+    status: str = "pending"  # pending | active | blocked
+    plan_id: str = "free"
+    google_email: str = ""
+    note: str = ""
+    created_at: NaiveDatetime = Field(default_factory=utcnow)
+    last_seen_at: NaiveDatetime = Field(default_factory=utcnow)
+
+
+class Plan(SQLModel, table=True):
+    id: str = Field(primary_key=True)
+    name: str
+    max_channels: int = 1
+    max_videos_month: int = 30
+    allow_veo: bool = False
+    price_uzs: int = 0
+    price_usd: float = 0.0
+    active: bool = True
+    sort: int = 0
+
+
+class Translation(SQLModel, table=True):
+    key: str = Field(primary_key=True)
+    lang: str = Field(primary_key=True)
+    text: str = ""
+
+
 class Channel(SQLModel, table=True):
     id: str = Field(primary_key=True)  # local slug, e.g. "moribitefood"
+    owner_id: int | None = Field(default=None, index=True)  # User.id; None = platform admin
     youtube_channel_id: str = Field(index=True, unique=True)
     title: str
     token_enc: str  # Fernet-encrypted OAuth credentials JSON
@@ -67,7 +101,52 @@ def get_engine(url: str | None = None) -> Engine:
         Path(url.removeprefix("sqlite:///")).parent.mkdir(parents=True, exist_ok=True)
     engine = create_engine(url, connect_args={"check_same_thread": False})
     SQLModel.metadata.create_all(engine)
+    _migrate(engine)
+    _seed(engine)
     return engine
+
+
+def _migrate(engine: Engine) -> None:
+    """Tiny forward-only migrations for SQLite (create_all never adds columns)."""
+    if engine.dialect.name != "sqlite":
+        return
+    with engine.begin() as c:
+        cols = {r[1] for r in c.exec_driver_sql("PRAGMA table_info(channel)")}
+        if "owner_id" not in cols:
+            c.exec_driver_sql("ALTER TABLE channel ADD COLUMN owner_id INTEGER")
+
+
+DEFAULT_PLANS = [
+    Plan(id="free", name="Free", max_channels=1, max_videos_month=30, allow_veo=False, sort=0),
+    Plan(
+        id="pro",
+        name="Pro",
+        max_channels=3,
+        max_videos_month=120,
+        allow_veo=True,
+        price_uzs=490_000,
+        price_usd=39,
+        sort=1,
+    ),
+    Plan(
+        id="business",
+        name="Business",
+        max_channels=10,
+        max_videos_month=500,
+        allow_veo=True,
+        price_uzs=1_490_000,
+        price_usd=119,
+        sort=2,
+    ),
+]
+
+
+def _seed(engine: Engine) -> None:
+    with Session(engine) as s:
+        if not s.exec(select(Plan)).first():
+            for p in DEFAULT_PLANS:
+                s.add(Plan.model_validate(p.model_dump()))
+            s.commit()
 
 
 def session() -> Session:

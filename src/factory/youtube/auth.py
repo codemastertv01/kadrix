@@ -9,7 +9,7 @@ from google.oauth2.credentials import Credentials
 
 from factory.crypto import decrypt, encrypt
 from factory.db import Channel, session
-from factory.notify.telegram import notify
+from factory.notify.telegram import notify_channel
 from factory.settings import get_settings
 
 log = logging.getLogger("factory")
@@ -64,7 +64,7 @@ def get_credentials(channel_id: str) -> Credentials:
                 f"<code>factory channel add --id {channel_id}</code>\n"
                 "(OAuth ilova 'Testing' rejimida bo'lsa token 7 kunda o'chadi.)"
             )
-            notify(msg)
+            notify_channel(channel_id, msg)
             log.error("token refresh failed for %s", channel_id)
             raise TokenError(f"{channel_id}: token yangilanmadi, qayta ulang") from None
         ch.token_enc = creds_to_enc(creds)

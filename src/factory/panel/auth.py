@@ -11,12 +11,6 @@ from factory.settings import get_settings
 MAX_AGE_S = 24 * 3600
 
 
-def allowed_ids() -> set[str]:
-    s = get_settings()
-    ids = {s.telegram_chat_id} | {x.strip() for x in s.panel_allowed_ids.split(",")}
-    return {i for i in ids if i}
-
-
 def verify_init_data(init_data: str, bot_token: str, now: float | None = None) -> dict | None:
     """Return the Telegram user dict if initData is authentic and fresh, else None."""
     if not init_data or not bot_token:
@@ -36,14 +30,28 @@ def verify_init_data(init_data: str, bot_token: str, now: float | None = None) -
         return None
 
 
-def check_request(init_data: str | None, panel_key: str | None) -> str | None:
-    """Return a user label if allowed, else None."""
+def resolve_user(init_data: str | None, panel_key: str | None):
+    """Return the User for this request (any status), or None. Opening the Mini App registers a user."""
+    from factory.users import get_or_create, owner_admin
+
     s = get_settings()
     if panel_key and s.panel_key and hmac.compare_digest(panel_key, s.panel_key):
-        return "local"
-    user = verify_init_data(init_data or "", s.telegram_bot_token)
-    if user and str(user.get("id")) in allowed_ids():
-        return user.get("first_name") or str(user["id"])
+        return owner_admin()
+    tg = verify_init_data(init_data or "", s.telegram_bot_token)
+    if tg and tg.get("id"):
+        user, created = get_or_create(tg)
+        if created and user.status == "pending":
+            from factory.bot import notify_admins
+
+            uname = f"@{user.username}" if user.username else ""
+            notify_admins(
+                "bot_new_user",
+                [[("✅", f"ua:{user.id}"), ("⛔", f"ub:{user.id}")]],
+                name=user.first_name,
+                username=uname,
+                id=user.telegram_id,
+            )
+        return user
     return None
 
 

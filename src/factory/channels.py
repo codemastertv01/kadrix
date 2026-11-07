@@ -33,14 +33,24 @@ def slugify(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "", text.lower())[:32] or "channel"
 
 
-def _finish_connect(creds, local_id: str | None) -> Channel:
+def _finish_connect(creds, local_id: str | None, owner_id: int | None = None) -> Channel:
     info = YouTubeDataClient(creds).my_channel()
     sn = info["snippet"]
     avatar = (sn.get("thumbnails", {}).get("medium") or sn.get("thumbnails", {}).get("default") or {}).get(
         "url", ""
     )
+    if owner_id is not None:
+        from factory.users import check_can_add_channel, get_user
+
+        check_can_add_channel(get_user(owner_id), info["id"])
     return upsert_channel(
-        info["id"], sn["title"], creds_to_enc(creds), local_id, avatar=avatar, handle=sn.get("customUrl", "")
+        info["id"],
+        sn["title"],
+        creds_to_enc(creds),
+        local_id,
+        avatar=avatar,
+        handle=sn.get("customUrl", ""),
+        owner_id=owner_id,
     )
 
 
@@ -50,7 +60,13 @@ def add_channel(local_id: str | None = None) -> Channel:
 
 
 def upsert_channel(
-    yt_id: str, title: str, token_enc: str, local_id: str | None = None, avatar: str = "", handle: str = ""
+    yt_id: str,
+    title: str,
+    token_enc: str,
+    local_id: str | None = None,
+    avatar: str = "",
+    handle: str = "",
+    owner_id: int | None = None,
 ) -> Channel:
     with session() as s:
         ch = s.exec(select(Channel).where(Channel.youtube_channel_id == yt_id)).first()
@@ -61,7 +77,9 @@ def upsert_channel(
             cid, n = base, 2
             while s.get(Channel, cid) or (config_path(cid).exists() and not local_id):
                 cid, n = f"{base}{n}", n + 1
-            ch = Channel(id=cid, youtube_channel_id=yt_id, title=title, token_enc=token_enc)
+            ch = Channel(
+                id=cid, youtube_channel_id=yt_id, title=title, token_enc=token_enc, owner_id=owner_id
+            )
         s.add(ch)
         s.commit()
         s.refresh(ch)
@@ -87,7 +105,7 @@ def _flow(state: str | None = None):
     return Flow.from_client_secrets_file(path, scopes=SCOPES, redirect_uri=_redirect_uri(), state=state)
 
 
-def start_web_oauth(reconnect_id: str | None = None) -> str:
+def start_web_oauth(reconnect_id: str | None = None, owner_id: int | None = None) -> str:
     """Return the Google consent URL. Completes via /oauth/callback or a pasted redirect URL."""
     now = time.time()
     for k in [k for k, v in _pending.items() if now - v["ts"] > OAUTH_TTL_S]:
@@ -97,7 +115,12 @@ def start_web_oauth(reconnect_id: str | None = None) -> str:
     url, state = flow.authorization_url(
         access_type="offline", prompt="consent select_account", include_granted_scopes="true"
     )
-    _pending[state] = {"verifier": flow.code_verifier, "local_id": reconnect_id, "ts": now}
+    _pending[state] = {
+        "verifier": flow.code_verifier,
+        "local_id": reconnect_id,
+        "owner_id": owner_id,
+        "ts": now,
+    }
     return url
 
 
@@ -109,7 +132,7 @@ def complete_web_oauth(code: str, state: str) -> Channel:
     flow = _flow(state)
     flow.code_verifier = p["verifier"]
     flow.fetch_token(code=code)
-    return _finish_connect(flow.credentials, p["local_id"])
+    return _finish_connect(flow.credentials, p["local_id"], p.get("owner_id"))
 
 
 def complete_from_url(redirect_url: str) -> Channel:

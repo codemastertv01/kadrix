@@ -1,25 +1,52 @@
 from datetime import timedelta
 
+import pytest
+
 from factory.db import PublishSlot, session
 from factory.pipeline import get_slot
-from factory.publish import approval
+from factory.settings import get_settings
 from factory.timeutil import utcnow
 
 
 class FakeTG:
-    enabled, chat_id = True, "42"
+    token, chat_id = "123:ABC", ""
 
     def __init__(self, updates):
         self.updates, self.answers = updates, []
 
-    def get_updates(self, offset):
+    def get_updates(self, offset, kinds=("callback_query",), timeout=0):
         return [u for u in self.updates if u["update_id"] >= offset]
 
     def answer_callback(self, cid, text):
         self.answers.append(text)
 
 
-def test_buttons_apply_decisions(monkeypatch):
+@pytest.fixture
+def owner(monkeypatch):
+    monkeypatch.setenv("TELEGRAM_CHAT_ID", "42")
+    get_settings.cache_clear()
+    sent = []
+    monkeypatch.setattr(
+        "factory.bot._send", lambda chat, text, buttons=None: sent.append((chat, text, buttons))
+    )
+    return sent
+
+
+def _cq(uid, data, user_id):
+    return {
+        "update_id": uid,
+        "callback_query": {
+            "id": str(uid),
+            "data": data,
+            "from": {"id": user_id, "first_name": "X"},
+            "message": {"chat": {"id": user_id}},
+        },
+    }
+
+
+def test_owner_approves_stranger_cannot(owner):
+    from factory.bot import poll_once
+
     s = PublishSlot(
         channel_id="moribitefood",
         format="short",
@@ -30,21 +57,32 @@ def test_buttons_apply_decisions(monkeypatch):
     with session() as db:
         db.add(s)
         db.commit()
-    upd = [
-        {
-            "update_id": 5,
-            "callback_query": {"id": "a", "data": f"ap:{s.id}", "message": {"chat": {"id": 42}}},
+    tg = FakeTG([_cq(6, f"sk:{s.id}", 999), _cq(7, f"ap:{s.id}", 42)])
+    poll_once(tg, timeout=0)
+    assert get_slot(s.id).approval == "approved"  # stranger's skip ignored, owner's approve applied
+    assert poll_once(tg, timeout=0) == 0  # offset advanced
+
+
+def test_registration_and_admin_activation(owner):
+    from factory.bot import poll_once
+    from factory.users import find_by_telegram
+
+    start = {
+        "update_id": 1,
+        "message": {
+            "chat": {"type": "private", "id": 500},
+            "text": "/start",
+            "from": {"id": 500, "first_name": "Ali", "language_code": "ru"},
         },
-        {
-            "update_id": 6,
-            "callback_query": {"id": "b", "data": f"sk:{s.id}", "message": {"chat": {"id": 999}}},
-        },  # foreign chat ignored
-    ]
-    tg = FakeTG(upd)
-    monkeypatch.setattr(approval, "TelegramClient", lambda: tg)
-    assert approval.poll_telegram() == 1
-    assert get_slot(s.id).approval == "approved"
-    assert approval.poll_telegram() == 0  # offset advanced
+    }
+    poll_once(FakeTG([start]), timeout=0)
+    u = find_by_telegram("500")
+    assert u.status == "pending" and u.language == "ru"
+    assert any(chat == "42" and "Ali" in text for chat, text, _ in owner)  # admin notified
+    poll_once(FakeTG([_cq(2, f"ua:{u.id}", 42)]), timeout=0)
+    assert find_by_telegram("500").status == "active"
+    poll_once(FakeTG([_cq(3, f"ub:{u.id}", 500)]), timeout=0)  # non-admin cannot block
+    assert find_by_telegram("500").status == "active"
 
 
 def test_set_env_value(tmp_path):
