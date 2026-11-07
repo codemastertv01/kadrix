@@ -20,19 +20,19 @@ Admin hamma narsani boshqaradi. Interfeys 3 tilda (uz/ru/en), tarjimalar admin p
 
 ## Bosqichlar
 
-**S1. Ko'p foydalanuvchili yadro**
+**S1. Ko'p foydalanuvchili yadro** — ✅ tayyor (2026-11-07)
 - `User` jadvali: Telegram ID, ism, til, rol (admin/client), holat (pending/active/blocked), tarif.
 - Kanallar foydalanuvchiga biriktiriladi. Mijoz faqat o'z kanallarini ko'radi.
 - Ro'yxatdan o'tish botda `/start` orqali, Mini App'da onboarding bilan.
 - Admin tasdiqlashi yoki avtomatik faollashtirish sozlanadi.
 - Tarif limitlari: kanallar soni, oyiga videolar soni, Veo ruxsati.
 
-**S2. Ko'p tillilik (uz / ru / en)**
+**S2. Ko'p tillilik (uz / ru / en)** — ✅ panel va bot tayyor; tizim ogohlantirishlari hali faqat o'zbekcha
 - Panel, bot xabarlari va hisobotlar foydalanuvchi tilida.
 - Tarjimalar bazada saqlanadi, admin paneldan tahrirlanadi, yangi til qo'shish mumkin.
 - Claude hisobot va ssenariy matnini kanal tilida yozadi.
 
-**S3. Admin panel**
+**S3. Admin panel** — ✅ tayyor (sarf/kvota grafigi hali yo'q)
 - Foydalanuvchilar: qidirish, faollashtirish, bloklash, tarif berish.
 - Barcha kanallar, videolar va xatolar.
 - Sarf: API xarajatlari, YouTube kvota ishlatilishi.
@@ -54,7 +54,7 @@ Admin hamma narsani boshqaradi. Interfeys 3 tilda (uz/ru/en), tarjimalar admin p
   - Veo/Gemini billing.
 - Kanal ulanmasa, aniq sababi va yechimi ko'rsatiladi.
 
-**S6. Brend va dizayn**
+**S6. Brend va dizayn** — 🟡 boshlandi: Kadrix nomi, logo, panel dizayni; landing sahifa va to'liq dizayn tizimi qoldi
 - Nom, logo, ranglar, shrift, harakat (motion) tili.
 - Panel, Mini App va bot xabarlarining yagona dizayni.
 - Landing sahifa (mijozlarni jalb qilish uchun).
