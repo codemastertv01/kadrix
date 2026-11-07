@@ -90,12 +90,17 @@ class TelegramClient:
             return self.send(caption + f"\n(fayl katta: {path})", buttons)
         return self._call(method, params, files={kind: path})
 
-    def get_updates(self, offset: int) -> list[dict]:
-        if not self.enabled:
+    def get_updates(
+        self, offset: int, kinds: tuple[str, ...] = ("callback_query",), timeout: int = 0
+    ) -> list[dict]:
+        if not self.token:
             return []
         return self._call(
-            "getUpdates", {"offset": offset, "timeout": 0, "allowed_updates": ["callback_query"]}
+            "getUpdates", {"offset": offset, "timeout": timeout, "allowed_updates": list(kinds)}
         )
+
+    def get_me(self) -> dict:
+        return self._call("getMe", {})
 
     def answer_callback(self, callback_id: str, text: str) -> None:
         if self.enabled:
