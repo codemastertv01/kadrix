@@ -7,7 +7,6 @@ It is run as a separate process (stdlib-only script) so its code stays independe
 import hashlib
 import json
 import logging
-import shutil
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -35,7 +34,9 @@ def home() -> Path:
 
 
 def available() -> bool:
-    return (home() / "montaj.py").exists() and shutil.which("ffmpeg") is not None
+    from factory.media import ffmpeg
+
+    return (home() / "montaj.py").exists() and ffmpeg.resolve()[0] != "none"
 
 
 def options() -> dict[str, Any]:

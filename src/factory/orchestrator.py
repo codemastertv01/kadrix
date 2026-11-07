@@ -108,6 +108,20 @@ def produce(slot: PublishSlot, economy: bool = False) -> None:
         save_slot(slot)
         event_once(f"limit:{slot.channel_id}:{e}:{utcnow():%Y-%m}", slot.channel_id, "limit", "profile")
         return
+    from factory.media import ffmpeg
+
+    if not ffmpeg.encoder_ok():  # environment problem: don't burn attempts, tell the owner once a day
+        slot.error = "ffmpeg: libx264 yo'q"
+        save_slot(slot)
+        event_once(
+            f"ffmpeg:{utcnow():%Y-%m-%d}",
+            slot.channel_id,
+            "ffmpeg_broken",
+            "help",
+            where=html.escape(ffmpeg.resolve()[0]),
+            flatpak="Flatpak" if ffmpeg.in_flatpak() else "-",
+        )
+        return
     economy = economy or not flags["allow_veo"]
     slot.status = "producing"
     slot.economy = slot.economy or economy

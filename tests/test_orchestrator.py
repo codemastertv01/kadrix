@@ -187,3 +187,35 @@ def test_publish_adopts_existing_copy(fake_pipeline):
     up.find_recent_upload.return_value = "OLD1"
     assert publish_slot(sid, uploader=up) == "OLD1"
     up.upload.assert_not_called()
+
+
+def test_missing_encoder_pauses_without_burning_attempts(fake_pipeline, monkeypatch):
+    from factory.media import ffmpeg
+    from factory.notify import events
+
+    sent = []
+    monkeypatch.setattr(ffmpeg, "encoder_ok", lambda: False)
+    monkeypatch.setattr(events, "notify_event", lambda *a, **k: sent.append(a[1]))
+    monkeypatch.setattr(orchestrator, "notify_event", lambda *a, **k: sent.append(a[1]))
+    sid = _slot(2)
+    orchestrator.produce(get_slot(sid))
+    s = get_slot(sid)
+    assert s.status == "planned" and s.attempts == 0 and not fake_pipeline
+    assert sent == ["ffmpeg_broken"]
+    orchestrator.produce(get_slot(sid))
+    assert sent == ["ffmpeg_broken"]  # once per day
+
+
+def test_ffmpeg_resolver_prefers_host_in_flatpak(monkeypatch):
+    from factory.media import ffmpeg
+
+    ffmpeg.resolve.cache_clear()
+    monkeypatch.setattr(ffmpeg, "in_flatpak", lambda: True)
+    monkeypatch.setattr(ffmpeg.shutil, "which", lambda name: "/usr/bin/" + name)
+    monkeypatch.setattr(ffmpeg, "_has_encoder", lambda cmd: cmd[0] == "flatpak-spawn")
+    try:
+        label, ff, _, ok = ffmpeg.resolve()
+        assert ok and ff[:2] == ("flatpak-spawn", "--host")
+        assert any(a.startswith("--directory=") for a in ffmpeg.ffmpeg_cmd())
+    finally:
+        ffmpeg.resolve.cache_clear()

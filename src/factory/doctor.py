@@ -18,6 +18,13 @@ class Check:
     detail: str = ""
 
 
+def _ffmpeg_check():
+    from factory.media import ffmpeg
+
+    label, _, _, ok = ffmpeg.resolve()
+    return Check("ffmpeg + libx264 (H.264)", ok, detail=label if ok else f"{label}: libx264 yo'q")
+
+
 def run_checks(settings: Settings) -> list[Check]:
     py_ok = sys.version_info[:2] == (3, 12)
     tts = (
@@ -27,7 +34,7 @@ def run_checks(settings: Settings) -> list[Check]:
     )
     checks = [
         Check("python 3.12", py_ok, detail=sys.version.split()[0]),
-        Check("ffmpeg", shutil.which("ffmpeg") is not None),
+        _ffmpeg_check(),
         Check("claude CLI", shutil.which("claude") is not None),
         Check("TTS (piper/espeak-ng)", bool(tts), required=False, detail=tts or "ovozsiz bo'ladi"),
         Check(

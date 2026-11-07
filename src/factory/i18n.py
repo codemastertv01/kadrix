@@ -282,6 +282,17 @@ _D: dict[str, tuple[str, str, str]] = {
         "❌ {name}: не загрузилось на YouTube.\n<code>{error}</code>",
         "❌ {name}: YouTube upload failed.\n<code>{error}</code>",
     ),
+    "n_ffmpeg_broken": (
+        "⚠️ Video tayyorlash to'xtadi: ffmpeg'da H.264 (libx264) yo'q ({where}, {flatpak}).\n"
+        "Panel/run-due VS Code Flatpak terminalida ishlayotgan bo'lsa — oddiy tizim terminalidan ishga tushiring "
+        "yoki <code>./deploy/systemd/install.sh</code> bilan doimiy xizmat qiling. Urinishlar sarflanmadi.",
+        "⚠️ Производство остановлено: в ffmpeg нет H.264 (libx264) ({where}, {flatpak}).\n"
+        "Если панель/run-due запущены в терминале VS Code (Flatpak) — запустите из обычного терминала "
+        "или установите службу <code>./deploy/systemd/install.sh</code>. Попытки не потрачены.",
+        "⚠️ Production paused: ffmpeg has no H.264 (libx264) ({where}, {flatpak}).\n"
+        "If the panel/run-due runs in the VS Code (Flatpak) terminal, start it from a normal terminal "
+        "or install the service <code>./deploy/systemd/install.sh</code>. No attempts were used.",
+    ),
     "n_late": (
         "⏰ {name}: video vaqtida tayyor bo'lmadi ({when}), o'tkazildi.",
         "⏰ {name}: видео не успело к сроку ({when}), пропущено.",

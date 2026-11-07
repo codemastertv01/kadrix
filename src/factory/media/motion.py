@@ -16,6 +16,7 @@ from pygments import lex
 from pygments.lexers import TextLexer, get_lexer_by_name
 from pygments.token import Comment, Keyword, Name, Number, Operator, String, Token
 
+from factory.media import ffmpeg
 from factory.media.ffmpeg import FFmpegError
 from factory.media.specs import FPS
 from factory.settings import get_settings
@@ -260,7 +261,7 @@ def render_scene(spec: dict[str, Any], size: tuple[int, int], dur: float, out: P
     frames = max(int(round(dur * FPS)), 1)
     bg = _background(Layout(size))
     cmd = [
-        "ffmpeg",
+        *ffmpeg.ffmpeg_cmd(),
         "-hide_banner",
         "-loglevel",
         "error",
