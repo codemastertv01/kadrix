@@ -615,6 +615,86 @@ def admin_overview(_: User = Depends(admin_user)) -> dict[str, Any]:
     return {"users": len(users), "by_status": by, "channels": n_channels, "videos_month": produced}
 
 
+@app.get("/api/admin/stats")
+def admin_stats(_: User = Depends(admin_user)) -> dict[str, Any]:
+    """Quota, spend and production numbers for the admin Statistics tab."""
+    from factory.channels import list_channels
+    from factory.db import Spend
+    from factory.youtube import quota
+
+    now = utcnow()
+    month = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    hist = quota.history(14)
+    with session() as s:
+        spends = s.exec(select(Spend).where(Spend.created_at >= month)).all()
+        slots = s.exec(select(PublishSlot).where(PublishSlot.publish_at >= month - timedelta(days=1))).all()
+    by_service: dict[str, float] = {}
+    by_channel_usd: dict[str, float] = {}
+    for x in spends:
+        by_service[x.service] = by_service.get(x.service, 0) + x.amount_usd
+        by_channel_usd[x.channel_id] = by_channel_usd.get(x.channel_id, 0) + x.amount_usd
+
+    names: dict[str, str] = {}
+    d = get_settings().config_dir
+    for f in sorted(d.glob("[!_]*.yaml")):
+        try:
+            names[f.stem] = load_config(f.stem).name or f.stem
+        except Exception:  # noqa: BLE001
+            names[f.stem] = f.stem
+    for c in list_channels():
+        names.setdefault(c.id, c.title or c.id)
+
+    days = [(now - timedelta(days=i)).date() for i in range(13, -1, -1)]
+    uploads = {dd.isoformat(): 0 for dd in days}
+    rows: dict[str, dict[str, int]] = {}
+    for x in slots:
+        r = rows.setdefault(x.channel_id, {"planned": 0, "review": 0, "uploaded": 0, "failed": 0})
+        if x.publish_at >= month:
+            if x.status in ("planned", "producing"):
+                r["planned"] += 1
+            elif x.status == "review":
+                r["review"] += 1
+            elif x.status in ("scheduled", "published"):
+                r["uploaded"] += 1
+            elif x.status == "failed":
+                r["failed"] += 1
+        if x.video_id and not x.video_id.startswith("dry-"):
+            k = x.updated_at.date().isoformat()
+            if k in uploads:
+                uploads[k] += 1
+    channels = [
+        {
+            "id": cid,
+            "name": names.get(cid, cid),
+            **rows.get(cid, {"planned": 0, "review": 0, "uploaded": 0, "failed": 0}),
+            "usd": round(by_channel_usd.get(cid, 0), 2),
+        }
+        for cid in sorted(set(names) | set(rows), key=lambda c: names.get(c, c).lower())
+    ]
+    return {
+        "quota": {
+            "limit": quota.DAILY_LIMIT,
+            "today": hist[-1]["units"],
+            "today_by": hist[-1]["by"],
+            "resets_in_h": quota.resets_in_hours(),
+            "history": hist,
+            "uploads_left": max(
+                0, (quota.DAILY_LIMIT - hist[-1]["units"]) // (quota.COST["upload"] + quota.COST["thumbnail"])
+            ),
+        },
+        "spend": {
+            "month_usd": round(sum(by_service.values()), 2),
+            "by_service": [
+                {"service": k, "usd": round(v, 2)}
+                for k, v in sorted(by_service.items(), key=lambda kv: -kv[1])
+            ],
+        },
+        "uploads": [{"day": k, "n": v} for k, v in uploads.items()],
+        "uploads_month": sum(c["uploaded"] for c in channels),
+        "channels": channels,
+    }
+
+
 @app.get("/api/admin/users")
 def admin_users(q: str = "", status: str = "", _: User = Depends(admin_user)) -> list[dict[str, Any]]:
     return [_user_dict(u) for u in list_users(q, status)]

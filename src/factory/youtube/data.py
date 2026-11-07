@@ -6,6 +6,8 @@ from typing import Any
 
 from googleapiclient.discovery import build
 
+from factory.youtube import quota
+
 SHORT_MAX_S = 180
 
 
@@ -22,6 +24,7 @@ class YouTubeDataClient:
         self.yt = service or build("youtube", "v3", credentials=creds, cache_discovery=False)
 
     def my_channel(self) -> dict[str, Any]:
+        quota.add("list")
         r = self.yt.channels().list(part="snippet,statistics,contentDetails", mine=True).execute()
         items = r.get("items", [])
         if not items:
@@ -31,6 +34,7 @@ class YouTubeDataClient:
     def channel(self, ref: str) -> dict[str, Any] | None:
         """ref = '@handle' or 'UC...' id."""
         kw = {"forHandle": ref} if ref.startswith("@") else {"id": ref}
+        quota.add("list")
         r = self.yt.channels().list(part="snippet,statistics,contentDetails", **kw).execute()
         items = r.get("items", [])
         return items[0] if items else None
@@ -40,6 +44,7 @@ class YouTubeDataClient:
         ids: list[str] = []
         token = None
         while len(ids) < limit:
+            quota.add("list")
             r = (
                 self.yt.playlistItems()
                 .list(part="contentDetails", playlistId=uploads, maxResults=50, pageToken=token)
@@ -54,6 +59,7 @@ class YouTubeDataClient:
     def videos(self, ids: list[str]) -> list[dict[str, Any]]:
         out = []
         for i in range(0, len(ids), 50):
+            quota.add("list")
             r = (
                 self.yt.videos()
                 .list(part="snippet,statistics,contentDetails,status", id=",".join(ids[i : i + 50]))

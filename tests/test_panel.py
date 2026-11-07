@@ -213,3 +213,17 @@ def test_montaj_settings(client):
     assert (
         cfg["editor"] == "montaj_pro" and cfg["montaj"]["subs"] == "hormozi" and cfg["montaj"]["hook"] is True
     )
+
+
+def test_admin_stats_and_quota(client):
+    from factory.youtube import quota
+
+    quota.add("upload")
+    quota.add("thumbnail")
+    quota.add("list", 3)
+    k = {"X-Panel-Key": "localkey"}
+    st = client.get("/api/admin/stats", headers=k).json()
+    assert st["quota"]["today"] == 1653 and st["quota"]["today_by"]["upload"] == 1600
+    assert len(st["quota"]["history"]) == 14 and st["quota"]["uploads_left"] == 5
+    assert any(c["id"] == "moribitefood" for c in st["channels"])
+    assert client.get("/api/admin/stats", headers=tg(555)).status_code in (401, 403)

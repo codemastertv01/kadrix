@@ -8,6 +8,7 @@ from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
 
 from factory.timeutil import rfc3339, utcnow
+from factory.youtube import quota
 
 
 class UploadError(RuntimeError):
@@ -57,6 +58,7 @@ class YouTubeUploader:
         body = build_body(meta, publish_at, synthetic)
         media = MediaFileUpload(str(video), chunksize=8 * 1024 * 1024, resumable=True, mimetype="video/mp4")
         req = self.yt.videos().insert(part=parts_for(body), body=body, media_body=media)
+        quota.add("upload")
         resp = None
         while resp is None:
             _, resp = req.next_chunk()
@@ -67,6 +69,7 @@ class YouTubeUploader:
     def find_recent_upload(self, title: str, limit: int = 15) -> str | None:
         """Id of a recent upload with exactly this title (duplicate guard, ~2 quota units)."""
         try:
+            quota.add("list", 2)
             ch = self.yt.channels().list(part="contentDetails", mine=True).execute()["items"][0]
             pl = ch["contentDetails"]["relatedPlaylists"]["uploads"]
             items = self.yt.playlistItems().list(part="snippet", playlistId=pl, maxResults=limit).execute()
@@ -79,4 +82,5 @@ class YouTubeUploader:
         return None
 
     def set_thumbnail(self, video_id: str, thumb: Path) -> None:
+        quota.add("thumbnail")
         self.yt.thumbnails().set(videoId=video_id, media_body=MediaFileUpload(str(thumb))).execute()

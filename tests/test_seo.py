@@ -69,3 +69,17 @@ def test_context_language_rule():
     cfg = ChannelConfig(id="x", language="en", seo_languages=["ru"])
     ctx = slot_context(cfg, PublishSlot(id="s", channel_id="x", format="short", publish_at=utcnow()))
     assert "'en'" in ctx["language_rule"] and ctx["channel"]["seo_languages"] == ["ru"]
+
+
+def test_upload_records_quota():
+    from unittest.mock import MagicMock
+
+    from factory.youtube import quota
+    from factory.youtube.upload import YouTubeUploader
+
+    yt = MagicMock()
+    yt.videos().insert().next_chunk.return_value = (None, {"id": "V1"})
+    up = YouTubeUploader(service=yt)
+    before = quota.day(quota.quota_day()).get("total", 0)
+    up.set_thumbnail("V1", __import__("pathlib").Path(__file__))
+    assert quota.day(quota.quota_day())["total"] - before == 50

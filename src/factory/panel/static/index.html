@@ -13,6 +13,7 @@
   --gold: #F4B740; --gold-soft: rgba(244, 183, 64, .15); --ok: #3DD68C; --ok-soft: rgba(61, 214, 140, .14);
   --bad: #FF6B6B; --bad-soft: rgba(255, 107, 107, .14); --info: #7AA7FF; --info-soft: rgba(122, 167, 255, .14);
   --shadow: 0 8px 24px -12px rgba(0, 0, 0, .55);
+  --chart: #17A3AE; --grid: rgba(150, 175, 210, .12);
   --r-lg: 18px; --r: 14px; --r-sm: 10px;
   --ease: cubic-bezier(.16, 1, .3, 1);
   color-scheme: dark;
@@ -23,6 +24,7 @@
   --gold: #9A6400; --gold-soft: rgba(244, 183, 64, .20); --ok: #11804F; --ok-soft: rgba(17, 128, 79, .10);
   --bad: #C8312F; --bad-soft: rgba(200, 49, 47, .09); --info: #2D5BD7; --info-soft: rgba(45, 91, 215, .09);
   --shadow: 0 8px 22px -14px rgba(15, 27, 45, .35);
+  --chart: #008C99; --grid: rgba(15, 27, 45, .09);
   color-scheme: light;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -127,6 +129,32 @@ nav.tabbar button.on svg.i { stroke-width: 2.4; }
 .guide .gbody ol { margin: 0 0 10px; padding-left: 20px; }
 .guide .gbody li { margin: 0 0 6px; }
 @media (prefers-reduced-motion: reduce) { .guide summary .chev { transition: none; } }
+.kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px; min-width: 0; }
+.kpi .lbl { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.kpi .val { font-size: 24px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.kpi .sub { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.35; }
+.kpi.wide { grid-column: 1 / -1; }
+.meter { height: 8px; border-radius: 999px; background: var(--accent-soft); margin-top: 10px; overflow: hidden; }
+.meter > i { display: block; height: 100%; border-radius: 999px; background: var(--chart); transition: width .6s var(--ease); }
+.meter.warn > i { background: var(--gold); } .meter.bad > i { background: var(--bad); }
+.chart-card { position: relative; }
+.chart-head { display: flex; align-items: flex-start; gap: 10px; }
+.chart-head .h3 { font-size: 15px; } .chart-head .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.chart .bar { fill: var(--chart); transition: opacity .15s; }
+.chart .hit { fill: transparent; cursor: default; }
+.chart .hit:hover + .bar, .chart .bar.on { opacity: .75; }
+.tip { position: absolute; pointer-events: none; background: var(--text); color: var(--bg); font-size: 12px; font-weight: 600; padding: 6px 9px;
+  border-radius: 8px; white-space: nowrap; transform: translate(-50%, -100%); margin-top: -8px; opacity: 0; transition: opacity .12s; font-variant-numeric: tabular-nums; }
+.tip.on { opacity: 1; }
+table.data { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+table.data th { text-align: left; color: var(--muted); font-weight: 650; font-size: 12px; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+table.data td { padding: 9px 5px; border-bottom: 1px solid var(--line); }
+table.data td.n, table.data th.n { text-align: right; }
+table.data tr:last-child td { border-bottom: 0; }
+.scroll-x { overflow-x: auto; margin: 0 -4px; padding: 0 4px; }
 .hint { font-size: 12.5px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
 label.f { display: block; font-size: 13px; font-weight: 650; color: var(--muted); margin: 14px 0 6px; }
 input, select, textarea { width: 100%; font: inherit; color: var(--text); background: var(--surface-2); border: 1px solid transparent;
@@ -682,19 +710,101 @@ async function AddChannel(reconnectId) {
 // =====================================================================
 // Admin
 // =====================================================================
-async function Admin(tab = "users") {
+async function Admin(tab = "stats") {
   const v = shell("", false);
   const ov = await api("/api/admin/overview");
   v.append($(`<div class="stats" style="margin-bottom:14px"><div><b>${nf(ov.users)}</b><span>${esc(t("admin_users"))}</span></div><div><b style="color:var(--gold)">${nf(ov.by_status.pending || 0)}</b><span>${esc(t("u_pending"))}</span></div><div><b>${nf(ov.channels)}</b><span>${esc(t("nav_channels"))}</span></div></div>`));
   const seg = $(`<div class="seg" role="tablist"></div>`);
-  for (const [k, label] of [["users", t("admin_users")], ["plans", t("admin_plans")], ["texts", t("admin_texts")], ["platform", t("admin_settings")], ["broadcast", t("admin_broadcast")]]) {
+  for (const [k, label] of [["stats", t("admin_stats")], ["users", t("admin_users")], ["plans", t("admin_plans")], ["texts", t("admin_texts")], ["platform", t("admin_settings")], ["broadcast", t("admin_broadcast")]]) {
     const b = $(`<button class="${k === tab ? "on" : ""}">${esc(label)}</button>`);
     b.onclick = () => { if (k !== tab) { haptic(); replace(Admin, k); } };
     seg.append(b);
   }
   v.append(seg);
   const body = $(`<div style="margin-top:16px"></div>`); v.append(body);
-  await ({ users: AdminUsers, plans: AdminPlans, texts: AdminTexts, platform: AdminPlatform, broadcast: AdminBroadcast })[tab](body);
+  await ({ stats: AdminStats, users: AdminUsers, plans: AdminPlans, texts: AdminTexts, platform: AdminPlatform, broadcast: AdminBroadcast })[tab](body);
+}
+
+// ---- charts: single-series columns, hairline grid, hover tooltip, table view ----
+function niceMax(v) {
+  if (v <= 0) return 1;
+  const p = 10 ** Math.floor(Math.log10(v)), m = v / p;
+  return ([1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((x) => x >= m - 1e-9) || 10) * p;
+}
+function shortDay(iso) { const [, m, d] = iso.split("-"); return `${+d}.${m}`; }
+function columnChart({ title, sub, rows, unit, limit, limitLabel }) {
+  const card = $(`<div class="card chart-card"><div class="chart-head"><div class="grow"><div class="h3">${esc(title)}</div>${sub ? `<div class="sub">${esc(sub)}</div>` : ""}</div>
+    <button class="btn sm" type="button" aria-pressed="false">${esc(t("st_table"))}</button></div><div class="chart" style="margin-top:12px"></div><div class="tip" role="status"></div></div>`);
+  const W = 340, H = 168, L = 34, R = 6, T = 10, B = 22, n = rows.length;
+  let max = niceMax(Math.max(limit || 0, ...rows.map((r) => r.v), 1) * 1.1);
+  if (max < 10) max = Math.ceil(max) + (Math.ceil(max) % 2); // small counts: whole, even -> integer mid tick
+  const compact = max >= 10000;
+  const x0 = (i) => L + (i * (W - L - R)) / n, bw = Math.min(24, ((W - L - R) / n) - 2);
+  const y = (v) => T + (H - T - B) * (1 - v / max);
+  const fmt = (v) => nf(v);
+  const ticks = [0, max / 2, max];
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}">`;
+  for (const tv of ticks) svg += `<line x1="${L}" x2="${W - R}" y1="${y(tv)}" y2="${y(tv)}" stroke="var(--grid)" stroke-width="1"/><text x="${L - 6}" y="${y(tv) + 4}" text-anchor="end">${compact && tv ? nf(tv / 1000) + "K" : nf(Math.round(tv))}</text>`;
+  if (limit) svg += `<line x1="${L}" x2="${W - R}" y1="${y(limit)}" y2="${y(limit)}" stroke="var(--muted)" stroke-width="1"/><text x="${L + 4}" y="${y(limit) - 5}" text-anchor="start">${esc(limitLabel)} ${fmt(limit)}</text>`;
+  rows.forEach((r, i) => {
+    const cx = x0(i) + ((W - L - R) / n - bw) / 2, top = y(r.v), h = Math.max(0, y(0) - top), rr = Math.min(4, h);
+    const path = h > 0 ? `M${cx},${y(0)} V${top + rr} Q${cx},${top} ${cx + rr},${top} H${cx + bw - rr} Q${cx + bw},${top} ${cx + bw},${top + rr} V${y(0)} Z` : "";
+    svg += `<rect class="hit" data-i="${i}" x="${x0(i)}" y="${T}" width="${(W - L - R) / n}" height="${H - T - B}"/>`;
+    svg += path ? `<path class="bar" d="${path}"/>` : `<path class="bar" d=""/>`;
+    if (i % 2 === (n - 1) % 2) svg += `<text x="${cx + bw / 2}" y="${H - 6}" text-anchor="middle">${esc(r.label)}</text>`;
+  });
+  const last = rows[n - 1];
+  if (last && last.v > 0) svg += `<text x="${x0(n - 1) + (W - L - R) / n / 2}" y="${y(last.v) - 6}" text-anchor="middle" style="fill:var(--text);font-weight:650">${fmt(last.v)}</text>`;
+  svg += `</svg>`;
+  const chart = card.querySelector(".chart"), tip = card.querySelector(".tip");
+  chart.innerHTML = svg;
+  const svgEl = chart.querySelector("svg");
+  chart.querySelectorAll(".hit").forEach((h) => {
+    const show = () => {
+      const i = +h.dataset.i, r = rows[i], box = svgEl.getBoundingClientRect(), cb = card.getBoundingClientRect(), k = box.width / W;
+      tip.textContent = `${r.label}: ${fmt(r.v)} ${unit}`;
+      tip.style.left = `${box.left - cb.left + (x0(i) + (W - L - R) / n / 2) * k}px`;
+      tip.style.top = `${box.top - cb.top + y(r.v) * k}px`;
+      tip.classList.add("on");
+    };
+    h.addEventListener("pointerenter", show); h.addEventListener("pointerdown", show);
+    h.addEventListener("pointerleave", () => tip.classList.remove("on"));
+  });
+  const table = $(`<div class="scroll-x" hidden><table class="data"><thead><tr><th>${esc(t("st_day"))}</th><th class="n">${esc(unit)}</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r.label)}</td><td class="n">${fmt(r.v)}</td></tr>`).join("")}</tbody></table></div>`);
+  card.append(table);
+  const tg_ = card.querySelector(".chart-head button");
+  tg_.onclick = () => { const on = tg_.getAttribute("aria-pressed") !== "true"; tg_.setAttribute("aria-pressed", on); tg_.textContent = t(on ? "st_chart" : "st_table"); table.hidden = !on; chart.hidden = on; };
+  return card;
+}
+
+async function AdminStats(body) {
+  body.innerHTML = `<div class="skel"></div>`;
+  const st = await api("/api/admin/stats");
+  body.innerHTML = ""; body.classList.add("stack");
+  const q = st.quota, pct = q.today / q.limit;
+  const level = pct >= 0.95 ? "bad" : pct >= 0.8 ? "warn" : "";
+  const queue = st.channels.reduce((a, c) => a + c.planned + c.review, 0);
+  body.append($(`<div class="kpis">
+    <div class="kpi wide"><div class="lbl">${esc(t("st_quota_today"))}</div><div class="val">${nf(q.today)} <span class="muted" style="font-size:15px;font-weight:600">/ ${nf(q.limit)}</span></div>
+      <div class="meter ${level}" role="meter" aria-valuemin="0" aria-valuemax="${q.limit}" aria-valuenow="${q.today}"><i style="width:${Math.min(100, pct * 100).toFixed(1)}%"></i></div>
+      <div class="sub">${esc(t("st_quota_hint", { left: q.uploads_left, h: q.resets_in_h }))}</div>
+      ${level ? `<div class="sub" style="color:var(--${level === "bad" ? "bad" : "gold"});font-weight:650">${ic("clock")} ${esc(t("st_warn_quota"))}</div>` : ""}</div>
+    <div class="kpi"><div class="lbl">${esc(t("st_uploads_month"))}</div><div class="val">${nf(st.uploads_month)}</div></div>
+    <div class="kpi"><div class="lbl">${esc(t("st_in_queue"))}</div><div class="val">${nf(queue)}</div></div>
+    <div class="kpi wide"><div class="lbl">${esc(t("st_spend_month"))}</div><div class="val">$${st.spend.month_usd.toFixed(2)}</div></div>
+  </div>`));
+  body.append(columnChart({ title: t("st_quota_chart"), sub: t("st_quota_sub"), unit: t("st_units"), limit: q.limit, limitLabel: t("st_limit"),
+    rows: q.history.map((d) => ({ label: shortDay(d.day), v: d.units })) }));
+  body.append(columnChart({ title: t("st_uploads_chart"), unit: t("st_videos"), rows: st.uploads.map((d) => ({ label: shortDay(d.day), v: d.n })) }));
+  const paid = st.spend.month_usd > 0;
+  const ch = $(`<div class="card"><div class="h3" style="font-size:15px;margin-bottom:6px">${esc(t("st_by_channel"))}</div><div class="scroll-x"><table class="data"><thead><tr>
+    <th>${esc(t("nav_channels"))}</th><th class="n">${esc(t("st_col_queue"))}</th><th class="n">${esc(t("st_col_review"))}</th><th class="n">${esc(t("st_col_up"))}</th><th class="n">${esc(t("st_col_fail"))}</th>${paid ? `<th class="n">$</th>` : ""}</tr></thead>
+    <tbody>${st.channels.map((c) => `<tr><td>${esc(c.name)}</td><td class="n">${nf(c.planned)}</td><td class="n">${nf(c.review)}</td><td class="n">${nf(c.uploaded)}</td><td class="n" style="${c.failed ? "color:var(--bad);font-weight:650" : ""}">${nf(c.failed)}</td>${paid ? `<td class="n">${c.usd.toFixed(2)}</td>` : ""}</tr>`).join("")}</tbody></table></div></div>`);
+  body.append(ch);
+  const sp = $(`<div class="card"><div class="h3" style="font-size:15px;margin-bottom:6px">${esc(t("st_spend_by"))}</div></div>`);
+  if (!st.spend.by_service.length) sp.append($(`<p class="muted small" style="margin:4px 0 0">${esc(t("st_no_spend"))}</p>`));
+  else sp.append($(`<table class="data"><tbody>${st.spend.by_service.map((x) => `<tr><td>${esc(x.service)}</td><td class="n">$${x.usd.toFixed(2)}</td></tr>`).join("")}</tbody></table>`));
+  body.append(sp);
 }
 
 async function AdminUsers(body, q = "", status = "") {
@@ -890,7 +1000,7 @@ async function boot() {
   // deep links: #channel/<id>/<tab>, #slot/<id>, #admin/<tab>, #profile, #add (also Telegram start_param "slot_<id>")
   const sp = tg?.initDataUnsafe?.start_param || "";
   const h = (location.hash.slice(1) || sp.replace(/_/g, "/")).split("/").filter(Boolean);
-  if (h[0] === "admin" && ME.role === "admin") { ROOT = "admin"; stack = [[Admin, [h[1] || "users"]]]; }
+  if (h[0] === "admin" && ME.role === "admin") { ROOT = "admin"; stack = [[Admin, [h[1] || "stats"]]]; }
   else if (h[0] === "profile") { ROOT = "profile"; stack = [[Profile, []]]; }
   else if (h[0] === "channel" && h[1]) stack.push([Channel, [h[1], h[2] || "videos"]]);
   else if (h[0] === "slot" && h[1]) stack.push([Slot, [h[1]]]);
