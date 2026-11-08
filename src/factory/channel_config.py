@@ -82,6 +82,9 @@ class ChannelConfig(BaseModel):
     captions: bool = True  # burned-in word captions
     # Channel DNA: what the agent learned by watching the channel (character, style, audio, format)
     dna: dict = Field(default_factory=dict)
+    # Short rhythm: exact scene lengths in seconds, in order (e.g. [4, 4, 5, 5, 5, 7]); empty = model decides
+    scene_plan: list[float] = Field(default_factory=list)
+    character_voice: str = ""  # how the character sounds (owner's words), used in Veo audio direction
     competitors: list[str] = Field(default_factory=list)  # @handles or UC... ids
     schedule: ScheduleConfig = Field(default_factory=ScheduleConfig)
     budget: BudgetConfig = Field(default_factory=BudgetConfig)

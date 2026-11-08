@@ -13,6 +13,19 @@ log = logging.getLogger("factory")
 CLIP_S = 8
 
 
+VEO_LENGTHS = (4, 6, 8)  # Veo 3.1 clip lengths; a 5 s or 7 s scene is generated longer and trimmed
+
+
+def clip_seconds(scene_s: float) -> int:
+    return next((n for n in VEO_LENGTHS if n >= scene_s - 0.01), VEO_LENGTHS[-1])
+
+
+def estimate_cost(scene_lengths: list[float]) -> float:
+    from factory.settings import get_settings
+
+    return round(sum(clip_seconds(d) for d in scene_lengths) * get_settings().veo_price_per_s, 2)
+
+
 class VeoClient:
     def __init__(self, channel_id: str):
         self.channel_id = channel_id
@@ -30,13 +43,14 @@ class VeoClient:
     ) -> Path:
         if self.s.dry_run:
             return fake_clip(out, size, duration_s, label or prompt[:40])
-        cost = CLIP_S * self.s.veo_price_per_s
+        gen_s = clip_seconds(duration_s)
+        cost = gen_s * self.s.veo_price_per_s
         budget.authorize(self.channel_id, "veo", cost)  # raises PaidCallRefused
         from google import genai
         from google.genai import types
 
         client = genai.Client(api_key=self.s.gemini_api_key)
-        cfg = types.GenerateVideosConfig(aspect_ratio=aspect, number_of_videos=1)
+        cfg = types.GenerateVideosConfig(aspect_ratio=aspect, number_of_videos=1, duration_seconds=gen_s)
         if reference_images:  # keep the channel character consistent (Veo 3.1 "ingredients")
             cfg.reference_images = [
                 types.VideoGenerationReferenceImage(

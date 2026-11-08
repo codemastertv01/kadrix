@@ -25,6 +25,8 @@ def dna_brief(dna: dict[str, Any]) -> dict[str, Any]:
 
 def slot_context(cfg: ChannelConfig, slot: PublishSlot) -> dict[str, Any]:
     target = cfg.short_target_s if slot.format == "short" else cfg.long_target_s
+    if slot.format == "short" and cfg.scene_plan:
+        target = int(round(sum(cfg.scene_plan)))
     lang = cfg.language
     return {
         "language_rule": f"ALL spoken and written text must be in language '{lang}' "
@@ -43,6 +45,7 @@ def slot_context(cfg: ChannelConfig, slot: PublishSlot) -> dict[str, Any]:
                 "visual_mode",
                 "voiceover",
                 "captions",
+                "character_voice",
             }
         ),
         "dna": dna_brief(cfg.dna),
@@ -52,5 +55,6 @@ def slot_context(cfg: ChannelConfig, slot: PublishSlot) -> dict[str, Any]:
             "target_s": target,
             "aspect": "9:16" if slot.format == "short" else "16:9",
             "publish_at_tashkent": fmt_local(slot.publish_at),
+            "scene_plan": cfg.scene_plan if slot.format == "short" else [],
         },
     }

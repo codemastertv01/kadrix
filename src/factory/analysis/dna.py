@@ -312,8 +312,39 @@ def start_background(cid: str, notify: bool = True) -> None:
                     mode=cfg.visual_mode,
                     voice="on" if cfg.voiceover else "off",
                 )
+                if (dna.get("character") or {}).get("present"):
+                    ask_character(cid)
         except Exception as e:  # noqa: BLE001
             log.exception("DNA %s", cid)
             kv_set(f"dna_status:{cid}", "error: " + str(e)[:200])
 
     threading.Thread(target=run, name=f"dna-{cid}", daemon=True).start()
+
+
+def ask_character(cid: str) -> None:
+    """Ask the owner for an official character image and the character's voice (bot keeps listening)."""
+    from factory.db import kv_set
+    from factory.notify.events import notify_event
+    from factory.users import owner_chat
+
+    chat = owner_chat(cid)
+    kv_set(f"await_ref:{chat}", cid)
+    kv_set(f"await_voice:{chat}", cid)
+    kv_set(f"refcount:{cid}", "0")
+    notify_event(cid, "ask_character", f"channel/{cid}/settings")
+
+
+def save_owner_ref(cid: str, src: Path) -> int:
+    """Owner-supplied character image(s) replace the auto-picked frames; up to 3. Returns its number."""
+    from factory.db import kv_get, kv_set
+
+    n = int(kv_get(f"refcount:{cid}") or 0) + 1
+    rd = ref_dir(cid)
+    if n == 1 and rd.exists():
+        shutil.rmtree(rd)
+    rd.mkdir(parents=True, exist_ok=True)
+    n = min(n, 3)
+    ffmpeg.run(["-i", str(src), "-vf", "scale='min(1280,iw)':-2", "-q:v", "3", str(rd / f"ref_{n}.jpg")])
+    src.unlink(missing_ok=True)
+    kv_set(f"refcount:{cid}", str(n))
+    return n

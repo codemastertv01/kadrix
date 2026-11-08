@@ -152,3 +152,60 @@ def test_flow_lead_time():
 
 def test_ref_images_empty_without_dna():
     assert dna.ref_images("nope") == [] and isinstance(dna.ref_dir("x"), Path)
+
+
+def test_scene_plan_and_veo_buckets():
+    from factory.content.storyboard import apply_plan
+    from factory.media.veo import clip_seconds, estimate_cost
+
+    sb = {"scenes": [{"n": i, "duration_s": 6, "visual_prompt": "x", "voiceover": ""} for i in range(1, 9)]}
+    out = apply_plan(sb, [4, 4, 5, 5, 5, 7])
+    assert [s["duration_s"] for s in out["scenes"]] == [4, 4, 5, 5, 5, 7]
+    assert [clip_seconds(d) for d in (4, 5, 7, 8)] == [4, 6, 8, 8]
+    assert estimate_cost([4, 4, 5, 5, 5, 7]) == round(34 * 0.10, 2)
+
+
+def test_audio_direction_and_character_speech():
+    from factory.content.storyboard import add_audio_direction
+
+    sb = {
+        "scenes": [
+            {"kind": "veo", "visual_prompt": "a.", "voiceover": ""},
+            {"kind": "veo", "visual_prompt": "b.", "voiceover": "Let's cook!"},
+            {"kind": "motion", "visual_prompt": "c.", "voiceover": "x"},
+        ]
+    }
+    add_audio_direction(sb, {"audio": {"sfx": "sizzling pan"}}, "soft cheerful female voice")
+    a, b, c = sb["scenes"]
+    assert "sizzling pan; no speech" in a["visual_prompt"]
+    assert 'says "Let\'s cook!"' in b["visual_prompt"] and b["veo_speech"] is True
+    assert c["visual_prompt"] == "c."
+
+
+def test_bot_saves_character_voice_and_image(monkeypatch):
+    from factory import bot
+    from factory.db import kv_set
+    from factory.users import get_or_create
+
+    sent = []
+    monkeypatch.setattr(bot, "_send", lambda chat, text, buttons=None: sent.append(text))
+    user, _ = get_or_create({"id": 777, "first_name": "Ega"})
+    kv_set("await_voice:777", "moribitefood")
+    assert bot._character_reply(user, {"chat": {"id": 777}}, "soft cheerful young female voice")
+    assert load_config("moribitefood").character_voice == "soft cheerful young female voice"
+    kv_set("await_voice:777", "moribitefood")
+    bot._character_reply(user, {"chat": {"id": 777}}, "gapirmaydi")
+    assert load_config("moribitefood").character_voice == ""
+
+    kv_set("await_ref:777", "moribitefood")
+    kv_set("refcount:moribitefood", "0")
+
+    def fake_dl(self, file_id, out):
+        out.write_bytes(b"img")
+        return out
+
+    monkeypatch.setattr(bot.TelegramClient, "download_file", fake_dl)
+    monkeypatch.setattr(dna.ffmpeg, "run", lambda args, timeout=1800: Path(args[-1]).write_bytes(b"jpg"))
+    msg = {"chat": {"id": 777}, "photo": [{"file_id": "small"}, {"file_id": "big12345678"}]}
+    assert bot._character_reply(user, msg, "")
+    assert [p.name for p in dna.ref_images("moribitefood")] == ["ref_1.jpg"]

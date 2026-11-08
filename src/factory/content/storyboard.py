@@ -22,6 +22,7 @@ def make_storyboard(
     if economy:
         rules += " ECONOMY MODE: all scenes kind=image (no Veo)."
     dna = ctx.get("dna") or {}
+    plan = ctx["slot"].get("scene_plan") or []
     if mode in ("veo", "flow") and fmt == "short":
         rules = "Short 9:16: every scene kind=veo, each scene <= 8 s."
     if dna.get("character"):
@@ -29,6 +30,18 @@ def make_storyboard(
             " CHANNEL CHARACTER: the recurring character (dna.character.prompt) appears in most scenes; "
             "describe only action, framing and props in visual_prompt — the character description and "
             "style suffix are added automatically, do not paraphrase them."
+        )
+    if plan:
+        rules += f" EXACT RHYTHM: exactly {len(plan)} scenes with durations {plan} seconds, in this order."
+    if fmt == "short":
+        rules += (
+            " RETENTION (Shorts are judged on the first 2 seconds and on rewatches): scene 1 is the HOOK — "
+            "open mid-action on the most satisfying or surprising moment of the payoff (the ooze, the "
+            "sizzle, the reveal), never a greeting, logo, empty set-up or still ingredients. Every next "
+            "scene shows a new visible change and cuts on motion; build curiosity toward the result. "
+            "The last scene "
+            "is the payoff hero shot and ends on a frame that visually matches scene 1 so the Short loops "
+            "seamlessly. No fades to black, no outro."
         )
     if not ctx["channel"].get("voiceover", True):
         rules += " NO NARRATION: voiceover must be an empty string in every scene; tell the story visually."
@@ -51,9 +64,44 @@ def make_storyboard(
         context=dict(ctx, script=script),
         fake=lambda: _fake(ctx, script, economy),
     )
+    voice = ctx["channel"].get("character_voice", "")
     res = normalize(res, fmt, economy, mode, dna=dna, voiceover=ctx["channel"].get("voiceover", True))
+    if mode in ("veo", "flow"):
+        add_audio_direction(res, dna, voice)
+    if plan:
+        res = apply_plan(res, plan)
     (out_dir / "storyboard.json").write_text(json.dumps(res, ensure_ascii=False, indent=2), "utf-8")
     return res
+
+
+def add_audio_direction(sb: dict[str, Any], dna: dict[str, Any], character_voice: str = "") -> dict[str, Any]:
+    """Veo/Flow generate sound with the picture: say what to hear. A scene line becomes the character's own
+    speech when the owner described the voice (TTS is then skipped for that scene)."""
+    au = (dna or {}).get("audio") or {}
+    sfx = au.get("sfx") or "natural close-up sound effects of the action"
+    for sc in sb["scenes"]:
+        if sc.get("kind") not in ("veo", "flow"):
+            continue
+        line = (sc.get("voiceover") or "").strip()
+        if line and character_voice:
+            sc["visual_prompt"] += (
+                f' Audio: the character says "{line}" in a {character_voice}; {sfx}; no music.'
+            )
+            sc["veo_speech"] = True
+        else:
+            sc["visual_prompt"] += f" Audio: {sfx}; no speech, no music, no on-screen text."
+    return sb
+
+
+def apply_plan(sb: dict[str, Any], plan: list[float]) -> dict[str, Any]:
+    """Force the owner's rhythm: scene i gets plan[i] seconds; extra scenes are dropped."""
+    scenes = sb["scenes"][: len(plan)]
+    while len(scenes) < len(plan) and scenes:  # too few scenes: repeat the payoff angle
+        scenes.append(dict(scenes[-1], n=len(scenes) + 1))
+    for i, (sc, d) in enumerate(zip(scenes, plan, strict=False), 1):
+        sc["n"], sc["duration_s"] = i, float(d)
+    sb["scenes"] = scenes
+    return sb
 
 
 def compose_prompt(scene_prompt: str, dna: dict[str, Any] | None) -> str:

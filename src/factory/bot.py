@@ -1,5 +1,6 @@
 """Telegram bot: registration, language, approvals, admin actions. Long-polls inside the panel process."""
 
+import html
 import logging
 import threading
 import time
@@ -83,10 +84,51 @@ def handle_message(msg: dict[str, Any]) -> None:
 
         if handle_clip_message(user, msg):
             return
+        if _character_reply(user, msg, text):
+            return
     if text.startswith("/lang"):
         _send(user.telegram_id, t("bot_choose_lang", user.language), _lang_buttons())
         return
     _welcome(user)
+
+
+def _character_reply(user, msg: dict[str, Any], text: str) -> bool:
+    """After the channel study the bot asks for a character image and voice; store the answers."""
+    from factory.analysis import dna
+    from factory.channel_config import load_config, save_config
+
+    chat = str(msg["chat"]["id"])
+    photo = (msg.get("photo") or [None])[-1] or (
+        msg.get("document") if (msg.get("document") or {}).get("mime_type", "").startswith("image/") else None
+    )
+    cid = kv_get(f"await_ref:{chat}")
+    if photo and cid:
+        tmp = dna.work_dir(cid) / f"_owner_ref_{photo['file_id'][-10:]}"
+        try:
+            TelegramClient(chat_id=chat).download_file(photo["file_id"], tmp)
+            n = dna.save_owner_ref(cid, tmp)
+        except Exception as e:  # noqa: BLE001
+            log.warning("ref rasm saqlanmadi: %s", e)
+            return False
+        _send(chat, t("n_ref_saved", user.language, n=n))
+        return True
+    cid = kv_get(f"await_voice:{chat}")
+    if cid and text and not text.startswith("/"):
+        cfg = load_config(cid)
+        silent = text.strip().lower().strip(".!") in (
+            "gapirmaydi",
+            "silent",
+            "не говорит",
+            "yo'q",
+            "нет",
+            "no",
+        )
+        cfg.character_voice = "" if silent else text[:200]
+        save_config(cfg)
+        kv_set(f"await_voice:{chat}", "")
+        _send(chat, t("n_voice_saved", user.language, voice=html.escape(cfg.character_voice or text[:40])))
+        return True
+    return False
 
 
 def _welcome(user) -> None:

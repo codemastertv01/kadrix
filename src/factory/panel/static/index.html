@@ -516,8 +516,26 @@ function DnaCard(cid, cfg) {
       <p class="small muted" style="margin:10px 0 0">${esc(t("dna_when", { d: (dna.analyzed_at || "").slice(0, 10) }))}</p>`;
   };
   draw(d, null);
+  const extra = $(`<div style="margin-top:14px">
+    <label class="f" style="margin-top:0">${esc(t("char_refs"))}</label>
+    <div class="refs" id="refs"></div>
+    <label class="btn sm" style="margin-top:8px;cursor:pointer">${ic("plus")}${esc(t("char_refs_add"))}<input type="file" accept="image/*" hidden></label>
+    <div class="hint">${esc(t("char_refs_hint"))}</div>
+    <div class="hint" id="veocost"></div></div>`);
+  card.append(extra);
+  const refUp = extra.querySelector("input");
+  refUp.onchange = () => {
+    const f = refUp.files[0]; if (!f) return;
+    busy(refUp.parentElement, async () => {
+      const r = await fetch(`/api/channels/${cid}/refs`, { method: "PUT", body: f, headers: { "X-Telegram-Init-Data": tg?.initData || "", "X-Panel-Key": KEY } });
+      if (!r.ok) throw new Error(T.invalid || "invalid");
+      toast(t("saved")); poll();
+    });
+  };
   const poll = async () => {
     const r = await api(`/api/channels/${cid}/dna`); draw(r.dna, r.status);
+    extra.querySelector("#refs").innerHTML = (r.refs || []).map((u) => `<img src="${esc(u)}" alt="">`).join("");
+    extra.querySelector("#veocost").textContent = t("veo_cost", { c: r.veo_cost_short });
     if (r.status === "running") setTimeout(() => card.isConnected && poll(), 6000);
     else if (r.status === "done" && (r.dna || {}).analyzed_at !== d.analyzed_at) replace(Channel, cid, "settings");
   };
@@ -611,6 +629,9 @@ async function SettingsTab(body, cid, cfg) {
     <label class="f">${esc(t("audience"))}</label><input id="aud">
     <label class="f">${esc(t("visual_mode"))}</label><select id="vm"><option value="motion">${esc(t("vm_motion"))}</option><option value="veo">${esc(t("vm_veo"))}</option><option value="image">${esc(t("vm_image"))}</option><option value="flow">${esc(t("vm_flow"))}</option></select>
     <div class="hint" id="vmhint" hidden>${esc(t("vm_veo_hint"))}</div>
+    <label class="f" for="plan">${esc(t("scene_plan"))}</label><input id="plan" inputmode="decimal" placeholder="4, 4, 5, 5, 5, 7">
+    <div class="hint">${esc(t("scene_plan_hint"))}</div>
+    <label class="f" for="cvoice">${esc(t("char_voice"))}</label><input id="cvoice" maxlength="200" placeholder="${esc(t("char_voice_ph"))}">
     <label class="switchrow" style="margin-top:12px;cursor:pointer"><input type="checkbox" id="vo" style="width:20px;height:20px"><span class="grow">${esc(t("voiceover_on"))}</span></label>
     <label class="switchrow" style="cursor:pointer"><input type="checkbox" id="capt" style="width:20px;height:20px"><span class="grow">${esc(t("captions_on"))}</span></label>
     <div class="row"><div class="grow"><label class="f">${esc(t("short_len"))}</label><input id="st" type="number" min="10" max="180" inputmode="numeric"></div>
@@ -661,6 +682,7 @@ async function SettingsTab(body, cid, cfg) {
     <button class="btn primary block" id="save" style="margin-top:16px">${ic("check")}${esc(t("save"))}</button></div>`);
   const $f = (id) => f.querySelector("#" + id);
   $f("vo").checked = cfg.voiceover !== false; $f("capt").checked = cfg.captions !== false;
+  $f("plan").value = (cfg.scene_plan || []).join(", "); $f("cvoice").value = cfg.character_voice || "";
   const vmHint = () => { $f("vmhint").hidden = $f("vm").value !== "veo"; };
   $f("vm").addEventListener("change", vmHint);
   $f("name").value = cfg.name; $f("niche").value = cfg.niche; $f("style").value = cfg.style; $f("aud").value = cfg.audience;
@@ -701,7 +723,8 @@ async function SettingsTab(body, cid, cfg) {
     const lang = $f("lang").value;
     const data = { name: $f("name").value, niche: $f("niche").value, style: $f("style").value, audience: $f("aud").value, visual_mode: $f("vm").value,
       short_target_s: +$f("st").value, long_target_s: +$f("lt").value, competitors: $f("comp").value.split(",").map((x) => x.trim()).filter(Boolean),
-      voiceover: $f("vo").checked, captions: $f("capt").checked,
+      voiceover: $f("vo").checked, captions: $f("capt").checked, character_voice: $f("cvoice").value.trim(),
+      scene_plan: $f("plan").value.split(/[ ,;]+/).map(Number).filter((x) => x >= 2 && x <= 8),
       language: lang, voice: $f("voice").value, voice_rate: $f("rate").value, category_id: $f("cat").value,
       seo_languages: [...seo].filter((c) => c !== lang), editor: $f("ed").value,
       montaj: { subs: $f("msubs").value, pack: $f("mpack").value, look: $f("mlook").value, transitions: $f("mtr").value,

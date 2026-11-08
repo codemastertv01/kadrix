@@ -348,6 +348,27 @@ _D: dict[str, tuple[str, str, str]] = {
         "🧬 <b>{name}</b>: я изучил канал.\n{summary}\n\nНастройки подстроены: визуал — {mode}, закадровый голос — {voice}. Можно изменить в панели.",
         "🧬 <b>{name}</b>: I studied the channel.\n{summary}\n\nSettings adjusted: visuals — {mode}, narration — {voice}. You can change them in the panel.",
     ),
+    "n_ask_character": (
+        "🎭 <b>{name}</b>: qahramonni aniq takrorlashim uchun ikki narsa kerak:\n"
+        "1) Qahramonning <b>rasmini</b> yuboring (old tomondan, yaxshi sifatli; 3 tagacha). Yubormasangiz, videolaringizdan olingan kadrlar ishlatiladi.\n"
+        "2) Qahramon <b>ovozini</b> bir jumlada yozing (masalan: «yumshoq, quvnoq yosh ayol ovozi, inglizcha»). Gapirmasa — «gapirmaydi» deb yozing.",
+        "🎭 <b>{name}</b>: чтобы точно повторять персонажа, нужно два ответа:\n"
+        "1) Пришлите <b>изображение</b> персонажа (анфас, хорошего качества; до 3). Если не пришлёте — возьму кадры из ваших видео.\n"
+        "2) Опишите <b>голос</b> персонажа одной фразой (например: «мягкий весёлый молодой женский голос, английский»). Если не говорит — напишите «не говорит».",
+        "🎭 <b>{name}</b>: to reproduce the character exactly I need two answers:\n"
+        "1) Send the character's <b>image</b> (front-facing, good quality; up to 3). Otherwise I'll use frames from your videos.\n"
+        "2) Describe the character's <b>voice</b> in one sentence (e.g. “soft cheerful young female voice, English”). If silent, write “silent”.",
+    ),
+    "n_ref_saved": (
+        "✅ Qahramon rasmi {n} saqlandi. Yana yuborishingiz yoki ovozini yozishingiz mumkin.",
+        "✅ Изображение персонажа {n} сохранено. Можете прислать ещё или описать голос.",
+        "✅ Character image {n} saved. Send more or describe the voice.",
+    ),
+    "n_voice_saved": (
+        "✅ Qahramon ovozi saqlandi: «{voice}».",
+        "✅ Голос персонажа сохранён: «{voice}».",
+        "✅ Character voice saved: “{voice}”.",
+    ),
     "n_late": (
         "⏰ {name}: video vaqtida tayyor bo'lmadi ({when}), o'tkazildi.",
         "⏰ {name}: видео не успело к сроку ({when}), пропущено.",
@@ -472,6 +493,34 @@ _D: dict[str, tuple[str, str, str]] = {
     ),
     "voiceover_on": ("Hikoya ovozi (diktor)", "Закадровый голос", "Narration (voice-over)"),
     "captions_on": ("Ekrandagi subtitr", "Субтитры на экране", "On-screen captions"),
+    "scene_plan": (
+        "Short ritmi (sahna soniyalari)",
+        "Ритм Shorts (секунды сцен)",
+        "Short rhythm (scene seconds)",
+    ),
+    "scene_plan_hint": (
+        "Masalan 4,4,5,5,5,7 — 1-sahna hook (eng qisqa), oxirgisi natija. Bo'sh — agent o'zi tanlaydi.",
+        "Например 4,4,5,5,5,7 — 1-я сцена хук (самая короткая), последняя — результат. Пусто — агент решает сам.",
+        "e.g. 4,4,5,5,5,7 — scene 1 is the hook (shortest), the last one is the payoff. Empty — the agent decides.",
+    ),
+    "char_voice": ("Qahramon ovozi", "Голос персонажа", "Character voice"),
+    "char_voice_ph": (
+        "Masalan: yumshoq, quvnoq yosh ayol ovozi, inglizcha",
+        "Например: мягкий весёлый женский голос, английский",
+        "e.g. soft cheerful young female voice, English",
+    ),
+    "char_refs": ("Qahramon rasmlari", "Изображения персонажа", "Character images"),
+    "char_refs_add": ("Rasm yuklash", "Загрузить изображение", "Upload image"),
+    "char_refs_hint": (
+        "Old tomondan, yaxshi sifatli rasm (3 tagacha). Birinchi yuklangan rasm avtomatik kadrlarni almashtiradi.",
+        "Анфас, хорошего качества (до 3). Первое загруженное изображение заменит автоматические кадры.",
+        "Front-facing, good quality (up to 3). The first upload replaces the auto-picked frames.",
+    ),
+    "veo_cost": (
+        "Avtomatik Veo: 1 ta Short ≈ ${c} (oylik limit va billing kerak).",
+        "Автоматический Veo: 1 Short ≈ ${c} (нужны месячный лимит и биллинг).",
+        "Automatic Veo: one Short ≈ ${c} (needs a monthly cap and billing).",
+    ),
     "dna_title": ("Kanal DNK", "ДНК канала", "Channel DNA"),
     "dna_none": (
         "Kanal hali o'rganilmagan. Agent videolaringizni ko'rib, qahramon, uslub, ovoz va formatni o'rganadi.",

@@ -450,6 +450,8 @@ CLIENT_FIELDS = {
     "montaj",
     "voiceover",
     "captions",
+    "scene_plan",
+    "character_voice",
 }
 
 PREVIEW_TEXT = {
@@ -626,8 +628,46 @@ def dna_start(cid: str, user: User = Depends(active_user)) -> dict[str, Any]:
 
 @app.get("/api/channels/{cid}/dna")
 def dna_get(cid: str, user: User = Depends(active_user)) -> dict[str, Any]:
+    from factory.analysis.dna import ref_images
+    from factory.media.veo import estimate_cost
+
     cfg = _need_channel(user, cid)
-    return {"status": kv_get(f"dna_status:{cid}") or ("done" if cfg.dna else "none"), "dna": cfg.dna}
+    refs = [f"/media/ref/{cid}/{r.name}?{sign_media(f'ref/{cid}/{r.name}')}" for r in ref_images(cid)]
+    plan = cfg.scene_plan or [8.0] * max(1, round(cfg.short_target_s / 8))
+    return {
+        "status": kv_get(f"dna_status:{cid}") or ("done" if cfg.dna else "none"),
+        "dna": cfg.dna,
+        "refs": refs,
+        "veo_cost_short": estimate_cost(plan),
+    }
+
+
+@app.put("/api/channels/{cid}/refs")
+async def ref_upload(cid: str, request: Request, user: User = Depends(active_user)) -> dict[str, Any]:
+    """Owner's character image (raw body). First upload replaces the auto-picked frames; max 3."""
+    from factory.analysis.dna import save_owner_ref, work_dir
+
+    _need_channel(user, cid)
+    body = await request.body()
+    if not 1000 < len(body) < 15 * 1024 * 1024:
+        raise HTTPException(422, "invalid")
+    tmp = work_dir(cid) / "_panel_ref"
+    tmp.write_bytes(body)
+    try:
+        n = save_owner_ref(cid, tmp)
+    except Exception:  # noqa: BLE001
+        raise HTTPException(422, "invalid") from None
+    return {"ok": True, "n": n}
+
+
+@app.post("/api/channels/{cid}/refs/reset")
+def ref_reset(cid: str, user: User = Depends(active_user)) -> dict[str, bool]:
+    """Start a new set of owner images (next upload replaces all)."""
+    from factory.db import kv_set
+
+    _need_channel(user, cid)
+    kv_set(f"refcount:{cid}", "0")
+    return {"ok": True}
 
 
 class Decision(BaseModel):

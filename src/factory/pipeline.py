@@ -211,7 +211,7 @@ class Production:
         parts, words, t = [], [], 0.0
         for sc in self.storyboard()["scenes"]:
             dur = float(sc["duration_s"])
-            if not self.cfg.voiceover or not sc["voiceover"].strip():
+            if not self.cfg.voiceover or not sc["voiceover"].strip() or sc.get("veo_speech"):
                 wav = work / f"vo_{sc['n']:02d}.wav"
                 audio.silence(dur, wav)
                 parts.append(wav)
