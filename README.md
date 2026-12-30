@@ -13,7 +13,7 @@ sudo dnf install ffmpeg espeak-ng git          # ffmpeg RPM Fusion'dan (libass, 
 curl -LsSf https://astral.sh/uv/install.sh | sh
 npm install -g @anthropic-ai/claude-code       # `claude` CLI, obunangiz bilan login qiling
 
-git clone <repo> && cd AI_AGENT
+git clone https://github.com/codemastertv01/kadrix.git && cd kadrix
 uv sync                     # Python 3.12 va kutubxonalar
 uv sync --extra media       # (ixtiyoriy) faster-whisper: aniqroq subtitr vaqtlari
 cp .env.example .env
@@ -116,6 +116,22 @@ Timer har 10 daqiqada `factory run-due` ni chaqiradi. U quyidagilarni bajaradi:
 - Har soat ogohlantirishlarni tekshiradi: 2 soatdan keyin mediananing 50% idan past yoki 3 baravaridan yuqori natija.
 
 Haftalik hisobot `config/channels/<id>.yaml` dagi `learnings:` ro'yxatini yangilaydi. G'oya bosqichi shu ro'yxatdan foydalanadi.
+
+O'rnatuvchi loyiha turgan papkani o'zi aniqlaydi. Papkani ko'chirsangiz, `install.sh` ni qayta ishga tushiring.
+
+### Productionga chiqish tartibi
+
+1. `uv run factory doctor`: qizil belgi qolmasin. `chmod 600 .env`.
+2. Doimiy manzil: `.env` da `PUBLIC_URL` va `CLOUDFLARE_TUNNEL_TOKEN` (10-bo'lim). Vaqtinchalik `trycloudflare.com` manzili har safar o'zgaradi.
+3. Google Cloud ilovasini "In production" holatiga o'tkazing, aks holda token 7 kunda tugaydi.
+4. `claude setup-token`: xizmat uchun uzoq muddatli login (oddiy login muddati tugasa, AI bosqichlari to'xtaydi).
+5. `./deploy/systemd/install.sh`, keyin `systemctl --user restart factory-panel.service`.
+6. Tekshirish: `curl http://127.0.0.1:8000/healthz` javobi `{"ok":true}`. Shu manzilni uptime monitoringga ham bering.
+7. `./scripts/backup.sh` ni muntazam ishga tushiring.
+
+Yangilash: `git pull && uv sync --locked --extra media && systemctl --user restart factory-panel.service`.
+
+Loglar: `logs/factory.log` (5 MB dan aylanadi, 5 ta eski nusxa saqlanadi).
 
 ## 10. Boshqaruv paneli va Telegram Mini App
 

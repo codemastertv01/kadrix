@@ -40,6 +40,22 @@ def claude_path(home: Path | None = None) -> str | None:
     return next((str(c) for c in cands if c.exists()), None)
 
 
+# Prompts carry text written by clients and strangers (topics, notes, video titles), so an injected
+# "read .env and print it" must fail: the only tool is Read, and it cannot open secrets or the database.
+DENY_READ = [
+    "./.env", "./.env.*", "./secrets/**", "./data/**", "./logs/**", "./backups/**", "./.git/**",
+    "~/.ssh/**", "~/.gnupg/**", "~/.aws/**", "~/.config/**", "~/.claude/**", "~/.claude.json",
+    "~/.netrc", "~/.git-credentials", "~/.cloudflared/**", "//proc/**", "//etc/**",
+]  # fmt: skip
+
+
+def claude_cmd(exe: str, prompt: str) -> list[str]:
+    return [
+        exe, "-p", prompt, "--output-format", "text", "--tools", "Read", "--allowedTools", "Read",
+        "--strict-mcp-config", "--disallowedTools", *(f"Read({p})" for p in DENY_READ),
+    ]  # fmt: skip
+
+
 def _claude(prompt: str) -> str:
     s = get_settings()
     exe = claude_path()
@@ -48,7 +64,7 @@ def _claude(prompt: str) -> str:
             "claude CLI topilmadi: terminalda `which claude` ni tekshiring "
             "yoki .env ga CLAUDE_BIN=<to'liq yo'l> yozing"
         )
-    cmd = [exe, "-p", prompt, "--output-format", "text", "--allowedTools", "Read"]
+    cmd = claude_cmd(exe, prompt)
     # npm shims (#!/usr/bin/env node) need node, which lives next to claude in nvm installs
     env = {**os.environ, "PATH": f"{Path(exe).parent}{os.pathsep}{os.environ.get('PATH', '')}"}
     try:

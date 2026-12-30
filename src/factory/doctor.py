@@ -4,6 +4,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+from factory.content.llm import claude_path
 from factory.settings import Settings
 
 REQUIRED_KEYS = ["fernet_key"]
@@ -35,7 +36,7 @@ def run_checks(settings: Settings) -> list[Check]:
     checks = [
         Check("python 3.12", py_ok, detail=sys.version.split()[0]),
         _ffmpeg_check(),
-        Check("claude CLI", shutil.which("claude") is not None),
+        Check("claude CLI", claude_path() is not None),
         Check("TTS (piper/espeak-ng)", bool(tts), required=False, detail=tts or "ovozsiz bo'ladi"),
         Check(
             "faster-whisper",

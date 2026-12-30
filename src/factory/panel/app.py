@@ -19,6 +19,7 @@ from factory import budget
 from factory.channel_config import ChannelConfig, config_path, load_config, save_config
 from factory.db import Channel, PublishSlot, User, kv_get, kv_set, session
 from factory.panel.auth import resolve_user, sign_media, user_from_token, verify_media
+from factory.panel.security import SecurityHeaders, read_body
 from factory.settings import get_settings
 from factory.timeutil import fmt_local, utcnow
 from factory.users import (
@@ -41,7 +42,8 @@ log = logging.getLogger("factory")
 STATIC = Path(__file__).parent / "static"
 MEDIA_FILES = {"final.mp4", "thumbnail.jpg", "thumbnail_B.jpg", "thumbnail_C.jpg"}
 
-app = FastAPI(title="Kadrix", docs_url=None, redoc_url=None)
+app = FastAPI(title="Kadrix", docs_url=None, redoc_url=None, openapi_url=None)
+app.add_middleware(SecurityHeaders)
 _jobs: dict[str, dict[str, Any]] = {}
 _jobs_lock = threading.Lock()
 
@@ -174,6 +176,14 @@ def _user_dict(u: User) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------- pages
+@app.get("/healthz")
+def healthz() -> dict[str, bool]:
+    """Uptime check: the process answers and the database can be read (500 otherwise)."""
+    with session() as s:
+        s.exec(select(func.count()).select_from(Channel)).one()
+    return {"ok": True}
+
+
 SITE_LANGS = ("uz", "ru", "en")
 
 
@@ -356,7 +366,7 @@ def content_create_retry(sid: str, user: User = Depends(active_user)) -> dict[st
 
 
 @app.get("/api/montaj/launch")
-def montaj_launch(user: User = Depends(active_user)) -> dict[str, Any]:
+def montaj_launch(user: User = Depends(admin_user)) -> dict[str, Any]:
     """Start the Montaj Pro editor (vendored in ./montaj); it is served through the panel at /montaj/."""
     from factory.studio import montaj_app
 
@@ -1073,8 +1083,8 @@ async def character_image(cid: str, chid: str, request: Request, user: User = De
     from factory import characters
 
     _need_channel(user, cid)
-    body = await request.body()
-    if not 1000 < len(body) < 15 * 1024 * 1024:
+    body = await read_body(request, 15 * 1024 * 1024)
+    if len(body) <= 1000:
         raise HTTPException(422, "invalid")
     tmp = characters.root(cid) / f"_up_{chid}"
     tmp.parent.mkdir(parents=True, exist_ok=True)
@@ -1115,8 +1125,8 @@ async def character_voice(
     from factory import characters
 
     _need_channel(user, cid)
-    body = await request.body()
-    if not 1000 < len(body) < 20 * 1024 * 1024:
+    body = await read_body(request, 20 * 1024 * 1024)
+    if len(body) <= 1000:
         raise HTTPException(422, "invalid")
     tmp = characters.root(cid) / f"_upv_{chid}"
     tmp.parent.mkdir(parents=True, exist_ok=True)
@@ -1163,8 +1173,8 @@ async def ref_upload(cid: str, request: Request, user: User = Depends(active_use
     from factory.analysis.dna import save_owner_ref, work_dir
 
     _need_channel(user, cid)
-    body = await request.body()
-    if not 1000 < len(body) < 15 * 1024 * 1024:
+    body = await read_body(request, 15 * 1024 * 1024)
+    if len(body) <= 1000:
         raise HTTPException(422, "invalid")
     tmp = work_dir(cid) / "_panel_ref"
     tmp.write_bytes(body)
@@ -1274,7 +1284,7 @@ def media_report(cid: str, name: str, exp: int = Query(...), sig: str = Query(..
 
 
 @app.get("/api/jobs")
-def jobs(_: User = Depends(active_user)) -> dict[str, Any]:
+def jobs(_: User = Depends(admin_user)) -> dict[str, Any]:
     return dict(list(_jobs.items())[-20:])
 
 

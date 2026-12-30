@@ -114,6 +114,9 @@ def test_dna_draft_and_owner_image_approves(tmp_path):
 def test_panel_character_endpoints(monkeypatch):
     from fastapi.testclient import TestClient
 
+    # the real study would keep running in a thread and leak into the next tests
+    monkeypatch.setattr("factory.analysis.dna.start_background", lambda cid, notify=True: None)
+
     from factory.settings import get_settings
 
     monkeypatch.setenv("PANEL_KEY", "k")

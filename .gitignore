@@ -1,8 +1,12 @@
 .env
+.env.*
+!.env.example
 data/
 production/
 secrets/
 logs/
+# generated channel analytics (private numbers), stay on this machine
+reports/
 *.token
 *token*.json
 client_secret*.json
@@ -16,3 +20,4 @@ backups/
 /montaj/ishlar/
 /montaj/designs/custom/
 /montaj/.tmp_montaj_*/
+.claude/settings.local.json

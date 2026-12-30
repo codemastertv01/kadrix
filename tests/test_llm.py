@@ -25,3 +25,12 @@ def test_retry_succeeds(monkeypatch):
     replies = iter(["no json", '{"y": 2}'])
     monkeypatch.setattr("factory.content.llm._claude", lambda p: next(replies))
     assert run_skill_json("s", "do", {"type": "object", "required": ["y"]}, fake=dict) == {"y": 2}
+
+
+def test_claude_cannot_read_secrets():
+    from factory.content.llm import claude_cmd
+
+    cmd = claude_cmd("claude", "salom")
+    assert cmd[cmd.index("--tools") + 1] == "Read"
+    denied = cmd[cmd.index("--disallowedTools") + 1 :]
+    assert {"Read(./.env)", "Read(./secrets/**)", "Read(./data/**)"} <= set(denied)

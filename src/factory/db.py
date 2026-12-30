@@ -1,5 +1,6 @@
 """SQLite storage via SQLModel."""
 
+import threading
 import uuid
 from functools import lru_cache
 from pathlib import Path
@@ -94,15 +95,19 @@ class AlertLog(SQLModel, table=True):
     created_at: NaiveDatetime = Field(default_factory=utcnow)
 
 
+_init_lock = threading.Lock()
+
+
 @lru_cache
 def get_engine(url: str | None = None) -> Engine:
     url = url or get_settings().database_url
     if url.startswith("sqlite:///") and not url.startswith("sqlite:///:memory:"):
         Path(url.removeprefix("sqlite:///")).parent.mkdir(parents=True, exist_ok=True)
-    engine = create_engine(url, connect_args={"check_same_thread": False})
-    SQLModel.metadata.create_all(engine)
-    _migrate(engine)
-    _seed(engine)
+    engine = create_engine(url, connect_args={"check_same_thread": False, "timeout": 30})
+    with _init_lock:  # bot, panel and audit threads may all open a brand-new database at once
+        SQLModel.metadata.create_all(engine)
+        _migrate(engine)
+        _seed(engine)
     return engine
 
 

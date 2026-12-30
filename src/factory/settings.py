@@ -75,6 +75,8 @@ class Settings(BaseSettings):
             self.telegram_bot_token,
             self.gemini_api_key,
             self.elevenlabs_api_key,
+            self.panel_key,
+            self.cloudflare_tunnel_token,
         ]
         return [v for v in vals if v]
 

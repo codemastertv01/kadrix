@@ -350,3 +350,33 @@ def test_announce_panel_replaces_old_buttons_message(client, monkeypatch):
     assert calls[0] == ("deleteMessage", {"chat_id": "111", "message_id": 5})
     assert calls[1][1][0][1][1] == "https://new-host.trycloudflare.com/studio"
     assert kv_get("panel_msg:111") == "77"
+
+
+def test_public_hardening(client):
+    r = client.get("/healthz")
+    assert r.status_code == 200 and r.json() == {"ok": True}
+    assert r.headers["x-content-type-options"] == "nosniff"
+    assert "web.telegram.org" in r.headers["content-security-policy"]
+    assert client.get("/openapi.json").status_code == 404
+
+
+def test_shared_tools_are_admin_only(client, monkeypatch):
+    from factory.studio import montaj_app
+    from factory.users import find_by_telegram, update_user
+
+    monkeypatch.setattr("factory.bot._send", lambda *a, **k: None)
+    client.get("/api/me", headers=tg(555))
+    uid = find_by_telegram("555").id
+    update_user(uid, status="active")
+    assert client.get("/api/montaj/launch", headers=tg(555)).status_code == 403
+    assert client.get("/api/jobs", headers=tg(555)).status_code == 403
+    assert not montaj_app.check_token(montaj_app.make_token(uid, 600))
+    client.get("/api/me", headers=tg(777))
+    assert montaj_app.check_token(montaj_app.make_token(find_by_telegram("777").id, 600))
+
+
+def test_image_upload_is_bounded(client, monkeypatch):
+    monkeypatch.setattr("factory.panel.app._need_channel", lambda *a: None)
+    big = b"x" * (15 * 1024 * 1024 + 1)
+    r = client.put("/api/channels/moribitefood/refs", content=big, headers={"X-Panel-Key": "localkey"})
+    assert r.status_code == 413

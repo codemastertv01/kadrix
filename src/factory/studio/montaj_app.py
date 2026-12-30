@@ -18,6 +18,7 @@ from fastapi.responses import Response, StreamingResponse
 
 from factory.media.montaj_pro import home
 from factory.panel.auth import sign_media, verify_media
+from factory.users import get_user
 
 COOKIE = "kx_montaj"
 _lock = threading.Lock()
@@ -71,9 +72,12 @@ def make_token(user_id: int, ttl_s: int) -> str:
 def check_token(token: str | None) -> bool:
     try:
         uid, exp, sig = (token or "").split(".")
-        return verify_media(f"montaj:{int(uid)}", int(exp), sig)
-    except ValueError:
+        if not verify_media(f"montaj:{int(uid)}", int(exp), sig):
+            return False
+        user = get_user(int(uid))
+    except (ValueError, KeyError):
         return False
+    return user.role == "admin" and user.status == "active"  # Montaj Pro has one shared project list
 
 
 # ---------------------------------------------------------------- reverse proxy
