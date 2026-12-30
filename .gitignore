@@ -12,3 +12,7 @@ __pycache__/
 .ruff_cache/
 *.egg-info/
 backups/
+# Montaj Pro (vendored editor): personal projects, renders and app-saved designs
+/montaj/ishlar/
+/montaj/designs/custom/
+/montaj/.tmp_montaj_*/

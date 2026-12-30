@@ -108,6 +108,70 @@ def run_scheduled_reports(channel_ids: list[str]) -> list[str]:
     return done
 
 
+AUDIT_HOUR = 8  # Tashkent: a fresh audit is waiting when the owner starts the day
+
+
+def run_daily_audits(channel_ids: list[str], now_local: datetime | None = None) -> list[str]:
+    """Once per day per channel: new audit (.json + .md) and a short Telegram summary with a panel link.
+    A failed audit is retried once on the next tick, then waits for tomorrow."""
+    from factory.analysis.audit import run_audit, summary
+    from factory.notify.events import notify_event
+
+    now_local = now_local or datetime.now(TASHKENT)
+    if now_local.hour < AUDIT_HOUR:
+        return []
+    done = []
+    for cid in channel_ids:
+        key = f"audit:{cid}:{now_local.date()}"
+        state = kv_get(key)
+        if state in ("1", "failed2", "running"):  # running: the panel loop or run-due is on it
+            continue
+        kv_set(key, "running")
+        try:
+            _, md = run_audit(cid)
+        except Exception as e:  # noqa: BLE001
+            log.warning("daily audit %s: %s", cid, e)
+            kv_set(key, "failed2" if state == "failed1" else "failed1")
+            if state == "failed1":
+                alert_once(f"auditfail:{key}", f"⚠️ Kunlik audit tayyorlanmadi ({cid}): {e}")
+            continue
+        kv_set(key, "1")
+        done.append(key)
+        info = summary(cid, md.stem.removeprefix("audit-")) or {}
+        d = info.get("delta")
+        notify_event(
+            cid,
+            "audit_ready",
+            f"report/{cid}/{md.name}",
+            score=info.get("score", "—"),
+            delta=("" if d is None else f" ({'+' if d > 0 else ''}{d})"),
+            views=f"{info.get('views_28d', 0):,}".replace(",", " "),
+            subs=info.get("subscribers", 0),
+            issues="\n".join(f"• {html.escape(x)}" for x in info.get("findings", [])) or "—",
+        )
+    return done
+
+
+def start_audit_loop(every_s: int = 600) -> None:
+    """Panel process: check every 10 minutes whether today's audits are due (read-only, no uploads)."""
+    import threading
+    import time
+
+    def loop() -> None:
+        from factory.channels import list_channels
+
+        while True:
+            try:
+                ids = [c.id for c in list_channels()]
+                if ids:
+                    run_daily_audits(ids)
+            except Exception:  # noqa: BLE001
+                log.exception("audit loop")
+            time.sleep(every_s)
+
+    threading.Thread(target=loop, name="daily-audit", daemon=True).start()
+
+
 def run_alerts(channel_ids: list[str]) -> None:
     from factory.youtube.auth import get_credentials
     from factory.youtube.data import YouTubeDataClient

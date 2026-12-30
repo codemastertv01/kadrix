@@ -23,6 +23,15 @@ def dna_brief(dna: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _characters(cid: str) -> list[dict[str, Any]]:
+    from factory.characters import brief
+
+    try:
+        return brief(cid)
+    except Exception:  # noqa: BLE001 - a broken card never blocks production
+        return []
+
+
 def slot_context(cfg: ChannelConfig, slot: PublishSlot) -> dict[str, Any]:
     target = cfg.short_target_s if slot.format == "short" else cfg.long_target_s
     if slot.format == "short" and cfg.scene_plan:
@@ -49,6 +58,7 @@ def slot_context(cfg: ChannelConfig, slot: PublishSlot) -> dict[str, Any]:
             }
         ),
         "dna": dna_brief(cfg.dna),
+        "characters": _characters(cfg.id),
         "slot": {
             "id": slot.id,
             "format": slot.format,

@@ -66,6 +66,20 @@ def sign_media(path: str, ttl_s: int = 6 * 3600) -> str:
     return f"exp={exp}&sig={sig}"
 
 
+def make_user_token(user_id: int, ttl_s: int = 12 * 3600) -> str:
+    """Short-lived login for the same user on another address (Wi-Fi / localhost fast upload link)."""
+    q = dict(x.split("=", 1) for x in sign_media(f"login:{user_id}", ttl_s).split("&"))
+    return f"{user_id}.{q['exp']}.{q['sig']}"
+
+
+def user_from_token(token: str | None) -> int | None:
+    try:
+        uid, exp, sig = (token or "").split(".")
+        return int(uid) if verify_media(f"login:{int(uid)}", int(exp), sig) else None
+    except ValueError:
+        return None
+
+
 def verify_media(path: str, exp: int, sig: str) -> bool:
     if exp < time.time():
         return False

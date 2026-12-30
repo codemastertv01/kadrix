@@ -5,7 +5,9 @@ Uses the owner's Claude subscription (no API bill). LLM_MODE=fake gives offline 
 
 import json
 import logging
+import os
 import re
+import shutil
 import subprocess
 from collections.abc import Callable
 from pathlib import Path
@@ -23,15 +25,39 @@ class LLMError(RuntimeError):
     pass
 
 
+def claude_path(home: Path | None = None) -> str | None:
+    """Find the claude CLI even when the service PATH is minimal: a systemd service does not see nvm,
+    ~/.claude/local or a reinstall into another folder (that broke production on 2026-12-21)."""
+    s = get_settings()
+    if os.sep in s.claude_bin:
+        return s.claude_bin if Path(s.claude_bin).exists() else None
+    if found := shutil.which(s.claude_bin):
+        return found
+    home = home or Path.home()
+    cands = [home / ".local/bin/claude", home / ".claude/local/claude", home / ".npm-global/bin/claude",
+             *sorted(home.glob(".nvm/versions/node/*/bin/claude"), reverse=True),
+             Path("/usr/local/bin/claude"), Path("/opt/homebrew/bin/claude")]  # fmt: skip
+    return next((str(c) for c in cands if c.exists()), None)
+
+
 def _claude(prompt: str) -> str:
     s = get_settings()
-    cmd = [s.claude_bin, "-p", prompt, "--output-format", "text", "--allowedTools", "Read"]
+    exe = claude_path()
+    if not exe:
+        raise LLMError(
+            "claude CLI topilmadi: terminalda `which claude` ni tekshiring "
+            "yoki .env ga CLAUDE_BIN=<to'liq yo'l> yozing"
+        )
+    cmd = [exe, "-p", prompt, "--output-format", "text", "--allowedTools", "Read"]
+    # npm shims (#!/usr/bin/env node) need node, which lives next to claude in nvm installs
+    env = {**os.environ, "PATH": f"{Path(exe).parent}{os.pathsep}{os.environ.get('PATH', '')}"}
     try:
         r = subprocess.run(
-            cmd, cwd=PROJECT_ROOT, capture_output=True, text=True, timeout=s.claude_timeout_s, check=False
-        )
+            cmd, cwd=PROJECT_ROOT, capture_output=True, text=True, env=env,
+            timeout=s.claude_timeout_s, check=False,
+        )  # fmt: skip
     except (FileNotFoundError, subprocess.TimeoutExpired) as e:
-        raise LLMError(f"claude CLI ishlamadi: {type(e).__name__}") from None
+        raise LLMError(f"claude CLI ishlamadi: {type(e).__name__} ({exe})") from None
     if r.returncode != 0:
         raise LLMError(f"claude -p xato (kod {r.returncode}): {r.stderr[-500:]}")
     return r.stdout.strip()

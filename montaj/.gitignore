@@ -1,0 +1,21 @@
+# Projects, uploads and renders (big, personal)
+/ishlar/
+.tmp_montaj_*/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Designs saved/imported from the app (personal)
+/designs/custom/
+
+# YouTube secrets — never push
+client_secret.json
+youtube_token.json
+
+# Editor / OS / misc
+.vscode/
+.idea/
+.DS_Store
+*.log
+.env

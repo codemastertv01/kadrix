@@ -179,6 +179,15 @@ youtube-ai-factory/
 
 **Accept:** fresh clone → README steps → working `factory doctor` and DRY_RUN week.
 
+## Stage 11 — Studio & Montaj Pro (2026-12-08)
+- [x] Montaj Pro vendored into `./montaj` (no personal `ishlar/`), Kadrix design tokens/fonts; `factory montaj`, panel `/api/montaj/launch`
+- [x] `/studio` timeline editor (`src/factory/studio/`): join N clips (natural order), trims, speed, xfade transitions, overlay lanes (`+` cover/image/video at the playhead, 0.5 s default, slide/fade), audio with ducking
+- [x] Quality: upscale to 1080p/2K/4K (hqdn3d + lanczos + cas; `ultra` = libplacebo GPU), image HD (Pillow; Real-ESRGAN if `realesrgan-ncnn-vulkan` installed), -14 LUFS
+- [x] Speed: parallel per-clip intermediates on NVENC, content-hash cache, stream-copy fast path
+- [x] Avto-montaj (rule-based: order, black-edge trim, transitions, cover)
+- [ ] LLM-driven auto-edit (pick hook clip, overlay timing from script) — needs owner decision on `claude -p` use
+- [ ] Real-ESRGAN for video frames (slow on GTX 1650; images only for now)
+
 ## Later (not now)
 - Web panel (FastAPI + Next.js) for clients, Claude Agent SDK instead of `claude -p`, PostgreSQL, Google OAuth verification + YouTube API audit for public multi-client use.
 
@@ -187,3 +196,19 @@ youtube-ai-factory/
 ## How to continue in any new session
 
 Say: **"Read docs/ROADMAP.md and continue with the first unchecked stage."**
+
+### 11.1 — OAuth from any device (2026-12-08)
+- [x] Google returns through a fixed Cloudflare Worker relay (`deploy/oauth-relay`) to the panel's current tunnel URL; no pasting `localhost:8000` links.
+- [x] Panel waits for consent (`/api/oauth/status`) and refreshes itself; styled result page (`oauth_done.html`).
+- [x] Reconnect clears the cached "access expired" chip immediately; a failed check is re-tried after 2 min instead of 1 h.
+- [ ] Owner: deploy the Worker + create the "Web application" OAuth client (see `deploy/oauth-relay/README.md`).
+
+## Stage 12 — Product vision (2026-12-16, see `docs/VISION.md`)
+- [x] A. Production pack (`content/prompts.py`, `pack.json`): brief in owner's language + per-scene video & start-frame image prompts + thumbnail prompt; 🔄 stronger (critique → rewrite, versions, written back to storyboard), reply-with-note rewrite, 👍/👎 → `prompt_prefs:<channel>` memory; bot + panel
+- [x] B. Clips placed by file-name scene number (bot + panel bulk upload `clips/0?name=`), missing-scenes counter, `intro` step = thumbnail flash ≤0.5 s (`cover_intro_s`, per-video toggle in review), review → 🎬 open in Studio (`studio/importer.py`); approve → private upload (existing)
+- [x] C. Free-text revisions (`content/revise.py`, `publish/revision.py`): reply to review / ✏️ button / panel card → changes (captions anim/pos/size/colour, music/voice/clip volume, reorder, drop, trim, voiceover, cover) → only dependent steps redone; one question + preset buttons when unclear; autopilot = existing approval/fallback settings
+- [x] D. `analysis/library.py`: all channel videos (cached), per-video retention/daily/traffic/search terms, hook/drop/rewatch findings, AI takeaways; bot `/videos` + 📚 button with chart PNG; Mini App YouTube tab + video page
+- [x] E. `analysis/radar.py`: YouTube+Google autocomplete, capped YouTube search competition (growth/gap), own results, DNA → score 0–100, labels 🔥💎♻️🧪, niche guard + buckets + topic map (claude -p, rules offline); `topic_mix` 70/20/10 drives ideas per slot; "make a video" → `topic.json` on next slot; best publish hours; bot `/radar` + Mini App Radar tab. Google Trends not used (no official API)
+- [x] F. `characters.py`: cards (name, role, persona, speech, catch-phrases, look, outfits, voice, 1–6 images, voice sample), draft from DNA → owner approves; storyboard marks `characters`/`speaker` per scene → exact looks in prompts, speaker voice in Veo audio, per-scene reference images; bot image/voice → main card; Mini App editor
+- [x] G. `studio/ai_edit.py`: Studio «🤖 AI montaj» — claude -p sees each clip's filmstrip + brief → order, in/out, speed, transitions, hook/label text PNG overlays, music, whoosh SFX on cuts, cover flash; rule self-check (unknown assets, lengths, black edges, Shorts hard cuts, target length, hook at 0 s); old timeline kept (↩ undo); rules offline. `content/dub.py`: 🌐 dub a finished video (claude -p translation within each scene's word budget + free edge-tts + captions + same music/clip sound → `dub/<lang>/final.mp4`, title/description into YouTube `localizations`); bot review button + Mini App card. `content/repurpose.py`: ✂️ long → Shorts (faster-whisper words, claude -p picks 15–58 s self-contained moments with hooks, rules offline; 9:16 blurred-fit, karaoke captions + hook line) → Studio project; Studio button + bot button on long videos
+- [x] H. `publish/paid.py`: 💰 Veo scene clips (Flow request message), 🖼 Nano Banana start frames, 🎙 ElevenLabs re-voice (review message) — button shows the price, month spend and cap; the owner replies «ruxsat» within 10 min → one-off `budget.grant` (that channel + service + price +5 %, revoked after the job); DRY_RUN, missing keys, cap and price changes are explained instead; only the channel owner/admin; every call still via `budget.authorize/record`

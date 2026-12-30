@@ -1,0 +1,138 @@
+id: coldlight
+name: COLD LIGHT
+active: true
+handle: '@coldlightfilms'
+avatar_url: https://yt3.ggpht.com/HTEO7BGIcdhSg3--RFxohAK1qe8CpCQfujJQyOicnM58RtJso-W-Asmw3N6iwL1ch__hveve=s240-c-k-c0x00ffffff-no-rj
+language: uz
+niche: ''
+style: ''
+audience: ''
+short_target_s: 180
+long_target_s: 600
+voice: ''
+voice_rate: ''
+seo_languages: []
+category_id: '27'
+editor: builtin
+montaj:
+  subs: auto
+  pack: auto
+  look: auto
+  transitions: auto
+  accent: '#F4B740'
+  progress_bar: none
+  hook: false
+  cta: ''
+visual_mode: motion
+voiceover: true
+captions: true
+dna:
+  summary: 'COLD LIGHT doimiy qahramonsiz, sinematik hujjatli kanal: unda tashlandiq,
+    sovuq va sirli joylar ko''rsatiladi (Orol dengizi tubidagi kemalar, Oyning abadiy
+    soya kraterlari) hamda qisqa psixologiya hikoyalari bor (yuzsiz manekenli minimal
+    xonalar). Tasvir fotorealistik AI kadrlardan iborat: oqargan, sovuq ranglar, past
+    quyosh nuri, uzun soyalar, tuman, keng va sekin dron yoki tripod kadrlari. Ovoz
+    — ingliz tilidagi xotirjam va past ohangli erkak hikoyachi. U qisqa, kesik gaplar
+    bilan gapiradi va ba''zan tomoshabinga to''g''ridan-to''g''ri murojaat qiladi
+    (''You are looking at...''). Fonda faqat sekin ambient musiqa bor. Shorts taxminan
+    71 soniya davom etadi, ekranda yozuv yo''q, nomlari esa ''Ilmoq | Seriya nomi
+    Ep.N'' ko''rinishida. Uzun videolarda pastda kichik oq subtitr qo''yiladi.'
+  character:
+    present: false
+    name: ''
+    prompt: ''
+    personality: ''
+    voice: ''
+    best_frames: []
+  visual_style:
+    medium: photoreal cinematic AI documentary footage (with occasional minimal 3D
+      render scenes)
+    setting: 'desolate, forgotten or extreme places: dried seabed with rusting ships
+      and cracked salt crust, lunar polar craters with Earth on the horizon, sterile
+      minimal concrete rooms with a faceless grey mannequin, foggy server halls'
+    palette: cold desaturated whites, pale greys and steel blues, with deep black
+      shadows; one small warm accent at most (rust, an orange cube, a low sun)
+    camera: slow wide aerial/drone glides and slow push-ins, low-angle ground-level
+      shots across textured surfaces, static symmetric compositions, long shadows
+      from a low sun, no handheld shake
+    prompt_suffix: cinematic photoreal documentary shot, cold desaturated palette
+      of pale whites, greys and steel blue, low raking sunlight with long hard shadows,
+      light haze, vast empty space, slow smooth camera glide, quiet eerie stillness,
+      fine surface texture, 35mm film grain
+  audio:
+    narration: true
+    voice_style: calm, low, measured male documentary narrator; short declarative
+      sentences with pauses, second-person address ('You are looking at...', 'Four
+      meters to your right...'), understated and eerie
+    music: sparse dark ambient drone or soft cinematic pads under the voice, never
+      upbeat
+    sfx: 'subtle environmental ambience: wind over flat ground, low rumbles, soft
+      whooshes on cuts'
+    language: en
+  format:
+    short_len_s: 71
+    scenes_per_short: 12
+    captions: false
+    text_overlays: false
+    structure: Cold-open hook stating an impossible-sounding fact over the most striking
+      wide shot. Then a chain of short observational beats, one fact per shot, each
+      4-6 s, building to a quiet reveal. The ending is a reflective line that loops
+      back to the opening. Shorts are numbered series episodes. Long videos are about
+      3-4 min explainers with small white burned-in captions at the bottom.
+  titles:
+    pattern: <Curiosity hook stated as a strange fact or question> | <Series Name>
+      Ep.<N> (or Part <N>)
+    examples:
+    - There Are Ships In The Middle Of A Desert And Nobody Moved Them | The Aral Sea
+      Part 1
+    - Why The Second Chocolate Tastes Worse | Mind Traps Ep.2
+    - The Place Where The Sun Never Sets And Nothing Ever Melts | Deep Space Files
+      Ep.1
+  topics:
+  - abandoned places and environmental disasters (Aral Sea)
+  - space and planetary mysteries (Deep Space Files)
+  - psychology and cognitive biases (Mind Traps)
+  - AI risk and the future of technology
+  recommend:
+    visual_mode: veo
+    voiceover: true
+    captions: false
+  analyzed_at: '2026-12-17T04:33:15'
+  videos:
+  - There Are Ships In The Middle Of A Desert And Nobody Moved Them | The Aral Sea
+    Part 1
+  - Why The Second Chocolate Tastes Worse | Mind Traps Ep.2
+  - The Place Where The Sun Never Sets And Nothing Ever Melts | Deep Space Files Ep.1
+  - Will AI Save Humanity or Destroy It? What Its Own Creators Are Warning
+scene_plan: []
+cover_intro_s: 0.0
+topic_mix:
+  exploit: 70
+  adjacent: 20
+  explore: 10
+radar_seeds: []
+character_voice: ''
+competitors: []
+schedule:
+  timezone: Asia/Tashkent
+  approval: auto
+  approval_fallback: auto
+  rules:
+  - format: short
+    weekdays:
+    - 1
+    - 3
+    - 5
+    - 7
+    times:
+    - 00:00
+  - format: long
+    weekdays:
+    - 2
+    - 4
+    - 6
+    times:
+    - '12:00'
+budget:
+  monthly_cap_usd: 0.0
+learnings: []

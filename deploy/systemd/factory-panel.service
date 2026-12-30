@@ -1,12 +1,13 @@
 [Unit]
-Description=YouTube AI Factory - panel + Telegram Mini App (cloudflared tunnel)
+Description=Kadrix - panel, Studio, Montaj Pro, Telegram Mini App (LAN + cloudflared tunnel)
 After=network-online.target
+Wants=network-online.target
 
 [Service]
 WorkingDirectory=%h/PROJECTS/AI_AGENT
 Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin
-ExecStart=%h/.local/bin/uv run factory panel --tunnel
-Restart=on-failure
+ExecStart=%h/.local/bin/uv run factory panel --tunnel --host 0.0.0.0
+Restart=always
 RestartSec=10
 
 [Install]

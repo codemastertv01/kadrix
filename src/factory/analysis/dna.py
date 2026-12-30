@@ -289,6 +289,23 @@ def _fake(metas: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def is_running(cid: str) -> bool:
+    """True only while the analysis thread is alive. A restart kills the thread but the stored status
+    stays "running" — that used to block the study (and character extraction) forever."""
+    import threading
+
+    return any(t.name == f"dna-{cid}" and t.is_alive() for t in threading.enumerate())
+
+
+def status(cid: str) -> str:
+    from factory.db import kv_get
+
+    st = kv_get(f"dna_status:{cid}")
+    if st == "running" and not is_running(cid):
+        return "interrupted"
+    return st
+
+
 def start_background(cid: str, notify: bool = True) -> None:
     """Run the analysis in a thread (connect / re-analyze) and tell the owner what was learned."""
     import threading
@@ -314,6 +331,10 @@ def start_background(cid: str, notify: bool = True) -> None:
                 )
                 if (dna.get("character") or {}).get("present"):
                     ask_character(cid)
+            if (dna.get("character") or {}).get("present"):
+                from factory import characters
+
+                characters.from_dna(cid)  # draft card for the owner to approve
         except Exception as e:  # noqa: BLE001
             log.exception("DNA %s", cid)
             kv_set(f"dna_status:{cid}", "error: " + str(e)[:200])
@@ -346,5 +367,22 @@ def save_owner_ref(cid: str, src: Path) -> int:
     n = min(n, 3)
     ffmpeg.run(["-i", str(src), "-vf", "scale='min(1280,iw)':-2", "-q:v", "3", str(rd / f"ref_{n}.jpg")])
     src.unlink(missing_ok=True)
+    _to_main_character(cid, rd / f"ref_{n}.jpg", fresh=n == 1)
     kv_set(f"refcount:{cid}", str(n))
     return n
+
+
+def _to_main_character(cid: str, img: Path, fresh: bool) -> None:
+    """The owner's character image also goes to the main character card (and approves it)."""
+    from factory import characters
+
+    try:
+        card = characters.main(cid)
+        if fresh and card.get("source") == "dna" and card.get("status") == "draft":
+            for old in characters.images(cid, card["id"]):
+                old.unlink()
+        characters.add_image(cid, card["id"], img)
+        if card.get("status") != "approved":
+            characters.save(cid, {"status": "approved"}, card["id"])
+    except Exception as e:  # noqa: BLE001
+        log.warning("personaj kartasiga rasm qo'shilmadi: %s", e)

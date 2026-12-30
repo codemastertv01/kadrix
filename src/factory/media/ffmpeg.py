@@ -99,6 +99,19 @@ def run(args: list[str], timeout: int = 1800) -> str:
     return r.stderr
 
 
+def pcm16k(src: Path, timeout: int = 1800):
+    """Decode any media to 16 kHz mono float32 (numpy) for faster-whisper. Its own decoder (PyAV) breaks
+    across av versions ("unexpected keyword metadata_errors"), so we decode with our ffmpeg."""
+    import numpy as np
+
+    cmd = [*ffmpeg_cmd(), "-hide_banner", "-loglevel", "error", "-i", str(src), "-vn", "-ac", "1", "-ar",
+           "16000", "-f", "s16le", "-"]  # fmt: skip
+    r = subprocess.run(cmd, capture_output=True, timeout=timeout, check=False)
+    if r.returncode != 0:
+        raise FFmpegError(f"ffmpeg xato: {r.stderr[-800:].decode(errors='replace')}")
+    return np.frombuffer(r.stdout, dtype=np.int16).astype(np.float32) / 32768.0
+
+
 def run_stderr(args: list[str], timeout: int = 1800) -> str:
     """Run with info logging (for filters like blackdetect that log to stderr)."""
     cmd = [*ffmpeg_cmd(), "-hide_banner", "-nostats", "-y", *args]

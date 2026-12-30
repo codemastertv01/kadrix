@@ -70,6 +70,8 @@ SCENE = {
             },
         },
         "realistic": {"type": "boolean"},
+        "characters": {"type": "array", "items": {"type": "string"}},
+        "speaker": {"type": "string"},
     },
 }
 

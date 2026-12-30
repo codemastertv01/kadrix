@@ -41,6 +41,7 @@ packages = ["src/factory"]
 [tool.ruff]
 line-length = 110
 src = ["src", "tests"]
+extend-exclude = ["montaj"]  # vendored Montaj Pro (stdlib script, own style)
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
@@ -52,3 +53,9 @@ testpaths = ["tests"]
 [tool.ruff.lint.per-file-ignores]
 "src/factory/media/subtitles.py" = ["E501"]  # ASS header lines are fixed format
 "src/factory/i18n.py" = ["E501"]  # translation strings
+"src/factory/studio/engine.py" = ["E501"]  # ffmpeg filter-graph strings read best on one line
+"src/factory/content/prompts.py" = ["E501"]  # long prompt-craft strings
+"src/factory/content/revise.py" = ["E501"]  # uz/ru/en phrase regexes read best on one line
+"src/factory/studio/ai_edit.py" = ["E501"]  # prompt text and compact timeline item dicts
+"src/factory/content/repurpose.py" = ["E501"]  # prompt text and ffmpeg filter graph
+"src/factory/montage/agent.py" = ["E501"]  # prompt text and chat messages

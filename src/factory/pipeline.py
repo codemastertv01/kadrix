@@ -39,6 +39,7 @@ STEPS = [
     "qa",
     "package",
     "thumbnail",
+    "intro",
 ]
 
 
@@ -82,6 +83,7 @@ class Production:
         self.ctx = slot_context(self.cfg, slot)
         self.size = size_for(slot.format)
         self.target = float(self.ctx["slot"]["target_s"])
+        self.tts_engine = ""  # one-job override (paid ElevenLabs voice from Telegram)
 
     # ---- content -------------------------------------------------------
     def step_ideas(self) -> None:
@@ -169,7 +171,9 @@ class Production:
                             raw,
                             label=sc["on_screen_text"],
                             duration_s=min(dur, 8.0),
-                            reference_images=refs,
+                            reference_images=self._ref_images(sc.get("characters"))
+                            if sc.get("characters")
+                            else refs,
                         )
                     edit.normalize_clip(
                         raw, dur, self.size, norm, zoom=not character, audio_out=clips / f"ca_{n:02d}.wav"
@@ -193,10 +197,10 @@ class Production:
         if missing:
             raise AwaitingClips(missing)
 
-    def _ref_images(self) -> list[Path]:
-        from factory.analysis.dna import ref_images
+    def _ref_images(self, ids: list[str] | None = None) -> list[Path]:
+        from factory.characters import ref_images
 
-        return ref_images(self.slot.channel_id)
+        return ref_images(self.slot.channel_id, ids)
 
     def flow_status(self) -> tuple[list[int], list[int]]:
         """(scenes needing a Flow clip, scenes still missing one)."""
@@ -226,6 +230,7 @@ class Production:
                 self.slot.channel_id,
                 self.cfg.voice,
                 self.cfg.voice_rate,
+                engine=self.tts_engine,
             )
             parts.append(wav)
             words += [
@@ -294,7 +299,7 @@ class Production:
         if words and not get_settings().dry_run:
             words = subtitles.whisper_align(self.dir / "voice.wav", words, self.cfg.language)
         subtitles.write_srt(words, self.dir / "captions.srt")
-        subtitles.write_ass(words, self.dir / "captions.ass", self.size)
+        subtitles.write_ass(words, self.dir / "captions.ass", self.size, style=self.style()["captions"])
 
     def step_audio(self) -> None:
         out = self.dir / "audio.wav"
@@ -309,14 +314,24 @@ class Production:
                     if not b.exists():
                         audio.silence(float(sc["duration_s"]), b)
                 bed = edit.concat_audio(beds, self.dir / "clip_audio.wav")
+            mix = self.style()["mix"]
             audio.mix_and_normalize(
-                self.dir / "voice.wav", music, total, out, bed=bed, narration=self.cfg.voiceover
+                self.dir / "voice.wav",
+                music,
+                total,
+                out,
+                bed=bed,
+                narration=self.cfg.voiceover,
+                music_gain=mix["music"],
+                bed_gain=mix["clip"],
+                voice_gain=mix["voice"],
             )
 
     def step_render(self) -> None:
         out = self.dir / "final.mp4"
         if not out.exists():
-            ass = self.dir / "captions.ass" if self.cfg.captions else None
+            on = self.cfg.captions and self.style()["captions"].get("on", True)
+            ass = self.dir / "captions.ass" if on else None
             edit.final_render(self.dir / "video_raw.mp4", self.dir / "audio.wav", ass, out)
 
     def step_qa(self) -> None:
@@ -360,6 +375,53 @@ class Production:
             images.thumbnail(pkg["thumbnail_text"], tsize, self.dir / name, background=bg, variant=v)
         if n > 1:  # keep A explicitly named too
             (self.dir / "thumbnail_A.jpg").write_bytes((self.dir / "thumbnail.jpg").read_bytes())
+
+    # ---- owner edits (natural-language revisions write style.json) -------
+    def style(self) -> dict[str, Any]:
+        p = self.dir / "style.json"
+        st = _load(p) if p.exists() else {}
+        return {
+            "captions": {"on": True, "anim": "fade", "pos": "bottom", "size": 1.0, "color": "yellow"}
+            | st.get("captions", {}),
+            "mix": {"music": 1.0, "clip": 1.0, "voice": 1.0} | st.get("mix", {}),
+        }
+
+    # ---- cover intro (thumbnail flash at the start, ≤ 0.5 s) -------------
+    def intro_state(self) -> dict[str, Any]:
+        p = self.dir / "intro.json"
+        return _load(p) if p.exists() else {}
+
+    def intro_wanted(self) -> bool:
+        st = self.intro_state()
+        return bool(st["on"]) if "on" in st else self.cfg.cover_intro_s > 0
+
+    def step_intro(self) -> None:
+        from factory.media import cover
+
+        st = self.intro_state()
+        if not self.intro_wanted() or st.get("applied") or not (self.dir / "final.mp4").exists():
+            return
+        body, final = self.dir / "final_body.mp4", self.dir / "final.mp4"
+        if not body.exists():
+            final.replace(body)
+        frame = self.dir / "cover_frame.jpg"
+        if not frame.exists():
+            pkg = _load(self.dir / "package.json")["package"]
+            bg = self.dir / "clips" / "thumb_bg.jpg"
+            images.thumbnail(pkg["thumbnail_text"], self.size, frame, background=bg if bg.exists() else None)
+        secs = cover.clamp(self.cfg.cover_intro_s or cover.DEFAULT_S)
+        cover.prepend_cover(body, frame, secs, self.size, final)
+        _save(self.dir / "intro.json", {**st, "applied": True, "s": secs})
+
+    def set_intro(self, on: bool) -> None:
+        """Owner toggle from the review message: add or remove the cover flash (no full re-render)."""
+        st = {**self.intro_state(), "on": on}
+        _save(self.dir / "intro.json", st)
+        if on:
+            self.step_intro()
+        elif st.get("applied") and (self.dir / "final_body.mp4").exists():
+            (self.dir / "final_body.mp4").replace(self.dir / "final.mp4")
+            _save(self.dir / "intro.json", {**st, "applied": False})
 
     # ---- runner --------------------------------------------------------
     def synthetic(self) -> bool:

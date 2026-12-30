@@ -268,7 +268,7 @@ def run_due_cmd(
     """Jadval bo'yicha bitta 'tick' (systemd timer har 10 daqiqada)."""
     from factory.channels import list_channels
     from factory.orchestrator import AlreadyRunning, run_due
-    from factory.reports.alerts import run_alerts, run_scheduled_reports
+    from factory.reports.alerts import run_alerts, run_daily_audits, run_scheduled_reports
 
     try:
         stats = run_due(lead_hours)
@@ -277,6 +277,7 @@ def run_due_cmd(
         raise typer.Exit(0) from None
     real = [c.id for c in list_channels()]
     if real:
+        stats["audits"] = len(run_daily_audits(real))
         stats["reports"] = len(run_scheduled_reports(real))
         run_alerts(real)
     typer.echo(json.dumps(stats))
@@ -346,16 +347,28 @@ def telegram_test() -> None:
 
 
 @app.command()
+def montaj(port: int = 8001) -> None:
+    """Montaj Pro muharriri (subtitr, uslublar, CTA, muqova) — ./montaj ichidagi nusxa."""
+    import sys
+
+    from factory.media.montaj_pro import home
+
+    s = get_settings()
+    os.environ.setdefault("KADRIX_STUDIO_URL", f"http://127.0.0.1:{s.panel_port}/studio")
+    typer.secho(f"Montaj Pro: http://127.0.0.1:{port}/", fg="green")
+    env = {**os.environ, "PORT": str(port)}
+    subprocess.run([sys.executable, str(home() / "app.py")], cwd=home(), env=env, check=False)
+
+
+@app.command()
 def panel(
     url: Annotated[str | None, typer.Option(help="Ommaviy HTTPS manzil (Telegram Mini App uchun)")] = None,
     tunnel: Annotated[bool, typer.Option(help="cloudflared quick tunnel ochish")] = False,
     host: str = "127.0.0.1",
 ) -> None:
     """Boshqaruv paneli: brauzerda va Telegram ichida (Mini App)."""
-    import re
     import secrets
     import shutil
-    import threading
 
     import uvicorn
 
@@ -368,6 +381,7 @@ def panel(
         set_env_value("PANEL_KEY", s.panel_key)
     port = s.panel_port
     typer.secho(f"Kompyuterda oching: http://127.0.0.1:{port}/app?key={s.panel_key}", fg="green")
+    typer.secho(f"Studio (timeline, upscale): http://127.0.0.1:{port}/studio?key={s.panel_key}", fg="green")
 
     if s.telegram_bot_token:
         try:  # landing page "Start in Telegram" link
@@ -384,6 +398,9 @@ def panel(
             try:
                 tg.set_menu_button(public)
                 typer.secho(f"Telegram Mini App: {public}  (botdagi '📱 Panel' tugmasi)", fg="green")
+                from factory.bot import announce_panel
+
+                announce_panel()
             except TelegramError as e:
                 typer.secho(f"Telegram menyu tugmasi o'rnatilmadi: {e}", fg="yellow")
 
@@ -391,28 +408,20 @@ def panel(
         if not url.startswith("https://"):
             _err("Telegram Mini App faqat https:// manzil bilan ishlaydi")
         publish(url.rstrip("/"))
-    elif tunnel:
-        if not shutil.which("cloudflared"):
+    elif tunnel or s.public_url or s.cloudflare_tunnel_token:
+        from factory.panel import tunnel as tun
+
+        if s.cloudflare_tunnel_token and not s.public_url:
+            _err("CLOUDFLARE_TUNNEL_TOKEN bilan PUBLIC_URL ham kerak (masalan https://panel.example.com)")
+        if (s.cloudflare_tunnel_token or not s.public_url) and not shutil.which("cloudflared"):
             _err("cloudflared topilmadi. README: 'Telegram Mini App' bo'limi.")
-
-        def run_tunnel() -> None:
-            proc = subprocess.Popen(
-                ["cloudflared", "tunnel", "--no-autoupdate", "--url", f"http://127.0.0.1:{port}"],
-                stdout=subprocess.PIPE,
-                stderr=subprocess.STDOUT,
-                text=True,
-            )
-            assert proc.stdout
-            for line in proc.stdout:
-                m = re.search(r"https://[a-z0-9-]+\.trycloudflare\.com", line)
-                if m:
-                    publish(m.group(0))
-                    break
-            for _ in proc.stdout:  # keep draining
-                pass
-
-        threading.Thread(target=run_tunnel, daemon=True).start()
+        mode = "doimiy" if s.public_url else "vaqtinchalik (har ishga tushishda o'zgaradi)"
+        typer.secho(f"Tunnel: {mode}", fg="green")
+        tun.start(port, publish, token=s.cloudflare_tunnel_token, public_url=s.public_url)
     from factory.bot import start_background
 
     start_background()  # Telegram bot (registration, buttons) long-polls inside this process
+    from factory.reports.alerts import start_audit_loop
+
+    start_audit_loop()  # daily audit at 08:00 Tashkent even without the systemd timer
     uvicorn.run("factory.panel.app:app", host=host, port=port, log_level="warning")

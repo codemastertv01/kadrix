@@ -43,6 +43,15 @@ def make_storyboard(
             "is the payoff hero shot and ends on a frame that visually matches scene 1 so the Short loops "
             "seamlessly. No fades to black, no outro."
         )
+    chars = ctx.get("characters") or []
+    if chars:
+        rules += (
+            " CHARACTER LIBRARY (context.characters): for every scene set `characters` = ids of the "
+            "characters visible in it (empty for pure close-ups of objects/food) and `speaker` = id of the "
+            "character who says the scene's voiceover line ('' = narrator). Lines a character says follow "
+            "its speech_style and may use its catchphrases. Describe only actions in visual_prompt — the "
+            "looks are added later."
+        )
     if not ctx["channel"].get("voiceover", True):
         rules += " NO NARRATION: voiceover must be an empty string in every scene; tell the story visually."
     if mode == "motion":
@@ -65,16 +74,41 @@ def make_storyboard(
         fake=lambda: _fake(ctx, script, economy),
     )
     voice = ctx["channel"].get("character_voice", "")
-    res = normalize(res, fmt, economy, mode, dna=dna, voiceover=ctx["channel"].get("voiceover", True))
+    cards = _cards(ctx["channel"].get("id", ""), chars)
+    res = normalize(
+        res, fmt, economy, mode, dna=dna, voiceover=ctx["channel"].get("voiceover", True), characters=cards
+    )
     if mode in ("veo", "flow"):
-        add_audio_direction(res, dna, voice)
+        add_audio_direction(res, dna, voice, characters=cards)
     if plan:
         res = apply_plan(res, plan)
     (out_dir / "storyboard.json").write_text(json.dumps(res, ensure_ascii=False, indent=2), "utf-8")
     return res
 
 
-def add_audio_direction(sb: dict[str, Any], dna: dict[str, Any], character_voice: str = "") -> dict[str, Any]:
+def _cards(cid: str, brief: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Full approved cards (with look) for the characters the writers saw."""
+    if not brief or not cid:
+        return []
+    from factory.characters import approved
+
+    return approved(cid)
+
+
+def scene_characters(sc: dict[str, Any], cards: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    want = {str(x).lower() for x in sc.get("characters") or []}
+    found = [c for c in cards if c["id"] in want or c["name"].lower() in want]
+    if not found and not sc.get("characters") and len(cards) == 1 and "characters" not in sc:
+        return cards  # one main character and the writer said nothing: keep it consistent
+    return found
+
+
+def add_audio_direction(
+    sb: dict[str, Any],
+    dna: dict[str, Any],
+    character_voice: str = "",
+    characters: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     """Veo/Flow generate sound with the picture: say what to hear. A scene line becomes the character's own
     speech when the owner described the voice (TTS is then skipped for that scene)."""
     au = (dna or {}).get("audio") or {}
@@ -83,7 +117,20 @@ def add_audio_direction(sb: dict[str, Any], dna: dict[str, Any], character_voice
         if sc.get("kind") not in ("veo", "flow"):
             continue
         line = (sc.get("voiceover") or "").strip()
-        if line and character_voice:
+        spk = next(
+            (
+                c
+                for c in characters or []
+                if sc.get("speaker") and sc["speaker"].lower() in (c["id"], c["name"].lower())
+            ),
+            None,
+        )
+        if line and spk and spk.get("voice"):
+            sc["visual_prompt"] += (
+                f' Audio: {spk["name"]} says "{line}" in a {spk["voice"]}; {sfx}; no music.'
+            )
+            sc["veo_speech"] = True
+        elif line and character_voice:
             sc["visual_prompt"] += (
                 f' Audio: the character says "{line}" in a {character_voice}; {sfx}; no music.'
             )
@@ -104,13 +151,22 @@ def apply_plan(sb: dict[str, Any], plan: list[float]) -> dict[str, Any]:
     return sb
 
 
-def compose_prompt(scene_prompt: str, dna: dict[str, Any] | None) -> str:
-    """Character bible + scene action + channel style suffix, so every clip shows the same character."""
+def compose_prompt(
+    scene_prompt: str, dna: dict[str, Any] | None, characters: list[dict[str, Any]] | None = None
+) -> str:
+    """Character bible + scene action + channel style suffix, so every clip shows the same character.
+    With the character library, exactly the looks of the characters in this scene are used."""
     dna = dna or {}
     ch = dna.get("character") or {}
     suffix = ((dna.get("visual_style") or {}).get("prompt_suffix") or "").strip()
     parts = []
-    if ch.get("prompt") and ch["prompt"][:40] not in scene_prompt:
+    if characters is not None:
+        from factory.characters import look_prompt
+
+        look = look_prompt(characters)
+        if look and look[:40] not in scene_prompt:
+            parts.append(look)
+    elif ch.get("prompt") and ch["prompt"][:40] not in scene_prompt:
         parts.append(ch["prompt"].rstrip(". "))
     parts.append(scene_prompt.rstrip(". "))
     if suffix and suffix[:30] not in scene_prompt:
@@ -125,6 +181,7 @@ def normalize(
     mode: str = "veo",
     dna: dict[str, Any] | None = None,
     voiceover: bool = True,
+    characters: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     veo_total = 0.0
     character = bool((dna or {}).get("character"))
@@ -137,7 +194,12 @@ def normalize(
             sc.setdefault("motion", {"type": "title", "title": sc.get("on_screen_text", "")})
             sc["realistic"] = False
             continue
-        if dna:
+        if characters:
+            sc.setdefault("action", sc["visual_prompt"])
+            here = scene_characters(sc, characters)
+            sc["characters"] = [c["id"] for c in here]
+            sc["visual_prompt"] = compose_prompt(sc["visual_prompt"], dna, here)
+        elif dna:
             sc.setdefault("action", sc["visual_prompt"])  # what happens in this scene (shown first in UI)
             sc["visual_prompt"] = compose_prompt(sc["visual_prompt"], dna)
         if mode == "flow":  # owner makes the clip in Google Flow from this prompt

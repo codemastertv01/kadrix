@@ -84,6 +84,11 @@ class ChannelConfig(BaseModel):
     dna: dict = Field(default_factory=dict)
     # Short rhythm: exact scene lengths in seconds, in order (e.g. [4, 4, 5, 5, 5, 7]); empty = model decides
     scene_plan: list[float] = Field(default_factory=list)
+    # Thumbnail flashed at the start of the video (0 = off, max 0.5 s); toggled per video in review
+    cover_intro_s: float = Field(default=0.0, ge=0, le=0.5)
+    # topic strategy: share of slots per bucket (exploit / adjacent / explore) and extra radar seeds
+    topic_mix: dict[str, int] = Field(default_factory=lambda: {"exploit": 70, "adjacent": 20, "explore": 10})
+    radar_seeds: list[str] = Field(default_factory=list)
     character_voice: str = ""  # how the character sounds (owner's words), used in Veo audio direction
     competitors: list[str] = Field(default_factory=list)  # @handles or UC... ids
     schedule: ScheduleConfig = Field(default_factory=ScheduleConfig)

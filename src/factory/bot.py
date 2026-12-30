@@ -38,7 +38,41 @@ def _send(chat_id: str, text: str, buttons: list[list[tuple[str, str]]] | None =
 
 def _panel_row(lang: str) -> list[list[tuple[str, str]]]:
     url = kv_get("panel_url")
-    return [[("📱 " + t("bot_open_panel", lang), url)]] if url else []
+    if not url:
+        return []
+    studio = url.rsplit("/app", 1)[0] + "/studio"
+    return [
+        [("📱 " + t("bot_open_panel", lang), url), ("🎬 " + t("nav_studio", lang), studio)],
+        [("📚 " + t("lib_btn", lang), "yl:-"), ("📡 " + t("rd_title", lang), "rv0:-")],
+    ]
+
+
+def announce_panel() -> int:
+    """After a restart the tunnel URL changes and buttons in old messages point to a dead address.
+    Send admins one fresh message with working Panel/Studio buttons and remove the previous one."""
+    sent = 0
+    for chat in admin_chats():
+        u = find_by_telegram(chat)
+        lang = u.language if u else "uz"
+        row = _panel_row(lang)
+        if not row:
+            return 0
+        tg = TelegramClient(chat_id=chat)
+        old = kv_get(f"panel_msg:{chat}")
+        if old:
+            try:
+                tg._call("deleteMessage", {"chat_id": chat, "message_id": int(old)})
+            except (TelegramError, ValueError):
+                pass  # older than 48 h or already deleted: Telegram refuses, nothing to do
+        try:
+            msg = tg.send(t("bot_panel_moved", lang), row)
+        except TelegramError as e:
+            log.warning("announce panel %s: %s", chat, e)
+            continue
+        if msg:
+            kv_set(f"panel_msg:{chat}", str(msg["message_id"]))
+            sent += 1
+    return sent
 
 
 def notify_user(telegram_id: str, key: str, with_panel: bool = False, **fmt: Any) -> None:
@@ -84,8 +118,32 @@ def handle_message(msg: dict[str, Any]) -> None:
 
         if handle_clip_message(user, msg):
             return
+        from factory.publish.flow import handle_prompt_reply
+
+        if handle_prompt_reply(user, msg, text):
+            return
+        from factory.publish.paid import handle_text as paid_text
+
+        if paid_text(user, msg, text):
+            return
+        from factory.publish.revision import handle_text as revision_text
+
+        if revision_text(user, msg, text):
+            return
         if _character_reply(user, msg, text):
             return
+    if user.status == "active" and (
+        text.split("@")[0] in ("/videos", "/videolar", "/video") or text.startswith("📚")
+    ):
+        from factory.notify.videos import send_list
+
+        send_list(user)
+        return
+    if user.status == "active" and text.split("@")[0] in ("/radar", "/trend", "/mavzu"):
+        from factory.notify.radar import send as radar_send
+
+        radar_send(user)
+        return
     if text.startswith("/lang"):
         _send(user.telegram_id, t("bot_choose_lang", user.language), _lang_buttons())
         return
@@ -125,6 +183,13 @@ def _character_reply(user, msg: dict[str, Any], text: str) -> bool:
         )
         cfg.character_voice = "" if silent else text[:200]
         save_config(cfg)
+        try:
+            from factory import characters
+
+            card = characters.main(cid)
+            characters.save(cid, {"voice": cfg.character_voice}, card["id"])
+        except Exception as e:  # noqa: BLE001
+            log.warning("personaj ovozi kartaga yozilmadi: %s", e)
         kv_set(f"await_voice:{chat}", "")
         _send(chat, t("n_voice_saved", user.language, voice=html.escape(cfg.character_voice or text[:40])))
         return True
@@ -152,6 +217,34 @@ def handle_callback(cq: dict[str, Any], tg: TelegramClient) -> str:
         user = update_user(user.id, language=arg)
         answer = t("bot_lang_set", arg)
         _welcome(user)
+    elif action in ("pv", "pi", "pt", "pu", "pd"):
+        from factory.publish.flow import handle_prompt_callback
+
+        answer = handle_prompt_callback(user, action, arg, cq)
+    elif action in ("pq", "px"):
+        from factory.publish.paid import handle_callback as paid_callback
+
+        answer = paid_callback(user, action, arg)
+    elif action in ("db", "sh"):
+        from factory.publish.extras import handle_callback as extras_callback
+
+        answer = extras_callback(user, action, arg)
+    elif action in ("rv0", "rr", "ra"):
+        from factory.notify.radar import handle_callback as radar_callback
+
+        answer = radar_callback(user, action, arg)
+    elif action in ("yl", "yv", "yr"):
+        from factory.notify.videos import handle_callback as videos_callback
+
+        answer = videos_callback(user, action, arg, cq)
+    elif action == "rv":
+        from factory.publish.revision import handle_callback as revision_callback
+
+        answer = revision_callback(user, arg)
+    elif action in ("ci", "so"):
+        from factory.publish.approval import handle_review_extra
+
+        answer = handle_review_extra(user, action, arg)
     elif action in ACTIONS:
         from factory.pipeline import get_slot
 

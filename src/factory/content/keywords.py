@@ -12,10 +12,13 @@ from factory.settings import get_settings
 
 log = logging.getLogger("factory")
 URL = "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&hl={hl}&q={q}"
+WEB_URL = "https://suggestqueries.google.com/complete/search?client=firefox&hl={hl}&q={q}"
 
 
-def suggest(query: str, lang: str, timeout: float = 6.0) -> list[str]:
-    url = URL.format(hl=urllib.parse.quote(lang), q=urllib.parse.quote(query))
+def suggest(query: str, lang: str, timeout: float = 6.0, source: str = "yt") -> list[str]:
+    """source="yt": YouTube search autocomplete; "web": Google search autocomplete."""
+    tpl = WEB_URL if source == "web" else URL
+    url = tpl.format(hl=urllib.parse.quote(lang), q=urllib.parse.quote(query))
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64)"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:

@@ -1,0 +1,2457 @@
+{
+  "date": "2026-11-14",
+  "channel": {
+    "id": "UC3CjhUUh72ilQDj5iiUT3Wg",
+    "title": "MoriBite",
+    "subscribers": 12,
+    "total_views": 11822,
+    "video_count": 24
+  },
+  "analytics_28d": {
+    "period": {
+      "start": "2026-10-17",
+      "end": "2026-11-13",
+      "days": 28
+    },
+    "totals": {
+      "views": 11687,
+      "estimatedMinutesWatched": 1394,
+      "averageViewDuration": 19,
+      "averageViewPercentage": 47.93,
+      "subscribersGained": 18,
+      "subscribersLost": 6,
+      "likes": 102,
+      "comments": 41,
+      "shares": 10,
+      "net_subscribers": 12,
+      "impressionClickThroughRate": null
+    },
+    "traffic_sources": [
+      {
+        "insightTrafficSourceType": "SHORTS",
+        "views": 10930,
+        "estimatedMinutesWatched": 1291
+      },
+      {
+        "insightTrafficSourceType": "YT_SEARCH",
+        "views": 643,
+        "estimatedMinutesWatched": 70
+      },
+      {
+        "insightTrafficSourceType": "YT_CHANNEL",
+        "views": 68,
+        "estimatedMinutesWatched": 20
+      },
+      {
+        "insightTrafficSourceType": "EXT_URL",
+        "views": 11,
+        "estimatedMinutesWatched": 3
+      },
+      {
+        "insightTrafficSourceType": "SUBSCRIBER",
+        "views": 10,
+        "estimatedMinutesWatched": 2
+      },
+      {
+        "insightTrafficSourceType": "SOUND_PAGE",
+        "views": 10,
+        "estimatedMinutesWatched": 2
+      },
+      {
+        "insightTrafficSourceType": "YT_OTHER_PAGE",
+        "views": 7,
+        "estimatedMinutesWatched": 1
+      },
+      {
+        "insightTrafficSourceType": "PLAYLIST",
+        "views": 7,
+        "estimatedMinutesWatched": 1
+      },
+      {
+        "insightTrafficSourceType": "NO_LINK_OTHER",
+        "views": 1,
+        "estimatedMinutesWatched": 0
+      }
+    ]
+  },
+  "analytics_90d": {
+    "period": {
+      "start": "2026-08-16",
+      "end": "2026-11-13",
+      "days": 90
+    },
+    "totals": {
+      "views": 11687,
+      "estimatedMinutesWatched": 1394,
+      "averageViewDuration": 19,
+      "averageViewPercentage": 47.93,
+      "subscribersGained": 18,
+      "subscribersLost": 6,
+      "likes": 102,
+      "comments": 41,
+      "shares": 10,
+      "net_subscribers": 12,
+      "impressionClickThroughRate": null
+    },
+    "traffic_sources": [
+      {
+        "insightTrafficSourceType": "SHORTS",
+        "views": 10930,
+        "estimatedMinutesWatched": 1291
+      },
+      {
+        "insightTrafficSourceType": "YT_SEARCH",
+        "views": 643,
+        "estimatedMinutesWatched": 70
+      },
+      {
+        "insightTrafficSourceType": "YT_CHANNEL",
+        "views": 68,
+        "estimatedMinutesWatched": 20
+      },
+      {
+        "insightTrafficSourceType": "EXT_URL",
+        "views": 11,
+        "estimatedMinutesWatched": 3
+      },
+      {
+        "insightTrafficSourceType": "SUBSCRIBER",
+        "views": 10,
+        "estimatedMinutesWatched": 2
+      },
+      {
+        "insightTrafficSourceType": "SOUND_PAGE",
+        "views": 10,
+        "estimatedMinutesWatched": 2
+      },
+      {
+        "insightTrafficSourceType": "YT_OTHER_PAGE",
+        "views": 7,
+        "estimatedMinutesWatched": 1
+      },
+      {
+        "insightTrafficSourceType": "PLAYLIST",
+        "views": 7,
+        "estimatedMinutesWatched": 1
+      },
+      {
+        "insightTrafficSourceType": "NO_LINK_OTHER",
+        "views": 1,
+        "estimatedMinutesWatched": 0
+      }
+    ]
+  },
+  "formats": {
+    "short": {
+      "count": 24,
+      "median_views": 337.0,
+      "total_views": 11837,
+      "top": [
+        {
+          "id": "T8q0HxBEbzs",
+          "title": "Spicy Chicken Ramen 🍜🔥 | Anime Cooking #Shorts",
+          "published_at": "2026-10-22T08:00:24Z",
+          "duration_s": 41,
+          "format": "short",
+          "views": 1277,
+          "likes": 15,
+          "comments": 6,
+          "tags": [
+            "spicy chicken ramen",
+            "chicken ramen recipe",
+            "spicy ramen recipe",
+            "ramen noodles",
+            "homemade ramen",
+            "easy ramen",
+            "Japanese ramen",
+            "Japanese food",
+            "anime cooking",
+            "anime food",
+            "anime chef Akari",
+            "MoriBiteFood",
+            "@MoriBiteFood",
+            "cooking tutorial",
+            "spicy noodles",
+            "chicken recipe",
+            "soft boiled egg ramen",
+            "chili ramen",
+            "food animation",
+            "anime cooking shorts",
+            "satisfying cooking",
+            "3D anime food",
+            "YouTube Shorts",
+            "food shorts"
+          ],
+          "privacy": "public"
+        },
+        {
+          "id": "ofeomaCIKHc",
+          "title": "Japanese Cotton Cheesecake 🍰☁️ | The Fluffiest Jiggly Cheesecake Ever! #Shorts",
+          "published_at": "2026-11-08T19:00:06Z",
+          "duration_s": 21,
+          "format": "short",
+          "views": 1253,
+          "likes": 2,
+          "comments": 0,
+          "tags": [],
+          "privacy": "public"
+        },
+        {
+          "id": "v7x4hQqVCDw",
+          "title": "Juicy Steak in Anime Style 🥩🔥 | Satisfying Cooking #Shorts",
+          "published_at": "2026-10-18T14:00:14Z",
+          "duration_s": 61,
+          "format": "short",
+          "views": 1236,
+          "likes": 9,
+          "comments": 5,
+          "tags": [
+            "MoriBiteFood",
+            "juicy steak",
+            "steak cooking",
+            "anime cooking",
+            "anime food",
+            "steak recipe",
+            "satisfying cooking",
+            "food animation",
+            "anime food animation",
+            "cooking shorts",
+            "YouTube Shorts",
+            "juicy steak animation",
+            "ribeye steak",
+            "garlic butter steak",
+            "butter basted steak",
+            "cinematic food",
+            "3D food animation",
+            "delicious steak",
+            "steak ASMR",
+            "anime kitchen",
+            "food shorts",
+            "steak preparation",
+            "cozy cooking",
+            "Akari chef"
+          ],
+          "privacy": "public"
+        },
+        {
+          "id": "lqJPtMWQApY",
+          "title": "Fluffy Japanese Pancakes 🥞☁️ | So Soft & Jiggly! #Shorts",
+          "published_at": "2026-10-26T19:00:13Z",
+          "duration_s": 45,
+          "format": "short",
+          "views": 1203,
+          "likes": 14,
+          "comments": 1,
+          "tags": [],
+          "privacy": "public"
+        },
+        {
+          "id": "yWE6pB_OxVE",
+          "title": "Ultimate Cheese Pizza 🍕🧀 | Insane Cheese Pull! #Shorts",
+          "published_at": "2026-10-26T10:00:18Z",
+          "duration_s": 44,
+          "format": "short",
+          "views": 1088,
+          "likes": 10,
+          "comments": 1,
+          "tags": [
+            "ultimate cheese pizza, cheese pizza, homemade pizza, cheesy pizza, mozzarella cheese, cheese pull, stretchy cheese pizza, pizza recipe, three cheese pizza, mozzarella cheddar parmesan, anime cooking, anime food, 3D anime cooking, satisfying food, food shorts, cooking shorts, pizza lovers, easy pizza recipe, Akari anime chef, MoriBiteFood, YouTube Shorts"
+          ],
+          "privacy": "public"
+        }
+      ],
+      "bottom": [
+        {
+          "id": "zFXyz2NoJ8g",
+          "title": "Iced Caramel Macchiato ☕ | Make a Coffee Shop Favorite at Home! (Easy Recipe)",
+          "published_at": "2026-11-09T07:00:25Z",
+          "duration_s": 113,
+          "format": "short",
+          "views": 9,
+          "likes": 0,
+          "comments": 1,
+          "tags": [],
+          "privacy": "public"
+        },
+        {
+          "id": "VJPPnTCoqwI",
+          "title": "Spicy Cheese Tteokbokki 🧀🌶️ | Korean Cheesy Rice Cakes Recipe! #Shorts",
+          "published_at": "2026-11-09T19:00:38Z",
+          "duration_s": 24,
+          "format": "short",
+          "views": 30,
+          "likes": 0,
+          "comments": 0,
+          "tags": [],
+          "privacy": "public"
+        },
+        {
+          "id": "1rmJN1ijSqk",
+          "title": "Authentic Spicy Chicken Ramen 🍜🔥 | Rich & Spicy Japanese Ramen! #Shorts",
+          "published_at": "2026-11-03T20:00:34Z",
+          "duration_s": 43,
+          "format": "short",
+          "views": 41,
+          "likes": 2,
+          "comments": 1,
+          "tags": [],
+          "privacy": "public"
+        },
+        {
+          "id": "OgZI4AgpeGI",
+          "title": "Golden Chicken Katsu Curry 🍛🍗 | Crispy Japanese Food in Anime Style #Shorts",
+          "published_at": "2026-10-28T19:00:05Z",
+          "duration_s": 44,
+          "format": "short",
+          "views": 46,
+          "likes": 0,
+          "comments": 2,
+          "tags": [],
+          "privacy": "public"
+        },
+        {
+          "id": "2R2Se9CzyeM",
+          "title": "Fluffy Japanese Soufflé Pancakes 🥞☁️ | The Softest Pancakes Ever! #Shorts",
+          "published_at": "2026-11-03T19:00:15Z",
+          "duration_s": 43,
+          "format": "short",
+          "views": 53,
+          "likes": 2,
+          "comments": 1,
+          "tags": [],
+          "privacy": "public"
+        }
+      ]
+    },
+    "long": {
+      "count": 0,
+      "median_views": 0,
+      "total_views": 0,
+      "top": [],
+      "bottom": []
+    }
+  },
+  "best_upload_hours": [
+    {
+      "hour_tashkent": 19,
+      "videos": 1,
+      "median_views": 1236
+    },
+    {
+      "hour_tashkent": 15,
+      "videos": 1,
+      "median_views": 1088
+    },
+    {
+      "hour_tashkent": 22,
+      "videos": 2,
+      "median_views": 567
+    }
+  ],
+  "competitors": [],
+  "videos": [
+    {
+      "id": "nMCCNp2n2pU",
+      "title": "Japanese Takoyaki 🐙🇯🇵 | Crispy Japanese Octopus Balls Recipe! #Shorts",
+      "published_at": "2026-11-12T19:00:33Z",
+      "duration_s": 23,
+      "format": "short",
+      "views": 154,
+      "likes": 3,
+      "comments": 0,
+      "tags": [],
+      "privacy": "public"
+    },
+    {
+      "id": "9l2_97g2IOU",
+      "title": "ULTIMATE Cheese Pizza 🍕🧀 | 4 Cheese Stretchy Pizza Recipe! #Shorts",
+      "published_at": "2026-11-11T19:00:35Z",
+      "duration_s": 23,
+      "format": "short",
+      "views": 511,
+      "likes": 5,
+      "comments": 0,
+      "tags": [],
+      "privacy": "public"
+    },
+    {
+      "id": "VJPPnTCoqwI",
+      "title": "Spicy Cheese Tteokbokki 🧀🌶️ | Korean Cheesy Rice Cakes Recipe! #Shorts",
+      "published_at": "2026-11-09T19:00:38Z",
+      "duration_s": 24,
+      "format": "short",
+      "views": 30,
+      "likes": 0,
+      "comments": 0,
+      "tags": [],
+      "privacy": "public"
+    },
+    {
+      "id": "zFXyz2NoJ8g",
+      "title": "Iced Caramel Macchiato ☕ | Make a Coffee Shop Favorite at Home! (Easy Recipe)",
+      "published_at": "2026-11-09T07:00:25Z",
+      "duration_s": 113,
+      "format": "short",
+      "views": 9,
+      "likes": 0,
+      "comments": 1,
+      "tags": [],
+      "privacy": "public"
+    },
+    {
+      "id": "U6EjthgnH6g",
+      "title": "Thai Green Curry 🌿🥥 | Authentic Creamy Thai Chicken Curry Recipe! #Shorts",
+      "published_at": "2026-11-08T19:00:39Z",
+      "duration_s": 21,
+      "format": "short",
+      "views": 157,
+      "likes": 0,
+      "comments": 0,
+      "tags": [],
+      "privacy": "public"
+    },
+    {
+      "id": "ofeomaCIKHc",
+      "title": "Japanese Cotton Cheesecake 🍰☁️ | The Fluffiest Jiggly Cheesecake Ever! #Shorts",
+      "published_at": "2026-11-08T19:00:06Z",
+      "duration_s": 21,
+      "format": "short",
+      "views": 1253,
+      "likes": 2,
+      "comments": 0,
+      "tags": [],
+      "privacy": "public"
+    },
+    {
+      "id": "4HCIjl0A8E8",
+      "title": "Chinese Xiao Long Bao 🥟🔥 | Juicy Soup Dumplings with Homemade Broth! #Shorts",
+      "published_at": "2026-11-07T21:00:21Z",
+      "duration_s": 24,
+      "format": "short",
+      "views": 139,
+      "likes": 2,
+      "comments": 1,
+      "tags": [],
+      "privacy": "public"
+    },
+    {
+      "id": "rFbrs6j7ILc",
+      "title": "Molten Chocolate Lava Cake 🍫🔥 | The Ultimate Gooey Chocolate Dessert! #Shorts",
+      "published_at": "2026-11-05T17:00:39Z",
+      "duration_s": 21,
+      "format": "short",
+      "views": 567,
+      "likes": 2,
+      "comments": 1,
+      "tags": [],
+      "privacy": "public"
+    },
+    {
+      "id": "OGdqviPeB6A",
+      "title": "Brown Sugar Bubble Tea 🧋✨ | Homemade Boba Milk Tea! #Shorts",
+      "published_at": "2026-11-05T08:00:21Z",
+      "duration_s": 30,
+      "format": "short",
+      "views": 494,
+      "likes": 4,
+      "comments": 1,
+      "tags": [],
+      "privacy": "public"
+    },
+    {
+      "id": "R6DjfxqLoe0",
+      "title": "Japanese Chicken Katsu Curry 🍛🍗 | Super Crispy Golden Chicken! #Shorts",
+      "published_at": "2026-11-04T08:00:36Z",
+      "duration_s": 43,
+      "format": "short",
+      "views": 411,
+      "likes": 2,
+      "comments": 1,
+      "tags": [],
+      "privacy": "public"
+    },
+    {
+      "id": "1rmJN1ijSqk",
+      "title": "Authentic Spicy Chicken Ramen 🍜🔥 | Rich & Spicy Japanese Ramen! #Shorts",
+      "published_at": "2026-11-03T20:00:34Z",
+      "duration_s": 43,
+      "format": "short",
+      "views": 41,
+      "likes": 2,
+      "comments": 1,
+      "tags": [],
+      "privacy": "public"
+    },
+    {
+      "id": "2R2Se9CzyeM",
+      "title": "Fluffy Japanese Soufflé Pancakes 🥞☁️ | The Softest Pancakes Ever! #Shorts",
+      "published_at": "2026-11-03T19:00:15Z",
+      "duration_s": 43,
+      "format": "short",
+      "views": 53,
+      "likes": 2,
+      "comments": 1,
+      "tags": [],
+      "privacy": "public"
+    },
+    {
+      "id": "SuoXqLdsUHU",
+      "title": "Crispy Korean Fried Chicken 🍗🔥 | Sweet & Spicy Korean Chicken! #Shorts",
+      "published_at": "2026-11-03T17:00:26Z",
+      "duration_s": 42,
+      "format": "short",
+      "views": 459,
+      "likes": 3,
+      "comments": 1,
+      "tags": [],
+      "privacy": "public"
+    },
+    {
+      "id": "m4aHXFVY8QY",
+      "title": "Strawberry Shortcake 🍓🍰 | The Most Beautiful Japanese Dessert! #Shorts",
+      "published_at": "2026-11-03T08:00:18Z",
+      "duration_s": 41,
+      "format": "short",
+      "views": 1040,
+      "likes": 7,
+      "comments": 2,
+      "tags": [],
+      "privacy": "public"
+    },
+    {
+      "id": "vtQuglFOUXA",
+      "title": "Molten Chocolate Lava Cake 🍫🤤 | The Ultimate Chocolate Dessert! #Shorts",
+      "published_at": "2026-11-02T08:00:36Z",
+      "duration_s": 44,
+      "format": "short",
+      "views": 887,
+      "likes": 10,
+      "comments": 2,
+      "tags": [],
+      "privacy": "public"
+    },
+    {
+      "id": "OgZI4AgpeGI",
+      "title": "Golden Chicken Katsu Curry 🍛🍗 | Crispy Japanese Food in Anime Style #Shorts",
+      "published_at": "2026-10-28T19:00:05Z",
+      "duration_s": 44,
+      "format": "short",
+      "views": 46,
+      "likes": 0,
+      "comments": 2,
+      "tags": [],
+      "privacy": "public"
+    },
+    {
+      "id": "Ry7QCjXTANg",
+      "title": "Spicy Cheese Tteokbokki 🌶️🧀 | Korean Street Food in Anime Style #Shorts",
+      "published_at": "2026-10-28T08:00:26Z",
+      "duration_s": 44,
+      "format": "short",
+      "views": 192,
+      "likes": 3,
+      "comments": 2,
+      "tags": [],
+      "privacy": "public"
+    },
+    {
+      "id": "6tyClb2pV90",
+      "title": "Juicy Double Cheeseburger 🍔🧀 | Anime Cooking ASMR #Shorts",
+      "published_at": "2026-10-27T19:00:05Z",
+      "duration_s": 44,
+      "format": "short",
+      "views": 157,
+      "likes": 6,
+      "comments": 2,
+      "tags": [],
+      "privacy": "public"
+    },
+    {
+      "id": "U84XcIp36XU",
+      "title": "Beautiful Japanese Sushi 🍣✨ | Satisfying Anime Cooking! #Shorts",
+      "published_at": "2026-10-27T08:00:13Z",
+      "duration_s": 44,
+      "format": "short",
+      "views": 263,
+      "likes": 3,
+      "comments": 2,
+      "tags": [
+        "beautiful Japanese sushi, Japanese sushi, sushi recipe, homemade sushi, sushi making, salmon sushi, tuna sushi, sushi rolls, maki sushi, nigiri sushi, avocado sushi, Japanese food, Japanese cuisine, sushi platter, fresh sushi, satisfying cooking, anime cooking, anime food, 3D anime cooking, cinematic food, Akari anime chef, MoriBiteFood, cooking shorts, food shorts, sushi lovers, YouTube Shorts"
+      ],
+      "privacy": "public"
+    },
+    {
+      "id": "lqJPtMWQApY",
+      "title": "Fluffy Japanese Pancakes 🥞☁️ | So Soft & Jiggly! #Shorts",
+      "published_at": "2026-10-26T19:00:13Z",
+      "duration_s": 45,
+      "format": "short",
+      "views": 1203,
+      "likes": 14,
+      "comments": 1,
+      "tags": [],
+      "privacy": "public"
+    },
+    {
+      "id": "yWE6pB_OxVE",
+      "title": "Ultimate Cheese Pizza 🍕🧀 | Insane Cheese Pull! #Shorts",
+      "published_at": "2026-10-26T10:00:18Z",
+      "duration_s": 44,
+      "format": "short",
+      "views": 1088,
+      "likes": 10,
+      "comments": 1,
+      "tags": [
+        "ultimate cheese pizza, cheese pizza, homemade pizza, cheesy pizza, mozzarella cheese, cheese pull, stretchy cheese pizza, pizza recipe, three cheese pizza, mozzarella cheddar parmesan, anime cooking, anime food, 3D anime cooking, satisfying food, food shorts, cooking shorts, pizza lovers, easy pizza recipe, Akari anime chef, MoriBiteFood, YouTube Shorts"
+      ],
+      "privacy": "public"
+    },
+    {
+      "id": "K8QrsKPRzhU",
+      "title": "Crispy Korean Fried Chicken 🍗🔥 | Spicy & Sweet Anime Cooking #Shorts",
+      "published_at": "2026-10-24T19:00:12Z",
+      "duration_s": 46,
+      "format": "short",
+      "views": 170,
+      "likes": 1,
+      "comments": 6,
+      "tags": [
+        "crispy Korean fried chicken",
+        "Korean fried chicken",
+        "Korean chicken recipe",
+        "spicy Korean chicken",
+        "sweet and spicy chicken",
+        "crispy chicken",
+        "fried chicken recipe",
+        "anime cooking",
+        "anime food",
+        "anime cooking tutorial",
+        "3D anime cooking",
+        "food shorts",
+        "cooking shorts",
+        "Korean food",
+        "Korean street food",
+        "easy chicken recipe",
+        "ASMR cooking",
+        "satisfying food",
+        "Akari anime chef",
+        "MoriBiteFood",
+        "YouTube Shorts",
+        "#Shorts"
+      ],
+      "privacy": "public"
+    },
+    {
+      "id": "T8q0HxBEbzs",
+      "title": "Spicy Chicken Ramen 🍜🔥 | Anime Cooking #Shorts",
+      "published_at": "2026-10-22T08:00:24Z",
+      "duration_s": 41,
+      "format": "short",
+      "views": 1277,
+      "likes": 15,
+      "comments": 6,
+      "tags": [
+        "spicy chicken ramen",
+        "chicken ramen recipe",
+        "spicy ramen recipe",
+        "ramen noodles",
+        "homemade ramen",
+        "easy ramen",
+        "Japanese ramen",
+        "Japanese food",
+        "anime cooking",
+        "anime food",
+        "anime chef Akari",
+        "MoriBiteFood",
+        "@MoriBiteFood",
+        "cooking tutorial",
+        "spicy noodles",
+        "chicken recipe",
+        "soft boiled egg ramen",
+        "chili ramen",
+        "food animation",
+        "anime cooking shorts",
+        "satisfying cooking",
+        "3D anime food",
+        "YouTube Shorts",
+        "food shorts"
+      ],
+      "privacy": "public"
+    },
+    {
+      "id": "v7x4hQqVCDw",
+      "title": "Juicy Steak in Anime Style 🥩🔥 | Satisfying Cooking #Shorts",
+      "published_at": "2026-10-18T14:00:14Z",
+      "duration_s": 61,
+      "format": "short",
+      "views": 1236,
+      "likes": 9,
+      "comments": 5,
+      "tags": [
+        "MoriBiteFood",
+        "juicy steak",
+        "steak cooking",
+        "anime cooking",
+        "anime food",
+        "steak recipe",
+        "satisfying cooking",
+        "food animation",
+        "anime food animation",
+        "cooking shorts",
+        "YouTube Shorts",
+        "juicy steak animation",
+        "ribeye steak",
+        "garlic butter steak",
+        "butter basted steak",
+        "cinematic food",
+        "3D food animation",
+        "delicious steak",
+        "steak ASMR",
+        "anime kitchen",
+        "food shorts",
+        "steak preparation",
+        "cozy cooking",
+        "Akari chef"
+      ],
+      "privacy": "public"
+    }
+  ],
+  "config": {
+    "language": "en",
+    "niche": "Welcome to MoriBiteFood — where anime magic meets delicious food! 🍳✨\n\nStep into a cozy world of anime-inspired cooking, mouthwatering recipes, sizzling steaks, delicious meals, and beautiful cinematic food animations. From fresh ingredients to the final plate, every video brings you a little moment of flavor, creativity, and happiness.\n\n🍜 Discover anime cooking, satisfying food preparation, easy recipe inspiration, and stunning 3D food visuals. Whether you love Japanese cuisine, juicy steaks, ramen, desserts, or relaxing kitchen scenes, MoriBiteFood is here to make you hungry for more!\n\nOur mission is to turn everyday cooking into a beautiful visual experience through creative anime storytelling, warm kitchen vibes, and irresistible food moments.\n\nSubscribe to MoriBiteFood and join our growing food-loving community. New delicious adventures are waiting for you!\n\n❤️ Watch. Enjoy. Get Inspired.",
+    "style": "2D anime illustration with cinematic lighting and lightly animated motion (AI-generated anime footage), Cozy rustic countryside kitchen: wooden counters and shelves, hanging copper pots and pans, potted herbs, cream cabinets, a sunlit window in the background, cast-iron skillets on a gas stove, Warm",
+    "audience": "0+"
+  },
+  "daily_28d": [
+    {
+      "day": "2026-10-17",
+      "views": 0,
+      "estimatedMinutesWatched": 0,
+      "subscribersGained": 0
+    },
+    {
+      "day": "2026-10-18",
+      "views": 1084,
+      "estimatedMinutesWatched": 85,
+      "subscribersGained": 1
+    },
+    {
+      "day": "2026-10-19",
+      "views": 5,
+      "estimatedMinutesWatched": 1,
+      "subscribersGained": 0
+    },
+    {
+      "day": "2026-10-20",
+      "views": 136,
+      "estimatedMinutesWatched": 25,
+      "subscribersGained": 0
+    },
+    {
+      "day": "2026-10-21",
+      "views": 0,
+      "estimatedMinutesWatched": 0,
+      "subscribersGained": 0
+    },
+    {
+      "day": "2026-10-22",
+      "views": 1168,
+      "estimatedMinutesWatched": 134,
+      "subscribersGained": 1
+    },
+    {
+      "day": "2026-10-23",
+      "views": 101,
+      "estimatedMinutesWatched": 16,
+      "subscribersGained": 0
+    },
+    {
+      "day": "2026-10-24",
+      "views": 60,
+      "estimatedMinutesWatched": 6,
+      "subscribersGained": 0
+    },
+    {
+      "day": "2026-10-25",
+      "views": 116,
+      "estimatedMinutesWatched": 10,
+      "subscribersGained": 5
+    },
+    {
+      "day": "2026-10-26",
+      "views": 2066,
+      "estimatedMinutesWatched": 345,
+      "subscribersGained": 2
+    },
+    {
+      "day": "2026-10-27",
+      "views": 484,
+      "estimatedMinutesWatched": 55,
+      "subscribersGained": 0
+    },
+    {
+      "day": "2026-10-28",
+      "views": 311,
+      "estimatedMinutesWatched": 32,
+      "subscribersGained": 1
+    },
+    {
+      "day": "2026-10-29",
+      "views": 71,
+      "estimatedMinutesWatched": 11,
+      "subscribersGained": 0
+    },
+    {
+      "day": "2026-10-30",
+      "views": 9,
+      "estimatedMinutesWatched": 1,
+      "subscribersGained": 0
+    },
+    {
+      "day": "2026-10-31",
+      "views": 1,
+      "estimatedMinutesWatched": 0,
+      "subscribersGained": 0
+    },
+    {
+      "day": "2026-11-01",
+      "views": 0,
+      "estimatedMinutesWatched": 0,
+      "subscribersGained": 0
+    },
+    {
+      "day": "2026-11-02",
+      "views": 872,
+      "estimatedMinutesWatched": 115,
+      "subscribersGained": 3
+    },
+    {
+      "day": "2026-11-03",
+      "views": 1552,
+      "estimatedMinutesWatched": 151,
+      "subscribersGained": 2
+    },
+    {
+      "day": "2026-11-04",
+      "views": 444,
+      "estimatedMinutesWatched": 57,
+      "subscribersGained": 0
+    },
+    {
+      "day": "2026-11-05",
+      "views": 1006,
+      "estimatedMinutesWatched": 94,
+      "subscribersGained": 2
+    },
+    {
+      "day": "2026-11-06",
+      "views": 67,
+      "estimatedMinutesWatched": 11,
+      "subscribersGained": 0
+    },
+    {
+      "day": "2026-11-07",
+      "views": 135,
+      "estimatedMinutesWatched": 12,
+      "subscribersGained": 0
+    },
+    {
+      "day": "2026-11-08",
+      "views": 1359,
+      "estimatedMinutesWatched": 180,
+      "subscribersGained": 0
+    },
+    {
+      "day": "2026-11-09",
+      "views": 76,
+      "estimatedMinutesWatched": 9,
+      "subscribersGained": 0
+    },
+    {
+      "day": "2026-11-10",
+      "views": 47,
+      "estimatedMinutesWatched": 5,
+      "subscribersGained": 0
+    },
+    {
+      "day": "2026-11-11",
+      "views": 517,
+      "estimatedMinutesWatched": 29,
+      "subscribersGained": 1
+    }
+  ],
+  "video_analytics": [
+    {
+      "video": "6tyClb2pV90",
+      "views": 158,
+      "averageViewDuration": 18,
+      "averageViewPercentage": 42.5
+    },
+    {
+      "video": "VJPPnTCoqwI",
+      "views": 28,
+      "averageViewDuration": 16,
+      "averageViewPercentage": 70.3
+    },
+    {
+      "video": "K8QrsKPRzhU",
+      "views": 171,
+      "averageViewDuration": 23,
+      "averageViewPercentage": 50.83
+    },
+    {
+      "video": "1rmJN1ijSqk",
+      "views": 42,
+      "averageViewDuration": 19,
+      "averageViewPercentage": 45.43
+    },
+    {
+      "video": "v7x4hQqVCDw",
+      "views": 1236,
+      "averageViewDuration": 19,
+      "averageViewPercentage": 31.17
+    },
+    {
+      "video": "Ry7QCjXTANg",
+      "views": 193,
+      "averageViewDuration": 15,
+      "averageViewPercentage": 35.7
+    },
+    {
+      "video": "zFXyz2NoJ8g",
+      "views": 5,
+      "averageViewDuration": 91,
+      "averageViewPercentage": 81.2
+    },
+    {
+      "video": "SuoXqLdsUHU",
+      "views": 460,
+      "averageViewDuration": 16,
+      "averageViewPercentage": 39.46
+    },
+    {
+      "video": "R6DjfxqLoe0",
+      "views": 411,
+      "averageViewDuration": 17,
+      "averageViewPercentage": 40.92
+    },
+    {
+      "video": "OGdqviPeB6A",
+      "views": 496,
+      "averageViewDuration": 18,
+      "averageViewPercentage": 61.980000000000004
+    },
+    {
+      "video": "yWE6pB_OxVE",
+      "views": 1089,
+      "averageViewDuration": 22,
+      "averageViewPercentage": 50.13999999999999
+    },
+    {
+      "video": "4HCIjl0A8E8",
+      "views": 137,
+      "averageViewDuration": 10,
+      "averageViewPercentage": 44.71
+    },
+    {
+      "video": "2R2Se9CzyeM",
+      "views": 54,
+      "averageViewDuration": 12,
+      "averageViewPercentage": 28.57
+    },
+    {
+      "video": "U6EjthgnH6g",
+      "views": 159,
+      "averageViewDuration": 17,
+      "averageViewPercentage": 84.64
+    },
+    {
+      "video": "lqJPtMWQApY",
+      "views": 1204,
+      "averageViewDuration": 32,
+      "averageViewPercentage": 71.67
+    },
+    {
+      "video": "m4aHXFVY8QY",
+      "views": 1041,
+      "averageViewDuration": 17,
+      "averageViewPercentage": 41.75
+    },
+    {
+      "video": "rFbrs6j7ILc",
+      "views": 569,
+      "averageViewDuration": 14,
+      "averageViewPercentage": 70.55
+    },
+    {
+      "video": "vtQuglFOUXA",
+      "views": 888,
+      "averageViewDuration": 14,
+      "averageViewPercentage": 32.9
+    },
+    {
+      "video": "U84XcIp36XU",
+      "views": 264,
+      "averageViewDuration": 15,
+      "averageViewPercentage": 34.39
+    },
+    {
+      "video": "9l2_97g2IOU",
+      "views": 508,
+      "averageViewDuration": 12,
+      "averageViewPercentage": 54.03
+    },
+    {
+      "video": "ofeomaCIKHc",
+      "views": 1251,
+      "averageViewDuration": 21,
+      "averageViewPercentage": 100.1
+    },
+    {
+      "video": "OgZI4AgpeGI",
+      "views": 47,
+      "averageViewDuration": 15,
+      "averageViewPercentage": 34.14
+    },
+    {
+      "video": "T8q0HxBEbzs",
+      "views": 1276,
+      "averageViewDuration": 16,
+      "averageViewPercentage": 39.22
+    }
+  ],
+  "insights": {
+    "date": "2026-11-14",
+    "channel": "MoriBite",
+    "main_format": "short",
+    "public_count": 24,
+    "private_count": 0,
+    "shorts": 24,
+    "longs": 0,
+    "median_views": 337,
+    "span_days": 27,
+    "first_upload": "2026-10-18",
+    "totals": {
+      "subscribers": 12,
+      "total_views": 11822,
+      "views_28d": 11687,
+      "watch_minutes_28d": 1394,
+      "avg_view_s": 19,
+      "avg_view_pct": 47.93,
+      "subs_gained": 18,
+      "subs_lost": 6,
+      "net_subs": 12,
+      "subs_per_1k": 1.54,
+      "churn_pct": 33,
+      "likes": 102,
+      "comments": 41,
+      "shares": 10,
+      "engagement_pct": 1.22,
+      "ctr": null
+    },
+    "trend": {
+      "last7": 3207,
+      "prev7": 2949,
+      "change_pct": 9
+    },
+    "daily": [
+      {
+        "day": "2026-10-17",
+        "views": 0,
+        "subs": 0
+      },
+      {
+        "day": "2026-10-18",
+        "views": 1084,
+        "subs": 1
+      },
+      {
+        "day": "2026-10-19",
+        "views": 5,
+        "subs": 0
+      },
+      {
+        "day": "2026-10-20",
+        "views": 136,
+        "subs": 0
+      },
+      {
+        "day": "2026-10-21",
+        "views": 0,
+        "subs": 0
+      },
+      {
+        "day": "2026-10-22",
+        "views": 1168,
+        "subs": 1
+      },
+      {
+        "day": "2026-10-23",
+        "views": 101,
+        "subs": 0
+      },
+      {
+        "day": "2026-10-24",
+        "views": 60,
+        "subs": 0
+      },
+      {
+        "day": "2026-10-25",
+        "views": 116,
+        "subs": 5
+      },
+      {
+        "day": "2026-10-26",
+        "views": 2066,
+        "subs": 2
+      },
+      {
+        "day": "2026-10-27",
+        "views": 484,
+        "subs": 0
+      },
+      {
+        "day": "2026-10-28",
+        "views": 311,
+        "subs": 1
+      },
+      {
+        "day": "2026-10-29",
+        "views": 71,
+        "subs": 0
+      },
+      {
+        "day": "2026-10-30",
+        "views": 9,
+        "subs": 0
+      },
+      {
+        "day": "2026-10-31",
+        "views": 1,
+        "subs": 0
+      },
+      {
+        "day": "2026-11-01",
+        "views": 0,
+        "subs": 0
+      },
+      {
+        "day": "2026-11-02",
+        "views": 872,
+        "subs": 3
+      },
+      {
+        "day": "2026-11-03",
+        "views": 1552,
+        "subs": 2
+      },
+      {
+        "day": "2026-11-04",
+        "views": 444,
+        "subs": 0
+      },
+      {
+        "day": "2026-11-05",
+        "views": 1006,
+        "subs": 2
+      },
+      {
+        "day": "2026-11-06",
+        "views": 67,
+        "subs": 0
+      },
+      {
+        "day": "2026-11-07",
+        "views": 135,
+        "subs": 0
+      },
+      {
+        "day": "2026-11-08",
+        "views": 1359,
+        "subs": 0
+      },
+      {
+        "day": "2026-11-09",
+        "views": 76,
+        "subs": 0
+      },
+      {
+        "day": "2026-11-10",
+        "views": 47,
+        "subs": 0
+      },
+      {
+        "day": "2026-11-11",
+        "views": 517,
+        "subs": 1
+      }
+    ],
+    "traffic": [
+      {
+        "source": "SHORTS",
+        "views": 10930,
+        "share_pct": 93.5
+      },
+      {
+        "source": "YT_SEARCH",
+        "views": 643,
+        "share_pct": 5.5
+      },
+      {
+        "source": "YT_CHANNEL",
+        "views": 68,
+        "share_pct": 0.6
+      },
+      {
+        "source": "EXT_URL",
+        "views": 11,
+        "share_pct": 0.1
+      },
+      {
+        "source": "SUBSCRIBER",
+        "views": 10,
+        "share_pct": 0.1
+      },
+      {
+        "source": "SOUND_PAGE",
+        "views": 10,
+        "share_pct": 0.1
+      },
+      {
+        "source": "YT_OTHER_PAGE",
+        "views": 7,
+        "share_pct": 0.1
+      },
+      {
+        "source": "PLAYLIST",
+        "views": 7,
+        "share_pct": 0.1
+      },
+      {
+        "source": "NO_LINK_OTHER",
+        "views": 1,
+        "share_pct": 0.0
+      }
+    ],
+    "by_length": [
+      {
+        "label": "21–30 s",
+        "videos": 8,
+        "median_views": 326,
+        "total_views": 3305
+      },
+      {
+        "label": "31–45 s",
+        "videos": 13,
+        "median_views": 411,
+        "total_views": 7117
+      },
+      {
+        "label": "46–60 s",
+        "videos": 1,
+        "median_views": 170,
+        "total_views": 170
+      },
+      {
+        "label": "61–180 s",
+        "videos": 2,
+        "median_views": 622,
+        "total_views": 1245
+      }
+    ],
+    "best_length": {
+      "label": "61–180 s",
+      "videos": 2,
+      "median_views": 622,
+      "total_views": 1245
+    },
+    "length_fit": 0.12,
+    "by_hour": [
+      {
+        "label": "00:00",
+        "videos": 10,
+        "median_views": 157,
+        "total_views": 3734
+      },
+      {
+        "label": "01:00",
+        "videos": 1,
+        "median_views": 41,
+        "total_views": 41
+      },
+      {
+        "label": "02:00",
+        "videos": 1,
+        "median_views": 139,
+        "total_views": 139
+      },
+      {
+        "label": "12:00",
+        "videos": 1,
+        "median_views": 9,
+        "total_views": 9
+      },
+      {
+        "label": "13:00",
+        "videos": 7,
+        "median_views": 494,
+        "total_views": 4564
+      },
+      {
+        "label": "15:00",
+        "videos": 1,
+        "median_views": 1088,
+        "total_views": 1088
+      },
+      {
+        "label": "19:00",
+        "videos": 1,
+        "median_views": 1236,
+        "total_views": 1236
+      },
+      {
+        "label": "22:00",
+        "videos": 2,
+        "median_views": 513,
+        "total_views": 1026
+      }
+    ],
+    "by_weekday": [
+      {
+        "label": "Du",
+        "videos": 5,
+        "median_views": 887,
+        "total_views": 3394
+      },
+      {
+        "label": "Se",
+        "videos": 5,
+        "median_views": 459,
+        "total_views": 2995
+      },
+      {
+        "label": "Ch",
+        "videos": 5,
+        "median_views": 157,
+        "total_views": 854
+      },
+      {
+        "label": "Pa",
+        "videos": 5,
+        "median_views": 511,
+        "total_views": 2895
+      },
+      {
+        "label": "Ju",
+        "videos": 1,
+        "median_views": 154,
+        "total_views": 154
+      },
+      {
+        "label": "Ya",
+        "videos": 3,
+        "median_views": 170,
+        "total_views": 1545
+      }
+    ],
+    "tags": {
+      "total": 24,
+      "none": 19,
+      "glued": 2,
+      "ok": 3
+    },
+    "repeats": [
+      {
+        "topic": "chicken ramen",
+        "first": {
+          "title": "Spicy Chicken Ramen 🍜🔥 | Anime Cooking #Shorts",
+          "views": 1277,
+          "date": "2026-10-22"
+        },
+        "repeats": [
+          {
+            "title": "Authentic Spicy Chicken Ramen 🍜🔥 | Rich & Spicy Japanese Ramen! #Shorts",
+            "views": 41,
+            "date": "2026-11-04"
+          }
+        ],
+        "change_pct": -97
+      },
+      {
+        "topic": "pancakes",
+        "first": {
+          "title": "Fluffy Japanese Pancakes 🥞☁️ | So Soft & Jiggly! #Shorts",
+          "views": 1203,
+          "date": "2026-10-27"
+        },
+        "repeats": [
+          {
+            "title": "Fluffy Japanese Soufflé Pancakes 🥞☁️ | The Softest Pancakes Ever! #Shorts",
+            "views": 53,
+            "date": "2026-11-04"
+          }
+        ],
+        "change_pct": -96
+      },
+      {
+        "topic": "cheese tteokbokki",
+        "first": {
+          "title": "Spicy Cheese Tteokbokki 🌶️🧀 | Korean Street Food in Anime Style #Shorts",
+          "views": 192,
+          "date": "2026-10-28"
+        },
+        "repeats": [
+          {
+            "title": "Spicy Cheese Tteokbokki 🧀🌶️ | Korean Cheesy Rice Cakes Recipe! #Shorts",
+            "views": 30,
+            "date": "2026-11-10"
+          }
+        ],
+        "change_pct": -84
+      },
+      {
+        "topic": "cheese pizza",
+        "first": {
+          "title": "Ultimate Cheese Pizza 🍕🧀 | Insane Cheese Pull! #Shorts",
+          "views": 1088,
+          "date": "2026-10-26"
+        },
+        "repeats": [
+          {
+            "title": "ULTIMATE Cheese Pizza 🍕🧀 | 4 Cheese Stretchy Pizza Recipe! #Shorts",
+            "views": 511,
+            "date": "2026-11-12"
+          }
+        ],
+        "change_pct": -53
+      },
+      {
+        "topic": "molten chocolate lava cake",
+        "first": {
+          "title": "Molten Chocolate Lava Cake 🍫🤤 | The Ultimate Chocolate Dessert! #Shorts",
+          "views": 887,
+          "date": "2026-11-02"
+        },
+        "repeats": [
+          {
+            "title": "Molten Chocolate Lava Cake 🍫🔥 | The Ultimate Gooey Chocolate Dessert! #Shorts",
+            "views": 567,
+            "date": "2026-11-05"
+          }
+        ],
+        "change_pct": -36
+      },
+      {
+        "topic": "fried chicken",
+        "first": {
+          "title": "Crispy Korean Fried Chicken 🍗🔥 | Spicy & Sweet Anime Cooking #Shorts",
+          "views": 170,
+          "date": "2026-10-25"
+        },
+        "repeats": [
+          {
+            "title": "Crispy Korean Fried Chicken 🍗🔥 | Sweet & Spicy Korean Chicken! #Shorts",
+            "views": 459,
+            "date": "2026-11-03"
+          }
+        ],
+        "change_pct": 170
+      },
+      {
+        "topic": "golden chicken katsu curry",
+        "first": {
+          "title": "Golden Chicken Katsu Curry 🍛🍗 | Crispy Japanese Food in Anime Style #Shorts",
+          "views": 46,
+          "date": "2026-10-29"
+        },
+        "repeats": [
+          {
+            "title": "Japanese Chicken Katsu Curry 🍛🍗 | Super Crispy Golden Chicken! #Shorts",
+            "views": 411,
+            "date": "2026-11-04"
+          }
+        ],
+        "change_pct": 793
+      }
+    ],
+    "cadence": {
+      "crowded": [
+        {
+          "date": "2026-11-04",
+          "videos": 3,
+          "views_in_order": [
+            53,
+            41,
+            411
+          ]
+        },
+        {
+          "date": "2026-11-09",
+          "videos": 3,
+          "views_in_order": [
+            157,
+            1253,
+            9
+          ]
+        }
+      ],
+      "same_minute": [
+        {
+          "at": "2026-11-09 00:00",
+          "videos": 2
+        }
+      ],
+      "max_per_day": 3,
+      "active_days": 16
+    },
+    "outliers": [
+      {
+        "title": "Spicy Chicken Ramen 🍜🔥 | Anime Cooking #Shorts",
+        "views": 1277,
+        "duration_s": 41,
+        "x": 3.79,
+        "hour": 13,
+        "date": "2026-10-22"
+      },
+      {
+        "title": "Japanese Cotton Cheesecake 🍰☁️ | The Fluffiest Jiggly Cheesecake Ever! #Shorts",
+        "views": 1253,
+        "duration_s": 21,
+        "x": 3.72,
+        "hour": 0,
+        "date": "2026-11-09"
+      },
+      {
+        "title": "Juicy Steak in Anime Style 🥩🔥 | Satisfying Cooking #Shorts",
+        "views": 1236,
+        "duration_s": 61,
+        "x": 3.67,
+        "hour": 19,
+        "date": "2026-10-18"
+      },
+      {
+        "title": "Fluffy Japanese Pancakes 🥞☁️ | So Soft & Jiggly! #Shorts",
+        "views": 1203,
+        "duration_s": 45,
+        "x": 3.57,
+        "hour": 0,
+        "date": "2026-10-27"
+      },
+      {
+        "title": "Ultimate Cheese Pizza 🍕🧀 | Insane Cheese Pull! #Shorts",
+        "views": 1088,
+        "duration_s": 44,
+        "x": 3.23,
+        "hour": 15,
+        "date": "2026-10-26"
+      },
+      {
+        "title": "Strawberry Shortcake 🍓🍰 | The Most Beautiful Japanese Dessert! #Shorts",
+        "views": 1040,
+        "duration_s": 41,
+        "x": 3.09,
+        "hour": 13,
+        "date": "2026-11-03"
+      }
+    ],
+    "status_counts": {
+      "growing": 7,
+      "normal": 8,
+      "weak": 8,
+      "new": 1,
+      "private": 0
+    },
+    "videos": [
+      {
+        "id": "nMCCNp2n2pU",
+        "title": "Japanese Takoyaki 🐙🇯🇵 | Crispy Japanese Octopus Balls Recipe! #Shorts",
+        "format": "short",
+        "privacy": "public",
+        "published": "2026-11-13 00:00",
+        "date": "2026-11-13",
+        "hour": 0,
+        "weekday": "Ju",
+        "age_days": 1,
+        "duration_s": 23,
+        "views": 154,
+        "views_per_day": 154.0,
+        "likes": 3,
+        "comments": 0,
+        "engagement_pct": 1.95,
+        "avg_view_pct": null,
+        "avg_view_s": null,
+        "tags": "none",
+        "topic": [
+          "takoyaki"
+        ],
+        "vs_median": 0.46,
+        "status": "new",
+        "length_bucket": "21–30 s"
+      },
+      {
+        "id": "9l2_97g2IOU",
+        "title": "ULTIMATE Cheese Pizza 🍕🧀 | 4 Cheese Stretchy Pizza Recipe! #Shorts",
+        "format": "short",
+        "privacy": "public",
+        "published": "2026-11-12 00:00",
+        "date": "2026-11-12",
+        "hour": 0,
+        "weekday": "Pa",
+        "age_days": 2,
+        "duration_s": 23,
+        "views": 511,
+        "views_per_day": 255.5,
+        "likes": 5,
+        "comments": 0,
+        "engagement_pct": 0.98,
+        "avg_view_pct": 54.03,
+        "avg_view_s": 12,
+        "tags": "none",
+        "topic": [
+          "cheese",
+          "pizza"
+        ],
+        "vs_median": 1.52,
+        "status": "normal",
+        "length_bucket": "21–30 s"
+      },
+      {
+        "id": "VJPPnTCoqwI",
+        "title": "Spicy Cheese Tteokbokki 🧀🌶️ | Korean Cheesy Rice Cakes Recipe! #Shorts",
+        "format": "short",
+        "privacy": "public",
+        "published": "2026-11-10 00:00",
+        "date": "2026-11-10",
+        "hour": 0,
+        "weekday": "Se",
+        "age_days": 4,
+        "duration_s": 24,
+        "views": 30,
+        "views_per_day": 7.5,
+        "likes": 0,
+        "comments": 0,
+        "engagement_pct": 0.0,
+        "avg_view_pct": 70.3,
+        "avg_view_s": 16,
+        "tags": "none",
+        "topic": [
+          "cheese",
+          "tteokbokki"
+        ],
+        "vs_median": 0.09,
+        "status": "weak",
+        "length_bucket": "21–30 s"
+      },
+      {
+        "id": "zFXyz2NoJ8g",
+        "title": "Iced Caramel Macchiato ☕ | Make a Coffee Shop Favorite at Home! (Easy Recipe)",
+        "format": "short",
+        "privacy": "public",
+        "published": "2026-11-09 12:00",
+        "date": "2026-11-09",
+        "hour": 12,
+        "weekday": "Du",
+        "age_days": 5,
+        "duration_s": 113,
+        "views": 9,
+        "views_per_day": 1.8,
+        "likes": 0,
+        "comments": 1,
+        "engagement_pct": 11.11,
+        "avg_view_pct": 81.2,
+        "avg_view_s": 91,
+        "tags": "none",
+        "topic": [
+          "iced",
+          "caramel",
+          "macchiato"
+        ],
+        "vs_median": 0.03,
+        "status": "weak",
+        "length_bucket": "61–180 s"
+      },
+      {
+        "id": "U6EjthgnH6g",
+        "title": "Thai Green Curry 🌿🥥 | Authentic Creamy Thai Chicken Curry Recipe! #Shorts",
+        "format": "short",
+        "privacy": "public",
+        "published": "2026-11-09 00:00",
+        "date": "2026-11-09",
+        "hour": 0,
+        "weekday": "Du",
+        "age_days": 5,
+        "duration_s": 21,
+        "views": 157,
+        "views_per_day": 31.4,
+        "likes": 0,
+        "comments": 0,
+        "engagement_pct": 0.0,
+        "avg_view_pct": 84.64,
+        "avg_view_s": 17,
+        "tags": "none",
+        "topic": [
+          "green",
+          "curry"
+        ],
+        "vs_median": 0.47,
+        "status": "weak",
+        "length_bucket": "21–30 s"
+      },
+      {
+        "id": "ofeomaCIKHc",
+        "title": "Japanese Cotton Cheesecake 🍰☁️ | The Fluffiest Jiggly Cheesecake Ever! #Shorts",
+        "format": "short",
+        "privacy": "public",
+        "published": "2026-11-09 00:00",
+        "date": "2026-11-09",
+        "hour": 0,
+        "weekday": "Du",
+        "age_days": 5,
+        "duration_s": 21,
+        "views": 1253,
+        "views_per_day": 250.6,
+        "likes": 2,
+        "comments": 0,
+        "engagement_pct": 0.16,
+        "avg_view_pct": 100.1,
+        "avg_view_s": 21,
+        "tags": "none",
+        "topic": [
+          "cotton",
+          "cheesecake"
+        ],
+        "vs_median": 3.72,
+        "status": "growing",
+        "length_bucket": "21–30 s"
+      },
+      {
+        "id": "4HCIjl0A8E8",
+        "title": "Chinese Xiao Long Bao 🥟🔥 | Juicy Soup Dumplings with Homemade Broth! #Shorts",
+        "format": "short",
+        "privacy": "public",
+        "published": "2026-11-08 02:00",
+        "date": "2026-11-08",
+        "hour": 2,
+        "weekday": "Ya",
+        "age_days": 6,
+        "duration_s": 24,
+        "views": 139,
+        "views_per_day": 23.2,
+        "likes": 2,
+        "comments": 1,
+        "engagement_pct": 2.16,
+        "avg_view_pct": 44.71,
+        "avg_view_s": 10,
+        "tags": "none",
+        "topic": [
+          "xiao",
+          "long",
+          "bao"
+        ],
+        "vs_median": 0.41,
+        "status": "weak",
+        "length_bucket": "21–30 s"
+      },
+      {
+        "id": "rFbrs6j7ILc",
+        "title": "Molten Chocolate Lava Cake 🍫🔥 | The Ultimate Gooey Chocolate Dessert! #Shorts",
+        "format": "short",
+        "privacy": "public",
+        "published": "2026-11-05 22:00",
+        "date": "2026-11-05",
+        "hour": 22,
+        "weekday": "Pa",
+        "age_days": 9,
+        "duration_s": 21,
+        "views": 567,
+        "views_per_day": 63.0,
+        "likes": 2,
+        "comments": 1,
+        "engagement_pct": 0.53,
+        "avg_view_pct": 70.55,
+        "avg_view_s": 14,
+        "tags": "none",
+        "topic": [
+          "molten",
+          "chocolate",
+          "lava",
+          "cake"
+        ],
+        "vs_median": 1.68,
+        "status": "normal",
+        "length_bucket": "21–30 s"
+      },
+      {
+        "id": "OGdqviPeB6A",
+        "title": "Brown Sugar Bubble Tea 🧋✨ | Homemade Boba Milk Tea! #Shorts",
+        "format": "short",
+        "privacy": "public",
+        "published": "2026-11-05 13:00",
+        "date": "2026-11-05",
+        "hour": 13,
+        "weekday": "Pa",
+        "age_days": 9,
+        "duration_s": 30,
+        "views": 494,
+        "views_per_day": 54.9,
+        "likes": 4,
+        "comments": 1,
+        "engagement_pct": 1.01,
+        "avg_view_pct": 61.980000000000004,
+        "avg_view_s": 18,
+        "tags": "none",
+        "topic": [
+          "brown",
+          "sugar",
+          "bubble",
+          "tea"
+        ],
+        "vs_median": 1.47,
+        "status": "normal",
+        "length_bucket": "21–30 s"
+      },
+      {
+        "id": "R6DjfxqLoe0",
+        "title": "Japanese Chicken Katsu Curry 🍛🍗 | Super Crispy Golden Chicken! #Shorts",
+        "format": "short",
+        "privacy": "public",
+        "published": "2026-11-04 13:00",
+        "date": "2026-11-04",
+        "hour": 13,
+        "weekday": "Ch",
+        "age_days": 10,
+        "duration_s": 43,
+        "views": 411,
+        "views_per_day": 41.1,
+        "likes": 2,
+        "comments": 1,
+        "engagement_pct": 0.73,
+        "avg_view_pct": 40.92,
+        "avg_view_s": 17,
+        "tags": "none",
+        "topic": [
+          "chicken",
+          "katsu",
+          "curry"
+        ],
+        "vs_median": 1.22,
+        "status": "normal",
+        "length_bucket": "31–45 s"
+      },
+      {
+        "id": "1rmJN1ijSqk",
+        "title": "Authentic Spicy Chicken Ramen 🍜🔥 | Rich & Spicy Japanese Ramen! #Shorts",
+        "format": "short",
+        "privacy": "public",
+        "published": "2026-11-04 01:00",
+        "date": "2026-11-04",
+        "hour": 1,
+        "weekday": "Ch",
+        "age_days": 10,
+        "duration_s": 43,
+        "views": 41,
+        "views_per_day": 4.1,
+        "likes": 2,
+        "comments": 1,
+        "engagement_pct": 7.32,
+        "avg_view_pct": 45.43,
+        "avg_view_s": 19,
+        "tags": "none",
+        "topic": [
+          "chicken",
+          "ramen"
+        ],
+        "vs_median": 0.12,
+        "status": "weak",
+        "length_bucket": "31–45 s"
+      },
+      {
+        "id": "2R2Se9CzyeM",
+        "title": "Fluffy Japanese Soufflé Pancakes 🥞☁️ | The Softest Pancakes Ever! #Shorts",
+        "format": "short",
+        "privacy": "public",
+        "published": "2026-11-04 00:00",
+        "date": "2026-11-04",
+        "hour": 0,
+        "weekday": "Ch",
+        "age_days": 10,
+        "duration_s": 43,
+        "views": 53,
+        "views_per_day": 5.3,
+        "likes": 2,
+        "comments": 1,
+        "engagement_pct": 5.66,
+        "avg_view_pct": 28.57,
+        "avg_view_s": 12,
+        "tags": "none",
+        "topic": [
+          "soufflé",
+          "pancakes"
+        ],
+        "vs_median": 0.16,
+        "status": "weak",
+        "length_bucket": "31–45 s"
+      },
+      {
+        "id": "SuoXqLdsUHU",
+        "title": "Crispy Korean Fried Chicken 🍗🔥 | Sweet & Spicy Korean Chicken! #Shorts",
+        "format": "short",
+        "privacy": "public",
+        "published": "2026-11-03 22:00",
+        "date": "2026-11-03",
+        "hour": 22,
+        "weekday": "Se",
+        "age_days": 11,
+        "duration_s": 42,
+        "views": 459,
+        "views_per_day": 41.7,
+        "likes": 3,
+        "comments": 1,
+        "engagement_pct": 0.87,
+        "avg_view_pct": 39.46,
+        "avg_view_s": 16,
+        "tags": "none",
+        "topic": [
+          "fried",
+          "chicken"
+        ],
+        "vs_median": 1.36,
+        "status": "normal",
+        "length_bucket": "31–45 s"
+      },
+      {
+        "id": "m4aHXFVY8QY",
+        "title": "Strawberry Shortcake 🍓🍰 | The Most Beautiful Japanese Dessert! #Shorts",
+        "format": "short",
+        "privacy": "public",
+        "published": "2026-11-03 13:00",
+        "date": "2026-11-03",
+        "hour": 13,
+        "weekday": "Se",
+        "age_days": 11,
+        "duration_s": 41,
+        "views": 1040,
+        "views_per_day": 94.5,
+        "likes": 7,
+        "comments": 2,
+        "engagement_pct": 0.87,
+        "avg_view_pct": 41.75,
+        "avg_view_s": 17,
+        "tags": "none",
+        "topic": [
+          "strawberry",
+          "shortcake"
+        ],
+        "vs_median": 3.09,
+        "status": "growing",
+        "length_bucket": "31–45 s"
+      },
+      {
+        "id": "vtQuglFOUXA",
+        "title": "Molten Chocolate Lava Cake 🍫🤤 | The Ultimate Chocolate Dessert! #Shorts",
+        "format": "short",
+        "privacy": "public",
+        "published": "2026-11-02 13:00",
+        "date": "2026-11-02",
+        "hour": 13,
+        "weekday": "Du",
+        "age_days": 12,
+        "duration_s": 44,
+        "views": 887,
+        "views_per_day": 73.9,
+        "likes": 10,
+        "comments": 2,
+        "engagement_pct": 1.35,
+        "avg_view_pct": 32.9,
+        "avg_view_s": 14,
+        "tags": "none",
+        "topic": [
+          "molten",
+          "chocolate",
+          "lava",
+          "cake"
+        ],
+        "vs_median": 2.63,
+        "status": "growing",
+        "length_bucket": "31–45 s"
+      },
+      {
+        "id": "OgZI4AgpeGI",
+        "title": "Golden Chicken Katsu Curry 🍛🍗 | Crispy Japanese Food in Anime Style #Shorts",
+        "format": "short",
+        "privacy": "public",
+        "published": "2026-10-29 00:00",
+        "date": "2026-10-29",
+        "hour": 0,
+        "weekday": "Pa",
+        "age_days": 16,
+        "duration_s": 44,
+        "views": 46,
+        "views_per_day": 2.9,
+        "likes": 0,
+        "comments": 2,
+        "engagement_pct": 4.35,
+        "avg_view_pct": 34.14,
+        "avg_view_s": 15,
+        "tags": "none",
+        "topic": [
+          "golden",
+          "chicken",
+          "katsu",
+          "curry"
+        ],
+        "vs_median": 0.14,
+        "status": "weak",
+        "length_bucket": "31–45 s"
+      },
+      {
+        "id": "Ry7QCjXTANg",
+        "title": "Spicy Cheese Tteokbokki 🌶️🧀 | Korean Street Food in Anime Style #Shorts",
+        "format": "short",
+        "privacy": "public",
+        "published": "2026-10-28 13:00",
+        "date": "2026-10-28",
+        "hour": 13,
+        "weekday": "Ch",
+        "age_days": 17,
+        "duration_s": 44,
+        "views": 192,
+        "views_per_day": 11.3,
+        "likes": 3,
+        "comments": 2,
+        "engagement_pct": 2.6,
+        "avg_view_pct": 35.7,
+        "avg_view_s": 15,
+        "tags": "none",
+        "topic": [
+          "cheese",
+          "tteokbokki"
+        ],
+        "vs_median": 0.57,
+        "status": "normal",
+        "length_bucket": "31–45 s"
+      },
+      {
+        "id": "6tyClb2pV90",
+        "title": "Juicy Double Cheeseburger 🍔🧀 | Anime Cooking ASMR #Shorts",
+        "format": "short",
+        "privacy": "public",
+        "published": "2026-10-28 00:00",
+        "date": "2026-10-28",
+        "hour": 0,
+        "weekday": "Ch",
+        "age_days": 17,
+        "duration_s": 44,
+        "views": 157,
+        "views_per_day": 9.2,
+        "likes": 6,
+        "comments": 2,
+        "engagement_pct": 5.1,
+        "avg_view_pct": 42.5,
+        "avg_view_s": 18,
+        "tags": "none",
+        "topic": [
+          "double",
+          "cheeseburger"
+        ],
+        "vs_median": 0.47,
+        "status": "weak",
+        "length_bucket": "31–45 s"
+      },
+      {
+        "id": "U84XcIp36XU",
+        "title": "Beautiful Japanese Sushi 🍣✨ | Satisfying Anime Cooking! #Shorts",
+        "format": "short",
+        "privacy": "public",
+        "published": "2026-10-27 13:00",
+        "date": "2026-10-27",
+        "hour": 13,
+        "weekday": "Se",
+        "age_days": 18,
+        "duration_s": 44,
+        "views": 263,
+        "views_per_day": 14.6,
+        "likes": 3,
+        "comments": 2,
+        "engagement_pct": 1.9,
+        "avg_view_pct": 34.39,
+        "avg_view_s": 15,
+        "tags": "glued",
+        "topic": [
+          "beautiful",
+          "sushi"
+        ],
+        "vs_median": 0.78,
+        "status": "normal",
+        "length_bucket": "31–45 s"
+      },
+      {
+        "id": "lqJPtMWQApY",
+        "title": "Fluffy Japanese Pancakes 🥞☁️ | So Soft & Jiggly! #Shorts",
+        "format": "short",
+        "privacy": "public",
+        "published": "2026-10-27 00:00",
+        "date": "2026-10-27",
+        "hour": 0,
+        "weekday": "Se",
+        "age_days": 18,
+        "duration_s": 45,
+        "views": 1203,
+        "views_per_day": 66.8,
+        "likes": 14,
+        "comments": 1,
+        "engagement_pct": 1.25,
+        "avg_view_pct": 71.67,
+        "avg_view_s": 32,
+        "tags": "none",
+        "topic": [
+          "pancakes"
+        ],
+        "vs_median": 3.57,
+        "status": "growing",
+        "length_bucket": "31–45 s"
+      },
+      {
+        "id": "yWE6pB_OxVE",
+        "title": "Ultimate Cheese Pizza 🍕🧀 | Insane Cheese Pull! #Shorts",
+        "format": "short",
+        "privacy": "public",
+        "published": "2026-10-26 15:00",
+        "date": "2026-10-26",
+        "hour": 15,
+        "weekday": "Du",
+        "age_days": 19,
+        "duration_s": 44,
+        "views": 1088,
+        "views_per_day": 57.3,
+        "likes": 10,
+        "comments": 1,
+        "engagement_pct": 1.01,
+        "avg_view_pct": 50.13999999999999,
+        "avg_view_s": 22,
+        "tags": "glued",
+        "topic": [
+          "cheese",
+          "pizza"
+        ],
+        "vs_median": 3.23,
+        "status": "growing",
+        "length_bucket": "31–45 s"
+      },
+      {
+        "id": "K8QrsKPRzhU",
+        "title": "Crispy Korean Fried Chicken 🍗🔥 | Spicy & Sweet Anime Cooking #Shorts",
+        "format": "short",
+        "privacy": "public",
+        "published": "2026-10-25 00:00",
+        "date": "2026-10-25",
+        "hour": 0,
+        "weekday": "Ya",
+        "age_days": 20,
+        "duration_s": 46,
+        "views": 170,
+        "views_per_day": 8.5,
+        "likes": 1,
+        "comments": 6,
+        "engagement_pct": 4.12,
+        "avg_view_pct": 50.83,
+        "avg_view_s": 23,
+        "tags": "ok",
+        "topic": [
+          "fried",
+          "chicken"
+        ],
+        "vs_median": 0.5,
+        "status": "normal",
+        "length_bucket": "46–60 s"
+      },
+      {
+        "id": "T8q0HxBEbzs",
+        "title": "Spicy Chicken Ramen 🍜🔥 | Anime Cooking #Shorts",
+        "format": "short",
+        "privacy": "public",
+        "published": "2026-10-22 13:00",
+        "date": "2026-10-22",
+        "hour": 13,
+        "weekday": "Pa",
+        "age_days": 23,
+        "duration_s": 41,
+        "views": 1277,
+        "views_per_day": 55.5,
+        "likes": 15,
+        "comments": 6,
+        "engagement_pct": 1.64,
+        "avg_view_pct": 39.22,
+        "avg_view_s": 16,
+        "tags": "ok",
+        "topic": [
+          "chicken",
+          "ramen"
+        ],
+        "vs_median": 3.79,
+        "status": "growing",
+        "length_bucket": "31–45 s"
+      },
+      {
+        "id": "v7x4hQqVCDw",
+        "title": "Juicy Steak in Anime Style 🥩🔥 | Satisfying Cooking #Shorts",
+        "format": "short",
+        "privacy": "public",
+        "published": "2026-10-18 19:00",
+        "date": "2026-10-18",
+        "hour": 19,
+        "weekday": "Ya",
+        "age_days": 27,
+        "duration_s": 61,
+        "views": 1236,
+        "views_per_day": 45.8,
+        "likes": 9,
+        "comments": 5,
+        "engagement_pct": 1.13,
+        "avg_view_pct": 31.17,
+        "avg_view_s": 19,
+        "tags": "ok",
+        "topic": [
+          "steak"
+        ],
+        "vs_median": 3.67,
+        "status": "growing",
+        "length_bucket": "61–180 s"
+      }
+    ],
+    "competitors": [],
+    "score": {
+      "total": 45,
+      "parts": {
+        "growth": 12,
+        "retention": 13,
+        "consistency": 13,
+        "packaging": 3,
+        "format": 4
+      },
+      "max": {
+        "growth": 25,
+        "retention": 25,
+        "consistency": 20,
+        "packaging": 15,
+        "format": 15
+      }
+    },
+    "delta": {
+      "since": "2026-11-11",
+      "score": -7,
+      "subscribers": 1,
+      "total_views": 721,
+      "videos": 2
+    },
+    "findings": [
+      {
+        "key": "repeat",
+        "severity": "high",
+        "text": "«chicken ramen» mavzusi takrorlangan: birinchisi 1 277 ko'rish, takrori 41 (-97%).",
+        "fix": "Bir mavzuni kamida 30 kun takrorlamang; takrorlasangiz yangi burchakdan."
+      },
+      {
+        "key": "repeat",
+        "severity": "high",
+        "text": "«pancakes» mavzusi takrorlangan: birinchisi 1 203 ko'rish, takrori 53 (-96%).",
+        "fix": "Bir mavzuni kamida 30 kun takrorlamang; takrorlasangiz yangi burchakdan."
+      },
+      {
+        "key": "repeat",
+        "severity": "high",
+        "text": "«cheese tteokbokki» mavzusi takrorlangan: birinchisi 192 ko'rish, takrori 30 (-84%).",
+        "fix": "Bir mavzuni kamida 30 kun takrorlamang; takrorlasangiz yangi burchakdan."
+      },
+      {
+        "key": "crowded",
+        "severity": "high",
+        "text": "2026-11-04 kuni 3 ta video chiqdi: 53 → 41 → 411 ko'rish.",
+        "fix": "Kuniga 2 tadan ko'p chiqarmang, orasida kamida 6 soat bo'lsin."
+      },
+      {
+        "key": "crowded",
+        "severity": "high",
+        "text": "2026-11-09 kuni 3 ta video chiqdi: 157 → 1253 → 9 ko'rish.",
+        "fix": "Kuniga 2 tadan ko'p chiqarmang, orasida kamida 6 soat bo'lsin."
+      },
+      {
+        "key": "retention",
+        "severity": "high",
+        "text": "O'rtacha tomosha 19 s (47,93%) — tomoshabinning yarmi oxirigacha ko'rmaydi.",
+        "fix": "Birinchi 1–2 soniyada eng kuchli kadrni ko'rsating, oxirgi kadrni birinchisiga ulang (loop)."
+      },
+      {
+        "key": "conversion",
+        "severity": "high",
+        "text": "1 000 ko'rishga 1,54 obuna (28 kunda +18 / −6).",
+        "fix": "Oxirida savol/CTA qo'ying, seriyalar qiling (1-qism, 2-qism), profilni to'ldiring."
+      },
+      {
+        "key": "same_minute",
+        "severity": "medium",
+        "text": "2026-11-09 00:00 da 2 ta video bir daqiqada chiqqan.",
+        "fix": "Bir vaqtda ikki video qo'ymang — ular bir-birining ko'rishini oladi."
+      },
+      {
+        "key": "engagement",
+        "severity": "medium",
+        "text": "Like+izoh ko'rishlarning 1,22% i (like 102, izoh 41, ulashish 10).",
+        "fix": "Izohga savol bering («Keyingisi: ramen yoki katsu?»), birinchi izohni o'zingiz qoldiring."
+      },
+      {
+        "key": "tags",
+        "severity": "medium",
+        "text": "24 ta videodan 19 tasida teg yo'q, 2 tasida teglar bitta qatorga yopishgan.",
+        "fix": "Har videoga 10–20 ta alohida teg; vergul bilan bitta qator yozmang."
+      },
+      {
+        "key": "hours",
+        "severity": "medium",
+        "text": "00:00 da chiqqan 10 ta video medianasi 157, 13:00 da chiqqan 7 tasiniki 494.",
+        "fix": "Asosiy vaqtni 13:00 ga o'tkazing, 00:00 dan voz keching."
+      },
+      {
+        "key": "length",
+        "severity": "medium",
+        "text": "Eng yaxshi uzunlik 61–180 s (median 622), lekin oxirgi videolarning 12% i shu oraliqda.",
+        "fix": "Keyingi videolarni 61–180 s oralig'ida qiling va 7 kundan keyin solishtiring."
+      },
+      {
+        "key": "traffic",
+        "severity": "low",
+        "text": "Trafikning 93,5% i bitta manbadan: SHORTS.",
+        "fix": "Qidiruv uchun sarlavhada aniq taom/mavzu nomi; playlistlar va 1 ta uzun kompilyatsiya."
+      }
+    ]
+  },
+  "narrative": {
+    "summary": "MoriBite 27 kunda 24 ta Shorts chiqardi. 28 kunda 11 687 ko'rish va +12 sof obunachi bor, so'nggi 7 kunda ko'rishlar oldingi haftadan 9% ko'p (3 207 va 2 949). Umumiy ball 45/100, 2026-11-11 dagidan 7 ball past. Eng katta imkoniyat — yumshoq, «jiggly» yapon desertlari va «cheese pull» naqshi. 6 ta outlier'dan 4 tasi shu naqshda: Cotton Cheesecake 1 253, Fluffy Pancakes 1 203, Cheese Pizza 1 088, Strawberry Shortcake 1 040. Ular kanal medianasidan (337) 3–3,7 baravar ko'p ko'rilgan. Eng katta muammo — mavzu takrori va chiqish tartibi: ramen takrori 41 ko'rish oldi (-97%), pancakes takrori 53 (-96%). 00:00 da chiqqan 10 ta video medianasi 157, 13:00 dagi 7 tasiniki esa 494.",
+    "growth": [
+      "Yumshoq yapon desertlari eng kuchli mavzu: Cotton Cheesecake 1 253 ko'rish va o'rtacha tomosha 100,1% (21 s, loop ishlagan), Fluffy Pancakes 1 203 (71,67%), Strawberry Shortcake 1 040. Sarlavhadagi «Fluffy / Jiggly / Most Beautiful» so'zlari bir xil his-tuyg'uni sotadi: yumshoqlik va chiroy.",
+      "«Cheese pull» va go'sht ham ishlaydi: Ultimate Cheese Pizza 1 088 (birinchi), takrori ham 511 olib medianadan 1,52 baravar oshdi. Juicy Steak 1 236 ko'rish (61 s). Vizual «cho'zilish/shirali» kadr birinchi soniyada to'xtatadi.",
+      "13:00 eng yaxshi vaqt: 7 ta video, median 494, jami 4 564. Ramen (1 277) va Shortcake (1 040) aynan 13:00 da chiqqan. Kunlar orasida dushanba kuchli: 5 ta video, median 887.",
+      "Uzunlik: 31–45 s oralig'i eng ko'p ko'rish bergan (13 ta video, median 411, jami 7 117). 61–180 s medianasi 622, lekin bu atigi 2 ta video (Steak 1 236 va Macchiato 9), shuning uchun bu ishonchli emas, uni test qilish kerak.",
+      "Kuchsiz birinchi videoni yangi sarlavha bilan qayta chiqarish yordam bergan: Fried Chicken 170 → 459 (+170%), Katsu Curry 46 → 411 (+793%). Ikkala yaxshilangan takror ham 13:00 yoki 22:00 da chiqqan, 00:00 da emas."
+    ],
+    "problems": [
+      {
+        "title": "Kuchli mavzular takrorlanib, ko'rish 84–97% ga tushgan (ramen 1 277 → 41, pancakes 1 203 → 53, tteokbokki 192 → 30)",
+        "why": "Shorts lentasi bir xil taomni ko'rgan tomoshabinga uni yana ko'rsatmaydi. Takror videolar 8 ta «weak» videoning yarmini tashkil qiladi va kanal medianasini pastga tortadi.",
+        "fix": "Har bir mavzuni 30 kun bloklash ro'yxatiga qo'shing (ramen, pancakes, tteokbokki, pizza, lava cake, cheesecake, shortcake, takoyaki va boshqalar). Takrorlash faqat kuchsiz birinchi video uchun va yangi burchakdan bo'lsin (fried chicken/katsu misoli)."
+      },
+      {
+        "title": "Bir kunda 3 ta video: 2026-11-04 (53 → 41 → 411) va 2026-11-09 (157 → 1 253 → 9)",
+        "why": "Bir kunda chiqqan videolar bir-birining birinchi soatdagi auditoriyasini bo'lib oladi. 11-09 da Cheesecake yonida Thai Curry 157 va Macchiato 9 ko'rish olgan.",
+        "fix": "Kuniga ko'pi bilan 2 ta video, orasida kamida 6 soat bo'lsin. Asosiy slot 13:00, ikkinchisi 19:00 yoki 22:00."
+      },
+      {
+        "title": "2026-11-09 00:00 da 2 ta video bir daqiqada chiqqan",
+        "why": "Bir vaqtda chiqqan ikki video bitta obunachi va lenta oqimi uchun raqobatlashadi, natijada biri «so'nadi» (Thai Curry 157).",
+        "fix": "Rejalashtiruvchida bir daqiqaga ikki slot qo'yishni taqiqlang va har bir publishAt orasini 6 soatdan kam qilmang."
+      },
+      {
+        "title": "00:00 da 10 ta video chiqqan, ularning medianasi 157 (13:00 da 494)",
+        "why": "Eng ko'p video eng kuchsiz soatda chiqyapti. Oxirgi 5 ta videoning 4 tasi 00:00 da chiqqan, natijada score 7 ballga tushgan.",
+        "fix": "Navbatdagi barcha slotlarni 13:00 ga o'tkazing, 00:00 dan butunlay voz keching. Shanba kuni hali sinalmagan, uni ham 13:00 da sinab ko'ring."
+      },
+      {
+        "title": "O'rtacha tomosha 19 s (47,93%) — yarmidan ko'pi oxirigacha ko'rmaydi",
+        "why": "Retention balli 13/25, bu eng ko'p ball yo'qotilayotgan joy. 40–45 s lik videolarda tomosha 28,57–41,75% gacha tushadi (Soufflé Pancakes 28,57%, Lava Cake 32,9%), 21 s lik Cheesecake esa 100,1%.",
+        "fix": "Birinchi 1 soniyada tayyor taomning eng «jiggly/cheese pull» kadrini ko'rsating. Jarayonni 3–4 ta tez kadrga qisqartiring, oxirgi kadrni birinchisiga ulang (loop)."
+      },
+      {
+        "title": "1 000 ko'rishga 1,54 obuna, ketish 33% (+18 / −6)",
+        "why": "Ko'rishlar obunaga aylanmayapti, kelganlarning uchdan biri ketyapti. Seriya va qaytish sababi yo'q.",
+        "fix": "Har video oxirida 1 qatorlik CTA bering («Keyingi: matcha yoki fruit sando?»). Seriya yarating (masalan «Fluffy Japan» 1-qism, 2-qism). Kanal profili va bannerini to'ldiring."
+      },
+      {
+        "title": "24 ta videodan 19 tasida teg yo'q, 2 tasida teglar yopishgan (Sushi, Cheese Pizza)",
+        "why": "Packaging balli 3/15, eng past qism. Qidiruv atigi 5,5% (643 ko'rish) beryapti, teg va aniq kalit so'z bo'lmasa bu o'smaydi. CTR API bermaydi, shuning uchun qadoq faqat teg va sarlavha orqali baholanadi.",
+        "fix": "Har videoga 10–20 ta alohida teg qo'ying (taom nomi, «japanese dessert», «anime cooking», «asmr cooking» va h.k.), vergul bilan bitta qator yozmang. Avval 6 ta outlier'dan boshlang."
+      },
+      {
+        "title": "Like+izoh ko'rishlarning 1,22% i (like 102, izoh 41, ulashish 10)",
+        "why": "Engagement past bo'lsa, Shorts lentasi videoni kengroq auditoriyaga sinashni kamaytiradi.",
+        "fix": "Har videoga birinchi izohni o'zingiz yozib qadab qo'ying, unda savol bo'lsin («Bu cheesecake'ni qaysi meva bilan yerdingiz?»). Ovoz berish uslubidagi savollar bering."
+      },
+      {
+        "title": "Trafikning 93,5% i faqat SHORTS lentasidan (10 930 ko'rish)",
+        "why": "Bitta manbaga qaramlik: lenta to'xtasa, ko'rishlar nolga tushadi (2026-10-31 va 11-01 da 1 va 0 ko'rish). Kanal sahifasi 0,6%, playlist 0,1%.",
+        "fix": "3 ta playlist oching: Japanese Desserts, Cheese Pull, Korean Street Food. Sarlavhada aniq taom nomi bo'lsin. Oy oxirida outlier'lardan 1 ta uzun kompilyatsiya chiqaring."
+      },
+      {
+        "title": "Uzunlik formati aniq emas: oxirgi videolar 21–24 s, eng ko'p ko'rish esa 31–45 s da (median 411)",
+        "why": "length_fit 0,12: oxirgi videolarning atigi 12% i eng yaxshi oraliqda. 21–30 s oralig'i medianasi 326. Qisqa video faqat kuchli loop bo'lsa ishlaydi (Cheesecake), bo'lmasa yo'q (Tteokbokki 24 s, 30 ko'rish).",
+        "fix": "Asosiy uzunlik 35–45 s bo'lsin. 2 ta videoni 61 s qilib test qiling (Steak naqshi). 21 s faqat «jiggly» loop desertlar uchun. 7 kundan keyin median bo'yicha solishtiring."
+      }
+    ],
+    "plan": {
+      "today": [
+        "Navbatdagi barcha 00:00 slotlarni 13:00 ga o'tkazing, kuniga ko'pi bilan 2 ta video va orasi kamida 6 soat bo'lsin.",
+        "6 ta outlier'ga (Ramen, Cheesecake, Steak, Pancakes, Pizza, Shortcake) 10–20 tadan alohida teg qo'ying, Sushi va Pizza'dagi yopishgan teglarni ajrating.",
+        "Shu 6 ta outlier ostiga savolli birinchi izoh yozib qadab qo'ying.",
+        "Content rejasiga 30 kunlik bloklash ro'yxatini kiriting: ramen, pancakes, tteokbokki, pizza, lava cake, fried chicken, katsu, cheesecake, shortcake, takoyaki, bubble tea, xiao long bao, thai curry, sushi, cheeseburger, steak, macchiato."
+      ],
+      "week": [
+        "Kuniga 1 ta Shorts, 13:00 da; dushanbaga eng kuchli g'oyani qo'ying (dushanba medianasi 887).",
+        "Haftaning 5 ta videosidan 3 tasi «fluffy/jiggly dessert» yoki «cheese pull» naqshida bo'lsin.",
+        "2 ta videoni 61 s, qolganlarini 35–45 s qiling; hammasida birinchi kadrda tayyor taom va oxirida loop bo'lsin.",
+        "Har video oxiriga 1 qatorlik CTA va «keyingi taom» savolini qo'shing.",
+        "Qolgan 13 ta tegsiz videoga teg qo'shib chiqing.",
+        "2026-11-21 da tekshiring: o'rtacha tomosha 47,93% dan, obuna/1k 1,54 dan, 13:00 medianasi 494 dan oshdimi."
+      ],
+      "month": [
+        "«Fluffy Japan» seriyasini boshlang (1-qism, 2-qism...) va sarlavhada qism raqamini yozing.",
+        "3 ta playlist oching (Japanese Desserts, Cheese Pull, Korean Street Food) va barcha videolarni ularga tarqating.",
+        "Outlier'lardan (6 ta, jami 7 097 ko'rish) 1 ta uzun kompilyatsiya chiqaring: kanalda long 0 ta, qidiruv esa 5,5%.",
+        "Har hafta oxirida mavzu, soat va uzunlik bo'yicha medianani solishtirib, kuchsiz naqshni (masalan dumplings 139, cheeseburger 157) to'xtating.",
+        "Oy oxirida ballni 45 dan yuqoriga chiqaring: avval packaging (3/15) va retention (13/25)."
+      ]
+    },
+    "ideas": [
+      {
+        "title": "Japanese Fluffy Milk Bread 🍞☁️ | So Soft It Jiggles! #Shorts",
+        "hook": "Barmoq bilan bosilgan non sekin qaytib ko'tariladi, yaqin kadrda va ovozli.",
+        "length_s": 40,
+        "why": "«Fluffy/Jiggly» naqshi eng kuchli: Pancakes 1 203, Cheesecake 1 253. Uzunligi 31–45 s oralig'ida (median 411)."
+      },
+      {
+        "title": "Japanese Purin Pudding 🍮✨ | The Jiggliest Dessert Ever! #Shorts",
+        "hook": "Likopchaga ag'darilgan pudding chayqaladi, karamel ustidan oqib tushadi.",
+        "length_s": 21,
+        "why": "Cotton Cheesecake (21 s) 100,1% tomosha va 1 253 ko'rish oldi. Qisqa loopli «jiggly» desert shu formulani takrorlaydi."
+      },
+      {
+        "title": "Mozzarella Corn Dog 🧀🌭 | Insane Cheese Pull! #Shorts",
+        "hook": "Corn dog o'rtasidan sindiriladi va pishloq bir metrga cho'ziladi.",
+        "length_s": 40,
+        "why": "«Insane Cheese Pull» sarlavhasi Pizza'da 1 088 ko'rish bergan. Korean street food mavzusi, lekin takror emas."
+      },
+      {
+        "title": "Japanese Wagyu Steak Sando 🥩🍞 | Juicy & Perfectly Pink! #Shorts",
+        "hook": "Sando pichoq bilan kesiladi va pushti, shirali steak kesimi ochiladi.",
+        "length_s": 61,
+        "why": "Juicy Steak (61 s) 1 236 ko'rish va 19:00 da chiqqan. Bu 61 s uzunlik testi."
+      },
+      {
+        "title": "Japanese Fruit Sando 🍓🥝 | The Most Beautiful Sandwich Ever! #Shorts",
+        "hook": "Sandvich kesilganda ichida qulupnay va kivi gul shaklida ko'rinadi.",
+        "length_s": 35,
+        "why": "«The Most Beautiful Japanese Dessert» Shortcake'da 1 040 ko'rish (13:00) bergan, kesim «reveal»i birinchi soniyada to'xtatadi."
+      },
+      {
+        "title": "Matcha Swiss Roll 🍵🍰 | The Softest Japanese Roll Cake! #Shorts",
+        "hook": "Yashil biskvit krem bilan o'raladi, so'ng kesimda spiral ko'rinadi.",
+        "length_s": 40,
+        "why": "Yumshoq yapon desert naqshi (Shortcake 1 040, Pancakes 1 203). Matcha esa yangi, takrorlanmagan mavzu."
+      },
+      {
+        "title": "Cheesy Omurice 🍳🧀 | Anime-Style Omelette Rice! #Shorts",
+        "hook": "Guruch ustidagi omlet pichoq bilan kesiladi va ochilib, pishloq oqib tushadi.",
+        "length_s": 45,
+        "why": "«Anime Cooking» sarlavhasi Ramen'da 1 277 bergan, omletning ochilishi esa «cheese pull»ga o'xshash vizual lahza."
+      }
+    ]
+  }
+}

@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montaj Pro Designs</title>
+<style>
+:root{
+  --bg:#0b0c0f; --panel:#14161b; --panel2:#1b1e25; --panel3:#22262f; --line:#262a33; --line2:#343a46;
+  --text:#eef0f4; --dim:#9aa1b0; --faint:#666e7d; --brand:#ffd400; --brand2:#ff8a00; --ok:#35d07f; --warn:#ffb020;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#f3f4f7; --panel:#fff; --panel2:#f3f5f8; --panel3:#e9ecf1; --line:#e2e5ea; --line2:#d0d5dd;
+    --text:#14171c; --dim:#5b6372; --faint:#8a92a0;
+  }
+}
+:root[data-theme="dark"]{--bg:#0b0c0f; --panel:#14161b; --panel2:#1b1e25; --panel3:#22262f; --line:#262a33; --line2:#343a46; --text:#eef0f4; --dim:#9aa1b0; --faint:#666e7d}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font:14.5px/1.55 system-ui,Inter,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:24px 16px 80px}
+header.top{display:flex;gap:14px;align-items:center;margin-bottom:18px}
+.logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--brand2));display:grid;place-items:center;font:900 22px/1 Inter;color:#141414;flex:none}
+h1{margin:0;font-size:22px;letter-spacing:-.01em}
+.sub{color:var(--dim);margin:2px 0 0;font-size:13.5px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+.card h2{margin:0 0 10px;font-size:17px}
+.card h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);margin:18px 0 8px}
+.note{border-left:3px solid var(--warn);background:color-mix(in srgb,var(--warn) 9%,transparent);padding:10px 14px;border-radius:0 10px 10px 0;font-size:13.5px;margin:10px 0}
+.note.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 9%,transparent)}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.nav a{padding:7px 12px;border-radius:99px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);text-decoration:none;font-size:13px;font-weight:600}
+.nav a:hover{border-color:var(--brand)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td,th{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+td:first-child{color:var(--dim);width:42%}
+td b{font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1px solid rgba(128,128,128,.5)}
+.rc{scroll-margin-top:12px}
+.rc-hd{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.rc-hd .n{width:40px;height:40px;border-radius:11px;background:var(--panel3);display:grid;place-items:center;font-weight:900;font-size:17px;flex:none}
+.rc-hd h2{margin:0;font-size:19px}
+.rc-hd p{margin:2px 0 0;color:var(--dim);font-size:13.5px}
+.badge{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--brand);color:#141414;margin-left:8px;vertical-align:3px}
+.rc-body{display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:860px){.rc-body{grid-template-columns:1fr}}
+.pvcol{position:sticky;top:12px}
+.frame{position:relative;overflow:hidden;border-radius:12px;margin:0 auto;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.frame .bgimg{position:absolute;inset:0}
+.frame .lbx{position:absolute;left:0;right:0;background:#000;z-index:2}
+.frame .grain{position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55))}
+.frame .dimv{position:absolute;inset:0;background:#000;z-index:4}
+.el{position:absolute;z-index:6;display:flex;align-items:center;justify-content:center;gap:.3em;text-align:center;line-height:1.15;white-space:normal}
+.subl{position:absolute;left:0;right:0;z-index:5;text-align:center;line-height:1.18;padding:0 6%}
+.subl .cue{display:inline-block}
+.pbar{position:absolute;left:0;height:3px;z-index:7;width:38%}
+.pvcap{font-size:12px;color:var(--faint);text-align:center;margin-top:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:1100px){.grid2{grid-template-columns:1fr}}
+.box{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.box h4{margin:0 0 6px;font-size:13.5px;display:flex;align-items:center;gap:8px}
+.box h4 .num{width:22px;height:22px;border-radius:6px;background:var(--panel3);display:grid;place-items:center;font-size:11.5px;font-weight:800}
+.elhd{display:flex;align-items:center;gap:8px;margin:14px 0 6px;font-weight:700}
+.elhd .tag{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--panel3);color:var(--dim);font-weight:600}
+.tabn{font-size:11.5px;color:var(--brand);font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding-top:10px!important}
+ul.tips{margin:6px 0 0;padding-left:18px}
+ul.tips li{margin:3px 0}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.btn:hover{border-color:var(--brand)}
+.btn.primary{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#141414;border-color:transparent}
+pre.code{background:#07080a;color:#c3cad6;border-radius:10px;padding:10px 12px;font:11.5px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all;max-height:160px;overflow:auto;margin:8px 0 0}
+.pick td:first-child{width:auto;color:var(--text)}
+.pick a{color:var(--brand);font-weight:700;text-decoration:none}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--panel3);border:1px solid var(--line2);padding:10px 16px;border-radius:12px;z-index:9;font-size:13.5px}
+@media print{.btn,pre.code,.pvcol{display:none}.rc-body{grid-template-columns:1fr}.card{break-inside:avoid}}
+.pwrap{display:grid;gap:10px}
+.pcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}
+.pwrap .pcard{margin-top:0}
+.ph{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:14px}
+.ph .pn{width:24px;height:24px;border-radius:7px;background:var(--brand);color:#141414;display:grid;place-items:center;font-weight:900;font-size:12.5px;flex:none}
+.ph .pk{margin-left:auto;font-size:11.5px;color:var(--faint)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+.pf{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 9px;display:flex;flex-direction:column;gap:2px;font-size:12.5px}
+.pf span{color:var(--dim);font-size:11.5px}
+.pf em{font-style:normal}
+.pf code{font:700 13px/1.35 ui-monospace,Menlo,monospace;background:var(--panel3);padding:3px 6px;border-radius:5px;display:inline-block}
+.pf.df{opacity:.45}
+.psub{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);margin:10px 0 6px}
+.pwhere{margin-top:8px;font-size:12.5px;color:var(--dim);line-height:1.5}
+.pwhere b{color:var(--text)}
+.cvbox{margin-top:16px}
+.cvtabs{display:inline-flex;gap:4px;background:var(--panel3);padding:3px;border-radius:10px;margin-left:auto}
+.cvtabs button{border:0;background:transparent;color:var(--dim);font:inherit;font-size:12.5px;font-weight:700;padding:6px 11px;border-radius:8px;cursor:pointer}
+.cvtabs button.on{background:var(--panel);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.cvview{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;margin:12px 0 4px}
+.cvview canvas{display:block;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);background:#111}
+.cvview .big.h{width:min(100%,560px)}
+.cvview .big.v{width:min(100%,270px)}
+.cvmini{display:grid;gap:6px;font-size:11.5px;color:var(--faint)}
+.cvmini canvas.h{width:168px}
+.cvmini canvas.v{width:96px}
+.cvmini .yt{display:flex;gap:8px;align-items:flex-start;max-width:330px}
+.cvmini .yt b{display:block;color:var(--text);font-size:12.5px;line-height:1.3}
+.lt{width:100%;font-size:12.5px;border-collapse:collapse}
+.lt th{font-size:11px;white-space:nowrap}
+.lt td,.lt th{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.lt td:first-child{width:auto;color:var(--text);font-weight:800}
+.lt td{white-space:nowrap}
+.lt td.wrap{white-space:normal;min-width:120px}
+.lt{min-width:760px}
+.lt .sw{width:12px;height:12px}
+.fxrow{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.fxrow span{background:var(--panel3);border-radius:8px;padding:4px 9px;font-size:12.5px}
+.fxrow span b{font-variant-numeric:tabular-nums}
+.tabbar{position:sticky;top:0;z-index:20;display:flex;gap:8px;padding:10px 0;background:var(--bg);margin-bottom:8px}
+.tabbar button{flex:1;border:1px solid var(--line2);background:var(--panel);color:var(--text);font:inherit;font-weight:800;font-size:15px;padding:12px 10px;border-radius:12px;cursor:pointer}
+.tabbar button small{display:block;font-weight:500;font-size:12px;color:var(--dim);margin-top:2px}
+.tabbar button.on{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#141414;border-color:transparent}
+.tabbar button.on small{color:#141414b3}
+details{margin-top:10px}
+details>summary{cursor:pointer;font-weight:800;font-size:14px;padding:6px 0}
+.mini-note{color:var(--dim);font-size:13px;margin:4px 0 8px}
+.rc .cvbox{margin-top:16px}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.btn.sm{padding:6px 10px;font-size:12.5px}
+.row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.empty{color:var(--dim);padding:30px;text-align:center}
+@media (max-width:640px){header.top{flex-wrap:wrap}.wrap{padding:16px 12px 60px}.card{padding:14px}.tabbar button{font-size:13.5px;padding:10px 6px}}
+</style>
+<style id="fontfaces"></style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="logo">M</div><div><h1>Montaj Pro Studio — ready designs</h1>
+<p class="sub" id="subTitle">Shorts (9:16) and long YouTube videos (16:9) — each design sets the style, subtitles, hooks/CTA and the cover for its own format.</p></div>
+<div class="top-actions"><a class="btn sm" href="./">← Back to the app</a></div></header>
+
+<section class="card">
+  <h2>How to use</h2>
+  <ol style="margin:6px 0 0;padding-left:20px">
+    <li>Pick your video type below: <b>📱 Shorts</b> or <b>🖥 Long video</b>.</li>
+    <li>Find a design that fits your topic in the table. Not sure? Take <b>design 1 (Universal)</b>.</li>
+    <li>Press <b>“Use in Montaj Pro”</b>. The design goes straight into the app tab you have open (or opens the app):
+      format, edit style, color, audio, subtitles, hooks &amp; CTA and the cover are all filled in — render-ready.</li>
+    <li>Optional: in section 8 click the cover’s <b>Background</b> layer, pick a nice frame (or upload your own image) and press <b>“Save cover”</b>.</li>
+    <li>Change the hook texts to match your video (section 7 → element → <b>Text</b>) and press <b>Render</b>.</li>
+  </ol>
+  <div class="note">The app also has all of these designs in its <b>“Ready designs”</b> section at the top, and every cover is in the Cover Studio templates.
+    <b>Adding more designs:</b> put a <code>.json</code> file into the <code>designs/</code> folder (or use <b>Import</b> / <b>Save current as design</b> in the app) — it shows up here and in the app automatically.</div>
+</section>
+
+<div class="tabbar"><button data-tab="short">📱 Shorts — <span id="nS">0</span><small>9:16 · 1080×1920 · 15–60 s</small></button><button data-tab="long">🖥 Long video — <span id="nL">0</span><small>16:9 · 1920×1080 · 3–20 min</small></button></div>
+
+<div class="pane" data-pane="short">
+  <section class="card">
+    <h2>📱 Rules for Shorts</h2>
+    <ul class="tips">
+      <li>Hook in the <b>first 0–3.5 seconds</b>, in the <b>upper part</b> of the screen (y ≈ 20%). Subtitles slightly below the middle.</li>
+      <li>Keep the bottom 20% and the right edge empty — the like/comment buttons cover them. Turn on <b>“Safe zone”</b> in the preview to check.</li>
+      <li>Big subtitles (100–145%), <b>2–4 words</b> per screen.</li>
+      <li>One CTA in the last 4–6 seconds: Subscribe, Comment or Save.</li>
+      <li>9:16 cover with “Add to the start of the video” = <b>0.15 s</b> — so Shorts can pick it as the cover.</li>
+    </ul>
+  </section>
+  <section class="card"><h2>Which design for which Short</h2><div class="tw"><table class="pick"><thead><tr><th>Video type</th><th>Design</th><th>Accent</th></tr></thead><tbody id="pickS"></tbody></table></div></section>
+  <div id="recS"></div>
+</div>
+
+<div class="pane" data-pane="long" hidden>
+  <section class="card">
+    <h2>🖥 Rules for long videos</h2>
+    <ul class="tips">
+      <li>Subtitles <b>at the bottom, 2 lines</b>, <b>6–8 words</b> per screen, size 85–95% — easy on the eyes.</li>
+      <li>Hook / intro title in the first 0–5 seconds; a <b>chapter title</b> at the start of each part (duplicate the element ⧉ and change its time).</li>
+      <li><b>Like</b> in the middle (50%), <b>Subscribe</b> in the last 8 seconds.</li>
+      <li>Text top-left or bottom-left: faces and the main subject are usually in the center. Keep the bottom-right corner empty.</li>
+      <li>Quality <b>“High”</b>, 16:9 cover (uploaded to YouTube automatically). “Add to the start of the video” = <b>No</b>.</li>
+    </ul>
+  </section>
+  <section class="card"><h2>Which design for which long video</h2><div class="tw"><table class="pick"><thead><tr><th>Video type</th><th>Design</th><th>Accent</th></tr></thead><tbody id="pickL"></tbody></table></div></section>
+  <div id="recL"></div>
+</div>
+<div id="loadErr" class="card empty" hidden></div>
+</div>
+<script>
+"use strict";
+/* =====================================================================
+   Ready designs — rendered from designs/*.json (GET /api/designs).
+   Add a design = add a JSON file (or Import / Save in the app). Nothing
+   here is hard-coded per design.
+   ===================================================================== */
+let ALL = [], FONTS = [];
+const LOOKNAME = {natural:"Natural", cinematic:"Cinema (teal & orange)", warm:"Warm (golden hour)", cool:"Cool / moody", vivid:"Vivid (Shorts)",
+  matte:"Matte film", vintage:"Vintage", bw:"Black & white", auto:"Auto"};
+const ICONS = {cinematic:"🎬 Cinematic", dynamic:"⚡ Dynamic", energetic:"🔥 Energetic", documentary:"📚 Documentary", dreamy:"🌙 Dreamy", minimal:"◻️ Minimal", auto:"Auto"};
+const FMT = {shorts:"YouTube Shorts (9:16)", youtube:"YouTube (16:9)"};
+const TRANS = {auto:"Auto", cuts:"Cuts only", few:"Few", many:"Many"};
+const LINK = {auto:"Auto", match:"1 clip → 1 voice", mix:"Mixed"};
+const QUAL = {small:"Small file", standard:"Standard", high:"High quality"};
+const GRAIN = {"0":"Off","0.05":"Light","0.1":"Medium","0.18":"Strong (film)", auto:"Auto"};
+const LBX = {auto:"By style", on:"Always", off:"No"};
+const FIT = {auto:"Auto", blur:"Blurred background", cover:"Crop to fill"};
+const FPS = {"30":"30 fps", "25":"25 fps", "24":"24 fps (cinema)", "60":"60 fps"};
+const PROG = {none:"None", top:"Top", bottom:"Bottom"};
+const LOGO = {tl:"↖", tr:"↗", bl:"↙", br:"↘"};
+const ENTR = {pop:"pop", zoom:"zoom", slide:"slide", fade:"fade"};
+const WFX = {highlight:"highlight — current word in the accent color", sweep:"sweep — read words fill with color", bounce:"bounce — current word jumps",
+  box:"box — current word in a colored box", reveal:"reveal — words appear one by one", none:"none"};
+const POS = {top:"Top", middle:"Middle", bottom:"Bottom"};
+const DIRS = {left:"From / to the left", right:"From / to the right", top:"From / to the top", bottom:"From / to the bottom"};
+const ANCH = {start:"From video start (s)", end:"From video end (s)", pct:"Percent of video (%)"};
+const HINTP = {hook:"any hook from the palette (e.g. “Big headline”)", subscribe:"“Subscribe” from the CTA palette", like:"“Like” from the CTA palette",
+  comment:"“Comment” from the CTA palette", save:"“Save” from the CTA palette", bell:"“Bell” from the CTA palette", share:"“Share” from the CTA palette", follow:"“Follow” from the CTA palette"};
+const SEL_OVL = {none:"None", left:"From the left", right:"From the right", bottom:"From the bottom", top:"From the top", full:"Whole frame"};
+const SEL_ALN = {left:"Left", center:"Center", right:"Right"};
+const SEL_SHP = {rect:"Rectangle", circle:"Circle", arrow:"Arrow", line:"Line"};
+const CSZ = {yt:[1280,720], vertical:[1080,1920]};
+const KNAME = {yt:"YouTube 16:9 · 1280×720", vertical:"Shorts / Reels 9:16 · 1080×1920"};
+const BD = {zoom:1, px:0, py:0, bright:1, contrast:1.08, sat:1.15, blur:0, tint:"#000000", tint_a:0, overlay:"none", overlay_color:"#000000", overlay_a:0.7, vignette:0.25};
+const TD = {type:"text", text:"", x:0.5, y:0.5, w:0.8, font:"Montserrat Black", size:110, color:"#FFFFFF", accent:"#FFD400", accent_last:false, upper:true, align:"center",
+  lh:1.05, ls:0, outline:0.08, outline_color:"#000000", shadow:0.05, shadow_color:"#000000", glow:0, glow_color:"#27D3FF", bg:false, bg_color:"#FFD400", bg_alpha:1,
+  radius:0.25, pad:0.3, rot:0, opacity:1, hidden:false};
+const SD = {type:"shape", shape:"rect", x:0.5, y:0.5, w:0.4, h:0.15, fill:"#E50914", alpha:1, stroke:0, stroke_color:"#FFFFFF", radius:0.2, rot:0, opacity:1, hidden:false};
+// where the subject sits in the placeholder scene, per built-in design number
+const SUBJ_H = [[0.73,0.5,0.4,0.86],[0.76,0.5,0.4,0.9],[0.5,0.5,0.9,0.6],[0.74,0.5,0.4,0.95],[0.5,0.42,0.9,0.6],[0.75,0.52,0.38,0.86],[0.73,0.47,0.36,0.8],[0.5,0.35,0.95,0.5],[0.74,0.56,0.44,0.8],[0.77,0.52,0.36,0.95]];
+const SUBJ_V = [[0.5,0.68,0.84,0.46],[0.5,0.68,0.9,0.5],[0.5,0.5,0.9,0.6],[0.5,0.7,0.8,0.5],[0.5,0.45,0.9,0.4],[0.5,0.68,0.84,0.44],[0.55,0.66,0.8,0.44],[0.5,0.4,0.95,0.5],[0.5,0.68,0.9,0.46],[0.5,0.7,0.8,0.5]];
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hexA = (h, a) => { const n = parseInt((h||"#000000").slice(1),16); return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})` };
+const rgba = (h, a) => hexA(h || "#000000", a);
+const sw = c => `<span class="sw" style="background:${esc(c)}"></span><b>${esc(String(c).toUpperCase())}</b>`;
+const swc = sw;
+const pc = v => Math.round(v*100) + "%";
+const P = pc, X2 = v => (+v).toFixed(2), DEG = v => v + "°", PX = v => v + "px";
+const yes = b => b ? "✅ on" : "⬜ off";
+const onoff = yes;
+const rich = (t, acc) => esc(t).replace(/\*([^*]+)\*/g, `<span style="color:${esc(acc)}">$1</span>`);
+const fi = (k, v, def) => `<div class="pf${def ? " df" : ""}"><span>${k}</span><em>${v}</em></div>`;
+function toast(m){ const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 3200) }
+
+/* fonts: the app's own font files, so the preview uses exactly the render's fonts */
+function famOf(name){ const i = FONTS.findIndex(f => f.name === name); return i < 0 ? "sans-serif" : `'MPF${i}'` }
+const pf = (l, s) => `${s}px ${famOf(l.font)}`;
+
+/* JSON design -> the shape the page renders */
+function toRecipe(d){
+  const s = d.settings || {}, sub = Object.assign({}, d.subtitles || {});
+  return Object.assign({}, s, {
+    id: d.id, kind: d.kind, name: d.name, for: d.for || "", star: !!d.star, custom: !!d.custom, accent: d.accent || "#FFD400",
+    bgc: d.scene || ["#3a3f4b", "#1f232b", "#121418"], theme: d.custom ? -1 : ((d.order || 1) - 1) % 10,
+    look: [LOOKNAME[s.look] || s.look || "Auto"], subFont: sub.font || "Montserrat Black", subTpl: sub.template || "karaoke", sub,
+    els: (d.elements || []).map(e => Object.assign({alts: [], hint: e.role || "hook"}, e)),
+    cover: d.cover || {}, tips: d.tips || [], raw: d});
+}
+function design(r, kind){
+  const c = r.cover[kind] || r.cover[r.kind === "long" ? "yt" : "vertical"] || {bg:{}, layers:[]};
+  return {bg: Object.assign({}, BD, c.bg), layers: (c.layers || []).map(l => Object.assign({}, l.type === "shape" ? SD : TD, l))};
+}
+const SUBJ = (r, k) => (r.raw.subject || {})[k] || (r.theme >= 0 ? (k === "yt" ? SUBJ_H : SUBJ_V)[r.theme] : (k === "yt" ? [0.72,0.5,0.4,0.8] : [0.5,0.66,0.84,0.46]));
+
+/* --- cover drawing: same logic as the app's cover.js --- */
+function cvRound2(c, x, y, w, h, r){ c.beginPath(); if(c.roundRect) c.roundRect(x, y, w, h, Math.max(0, Math.min(r, w/2, h/2))); else c.rect(x, y, w, h) }
+function cvLines2(c, l, W){
+  let text = l.text || ""; if(l.upper) text = text.toUpperCase();
+  const maxW = l.w > 0 ? l.w*W : 1e9, lines = [];
+  for(const para of text.split("\n")){ let cur = "";
+    for(const w of para.split(/\s+/).filter(Boolean)){ const t = (cur + " " + w).trim();
+      if(cur && c.measureText(t.replace(/\*/g,"")).width > maxW){ lines.push(cur); cur = w } else cur = t }
+    lines.push(cur) }
+  return lines.filter((x,i) => x || lines.length === 1);
+}
+function textBox(c, l, W){
+  c.font = pf(l, l.size); try{ c.letterSpacing = (l.ls||0) + "px" }catch(e){}
+  const lines = cvLines2(c, l, W), widths = lines.map(ln => c.measureText(ln.replace(/\*/g,"")).width);
+  const tw = Math.max(1, ...widths), th = l.size*l.lh*lines.length, pad = l.bg ? l.pad*l.size : 0;
+  return {lines, widths, tw, th, bw: tw + 2*pad, bh: th + 2*pad*0.75};
+}
+function cvText2(c, l, W){
+  const {lines, widths, tw, th, bw, bh} = textBox(c, l, W); c.textBaseline = "middle";
+  const words = lines.map(ln => ln.split(" ")), lh = l.size*l.lh;
+  if(l.bg){ c.save(); c.fillStyle = rgba(l.bg_color, l.bg_alpha);
+    if(l.shadow > 0){ c.shadowColor = "rgba(0,0,0,.45)"; c.shadowOffsetX = c.shadowOffsetY = l.shadow*l.size }
+    cvRound2(c, -bw/2, -bh/2, bw, bh, l.radius*bh/2); c.fill(); c.restore() }
+  const total = words.flat().length;
+  const sx = i => l.align === "left" ? -tw/2 : l.align === "right" ? tw/2 - widths[i] : -widths[i]/2;
+  const pass = mode => lines.forEach((ln, i) => { let x = sx(i); const y = -th/2 + lh*(i + 0.5);
+    words[i].forEach((w, j) => { const last = i === lines.length-1 && j === words[i].length-1;
+      const acc = w.includes("*") || (l.accent_last && last && total > 1), word = w.replace(/\*/g,"");
+      const ww = c.measureText(word).width, sp = c.measureText(" ").width;
+      if(mode === "stroke") c.strokeText(word, x, y); else { c.fillStyle = acc ? (l.accent || l.color) : l.color; c.fillText(word, x, y) }
+      x += ww + sp }) });
+  c.textAlign = "left"; c.lineJoin = "round"; c.miterLimit = 2;
+  if(l.glow > 0){ c.save(); c.shadowColor = l.glow_color; c.shadowBlur = l.size*0.35*l.glow; pass("fill"); pass("fill"); c.restore() }
+  if(l.outline > 0){ c.save(); c.strokeStyle = l.outline_color; c.lineWidth = l.outline*l.size*2;
+    if(l.shadow > 0 && !l.bg){ c.shadowColor = rgba(l.shadow_color, 0.7); c.shadowOffsetX = c.shadowOffsetY = l.shadow*l.size }
+    pass("stroke"); c.restore() }
+  c.save(); if(l.shadow > 0 && !l.bg && !(l.outline > 0)){ c.shadowColor = rgba(l.shadow_color, 0.7); c.shadowOffsetX = c.shadowOffsetY = l.shadow*l.size }
+  pass("fill"); c.restore(); try{ c.letterSpacing = "0px" }catch(e){}
+}
+function cvShape2(c, l, W, H){
+  const w = l.w*W, h = l.h*H; c.fillStyle = rgba(l.fill, l.alpha); c.beginPath();
+  if(l.shape === "circle") c.ellipse(0, 0, w/2, h/2, 0, 0, Math.PI*2);
+  else if(l.shape === "arrow"){ const sh = h*0.42;
+    c.moveTo(-w/2, -sh/2); c.lineTo(w/2 - h*0.55, -sh/2); c.lineTo(w/2 - h*0.55, -h/2); c.lineTo(w/2, 0);
+    c.lineTo(w/2 - h*0.55, h/2); c.lineTo(w/2 - h*0.55, sh/2); c.lineTo(-w/2, sh/2); c.closePath() }
+  else cvRound2(c, -w/2, -h/2, w, h, l.radius*Math.min(w,h)/2);
+  c.fill(); if(l.stroke > 0){ c.strokeStyle = l.stroke_color; c.lineWidth = l.stroke; c.lineJoin = "round"; c.stroke() }
+}
+function drawScene(c, r, kind, W, H, b, img){
+  if(img){ const sc = Math.max(W/img.naturalWidth, H/img.naturalHeight)*b.zoom, dw = img.naturalWidth*sc, dh = img.naturalHeight*sc;
+    c.filter = `brightness(${b.bright}) contrast(${b.contrast}) saturate(${b.sat})`; c.drawImage(img, (W-dw)/2, (H-dh)/2, dw, dh); c.filter = "none"; return }
+  const off = document.createElement("canvas"); off.width = W; off.height = H; const o = off.getContext("2d");
+  const g = o.createLinearGradient(0,0,W*0.4,H); g.addColorStop(0,r.bgc[0]); g.addColorStop(0.55,r.bgc[1]); g.addColorStop(1,r.bgc[2]); o.fillStyle = g; o.fillRect(0,0,W,H);
+  const s = SUBJ(r, kind), sx = s[0]*W, sy = s[1]*H, sw2 = s[2]*W, sh2 = s[3]*H;
+  const rg = o.createRadialGradient(sx,sy,10,sx,sy,Math.max(sw2,sh2)*0.6); rg.addColorStop(0,"rgba(255,255,255,.4)"); rg.addColorStop(1,"rgba(255,255,255,0)"); o.fillStyle = rg; o.fillRect(0,0,W,H);
+  o.fillStyle = "rgba(255,255,255,.08)"; o.beginPath(); o.ellipse(sx, sy+sh2*0.18, sw2*0.34, sh2*0.36, 0, 0, Math.PI*2); o.fill();
+  o.beginPath(); o.arc(sx, sy-sh2*0.2, Math.min(sw2,sh2)*0.16, 0, Math.PI*2); o.fill();
+  c.filter = `brightness(${b.bright}) contrast(${b.contrast}) saturate(${b.sat})`; c.drawImage(off,0,0); c.filter = "none";
+}
+function drawCover2(canvas, r, kind, img){
+  const [W,H] = CSZ[kind], d = design(r, kind), b = d.bg; canvas.width = W; canvas.height = H;
+  const c = canvas.getContext("2d"); c.clearRect(0,0,W,H);
+  drawScene(c, r, kind, W, H, b, img);
+  if(b.tint_a > 0){ c.fillStyle = rgba(b.tint, b.tint_a); c.fillRect(0,0,W,H) }
+  if(b.overlay !== "none"){ const dir = {left:[0,0,W*0.8,0], right:[W,0,W*0.2,0], bottom:[0,H,0,H*0.25], top:[0,0,0,H*0.75]}[b.overlay];
+    if(dir){ const gr = c.createLinearGradient(...dir); gr.addColorStop(0, rgba(b.overlay_color, b.overlay_a)); gr.addColorStop(1, rgba(b.overlay_color, 0)); c.fillStyle = gr }
+    else c.fillStyle = rgba(b.overlay_color, b.overlay_a);
+    c.fillRect(0,0,W,H) }
+  if(b.vignette > 0){ const rr = c.createRadialGradient(W/2,H/2,Math.min(W,H)*0.35,W/2,H/2,Math.hypot(W,H)*0.55);
+    rr.addColorStop(0,"rgba(0,0,0,0)"); rr.addColorStop(1,`rgba(0,0,0,${b.vignette})`); c.fillStyle = rr; c.fillRect(0,0,W,H) }
+  if(!img){ const s = SUBJ(r, kind); c.save(); c.setLineDash([14,10]); c.lineWidth = 3; c.strokeStyle = "rgba(255,255,255,.4)";
+    cvRound2(c, (s[0]-s[2]/2)*W, (s[1]-s[3]/2)*H, s[2]*W, s[3]*H, 22); c.stroke(); c.setLineDash([]);
+    c.fillStyle = "rgba(255,255,255,.55)"; c.font = `600 ${Math.round(W*0.017)}px system-ui, sans-serif`; c.textAlign = "center"; c.textBaseline = "top";
+    c.fillText("YOUR FRAME: FACE / SUBJECT HERE", s[0]*W, (s[1]-s[3]/2)*H + 12); c.restore() }
+  for(const l of d.layers){ if(l.hidden) continue; c.save(); c.translate(l.x*W, l.y*H); c.rotate((l.rot||0)*Math.PI/180); c.globalAlpha = l.opacity ?? 1;
+    if(l.type === "text") cvText2(c, l, W); else if(l.type === "shape") cvShape2(c, l, W, H); c.restore() }
+}
+
+/* --- field-by-field description (manual setup) --- */
+function where(l, W, H){
+  const xs = Math.round(l.x*100), ys = Math.round(l.y*100);
+  return `Center: <b>${xs}%</b> from the left (${Math.round(l.x*W)} px), <b>${ys}%</b> from the top (${Math.round(l.y*H)} px). Drag it there, or type X / Y in the Cover Studio.`;
+}
+function bgPanel(r, kind){
+  const b = design(r, kind).bg;
+  return `<div class="pcard"><div class="ph"><span class="pn">0</span><b>Background</b><span class="pk">the “Background” row at the bottom of the layer list</span></div>
+    <div class="pgrid">
+      ${fi("Background source", "<b>Video frame</b> or <b>your own image</b>")}
+      ${r.cover.frame_hint ? fi("Frame to look for", esc(r.cover.frame_hint)) : ""}
+      ${fi("Zoom", X2(b.zoom), true)}${fi("Horizontal shift", X2(b.px), true)}${fi("Vertical shift", X2(b.py), true)}
+      ${fi("Brightness", "<b>" + P(b.bright) + "</b>")}${fi("Contrast", "<b>" + P(b.contrast) + "</b>")}${fi("Saturation", "<b>" + P(b.sat) + "</b>")}${fi("Blur", PX(b.blur), !b.blur)}
+    </div>
+    <div class="psub">Effects</div>
+    <div class="pgrid">
+      ${fi("Dark gradient", "<b>" + (SEL_OVL[b.overlay] || b.overlay) + "</b>", b.overlay === "none")}
+      ${b.overlay !== "none" ? fi("Gradient color", swc(b.overlay_color)) + fi("Strength", "<b>" + P(b.overlay_a) + "</b>") : ""}
+      ${fi("Vignette", "<b>" + P(b.vignette) + "</b>")}
+      ${fi("Tint", swc(b.tint), !b.tint_a)}${fi("Tint strength", "<b>" + P(b.tint_a) + "</b>", !b.tint_a)}
+    </div></div>`;
+}
+function layerPanel(l, n, kind){
+  const [W,H] = CSZ[kind];
+  if(l.type === "text"){
+    const shown = esc(l.text).replace(/\n/g, "<br>");
+    return `<div class="pcard"><div class="ph"><span class="pn">${n}</span><b>“+ Text”</b><span class="pk">text layer</span></div>
+      <div class="pgrid">
+        ${fi("Text", `<code>${shown}</code>`)}
+        ${fi("Font", `<b>${esc(l.font)}</b>`)}${fi("Size", "<b>" + PX(l.size) + "</b>")}${fi("Align", "<b>" + (SEL_ALN[l.align] || l.align) + "</b>")}
+        ${fi("UPPERCASE", onoff(l.upper))}${fi("Last word in accent color", onoff(l.accent_last))}
+        ${fi("Text color", swc(l.color))}${fi("Accent color", /\*/.test(l.text) ? swc(l.accent) : "not used", !/\*/.test(l.text))}
+        ${fi("Outline color", swc(l.outline_color), !l.outline)}${fi("Outline", "<b>" + P(l.outline) + "</b>", !l.outline)}
+        ${fi("Shadow", "<b>" + P(l.shadow) + "</b>", !l.shadow)}${fi("Glow color", swc(l.glow_color), !l.glow)}${fi("Glow (neon)", "<b>" + P(l.glow) + "</b>", !l.glow)}
+        ${fi("Letter spacing", "<b>" + PX(l.ls) + "</b>", !l.ls)}${fi("Line height", "<b>" + X2(l.lh) + "</b>")}${fi("Max. width", "<b>" + P(l.w) + "</b>")}
+        ${fi("Rotation", "<b>" + DEG(l.rot) + "</b>", !l.rot)}${fi("Opacity", P(l.opacity), true)}
+      </div>
+      <div class="psub">Background box</div>
+      <div class="pgrid">${fi("Box behind the text", onoff(l.bg), !l.bg)}
+        ${l.bg ? fi("Box color", swc(l.bg_color)) + fi("Opacity", "<b>" + P(l.bg_alpha) + "</b>") + fi("Corner radius", "<b>" + P(l.radius) + "</b>") + fi("Padding", "<b>" + X2(l.pad) + "</b>") : ""}</div>
+      <div class="pwhere">📍 ${where(l, W, H)}</div></div>`;
+  }
+  const what = l.shape === "circle" && l.alpha === 0 ? "ring (hollow circle)" : (SEL_SHP[l.shape] || l.shape).toLowerCase();
+  return `<div class="pcard"><div class="ph"><span class="pn">${n}</span><b>“+ Shape”</b><span class="pk">${what}</span></div>
+    <div class="pgrid">
+      ${fi("Shape", "<b>" + (SEL_SHP[l.shape] || l.shape) + "</b>")}${fi("Color", swc(l.fill))}${fi("Fill opacity", "<b>" + P(l.alpha) + "</b>" + (l.alpha === 0 ? " (hollow)" : ""))}${fi("Corner radius", "<b>" + P(l.radius) + "</b>")}
+      ${fi("Width", "<b>" + P(l.w) + "</b>")}${fi("Height", "<b>" + (Math.round(l.h*1000)/10) + "%</b>")}${fi("Rotation", "<b>" + DEG(l.rot) + "</b>", !l.rot)}${fi("Opacity", P(l.opacity), true)}
+      ${fi("Stroke", "<b>" + PX(l.stroke) + "</b>", !l.stroke)}${fi("Stroke color", swc(l.stroke_color), !l.stroke)}
+    </div><div class="pwhere">📍 ${where(l, W, H)}</div></div>`;
+}
+
+/* --- approximate frame preview --- */
+function preview(r){
+  const wide = r.kind === "long", W = wide ? 320 : 240, H = wide ? 180 : 427, k = W/(wide ? 1920 : 1080);
+  let h = `<div class="bgimg" style="background:linear-gradient(160deg,${r.bgc[0]},${r.bgc[1]} 55%,${r.bgc[2]})"></div>`;
+  if(r.letterbox === "on" && wide){ const b = (H - W/2.39)/2; h += `<div class="lbx" style="top:0;height:${b}px"></div><div class="lbx" style="bottom:0;height:${b}px"></div>` }
+  if(+r.grain > 0) h += `<div class="grain" style="opacity:${Math.min(1, +r.grain*6)}"></div>`;
+  const hook = r.els[0] || null; if(hook && hook.dim) h += `<div class="dimv" style="opacity:${hook.dim}"></div>`;
+  const s = r.sub, fs = 64*(s.size||1)*(wide ? 1920 : 1080)/1080*k*(wide ? 0.62 : 1);
+  const words = ["For","2500","years","people","have","made","ice","in","deserts"].slice(0, Math.min(s.max_words || 3, 9)), act = 1;
+  const ws = words.map((w,i) => { let t = s.upper ? w.toUpperCase() : w, st = "", col = (s.emph_numbers && /\d/.test(w)) ? r.accent : s.text_color;
+    if(s.word_fx === "highlight" && i === act) col = r.accent;
+    if(s.word_fx === "sweep" && i <= act) col = r.accent;
+    if(s.word_fx === "bounce" && i === act){ col = r.accent; st = "display:inline-block;transform:scale(1.15);" }
+    if(s.word_fx === "box" && i === act){ st = `background:${r.accent};-webkit-text-stroke:0;text-shadow:none;padding:0 .12em;margin:0 -.12em;border-radius:.12em;`; col = s.hl_text_color }
+    if(s.word_fx === "reveal"){ if(i > act) st = "visibility:hidden;"; if(i === act) col = r.accent }
+    return `<span style="color:${col};${st}">${esc(t)}</span>` }).join(" ");
+  let cs = `font-family:${famOf(r.subFont)};font-size:${fs.toFixed(1)}px;color:${s.text_color};max-width:${s.lines === 1 ? 100 : 80}%;`;
+  if(s.box) cs += `background:${hexA(s.box_color, s.box_alpha)};padding:.12em .3em;border-radius:.1em;`;
+  else if(s.outline > 0) cs += `-webkit-text-stroke:${(s.outline*fs*2).toFixed(2)}px ${s.outline_color};paint-order:stroke fill;`;
+  const sh = []; if(s.shadow > 0 && !s.box) sh.push(`${(s.shadow*fs).toFixed(1)}px ${(s.shadow*fs).toFixed(1)}px 0 rgba(0,0,0,.62)`);
+  if(s.glow) sh.push(`0 0 ${fs*0.12}px ${s.glow_color}`, `0 0 ${fs*0.3}px ${s.glow_color}`);
+  if(sh.length) cs += `text-shadow:${sh.join(",")};`;
+  const safeB = wide ? 0.06 : 0.16, safeT = wide ? 0.05 : 0.08;
+  const ps = s.position === "top" ? `top:${(safeT - (s.offset||0))*H}px` : s.position === "middle" ? `top:${(0.5 - (s.offset||0))*H}px;transform:translateY(-50%)` : `bottom:${(safeB + (s.offset||0))*H}px`;
+  h += `<div class="subl" style="${ps}"><div class="cue" style="${cs}">${ws}</div></div>`;
+  const show = r.els.length > 1 ? [r.els[0], r.els[r.els.length-1]] : r.els;
+  show.forEach(e => {
+    const em = e.size*k; let t = e.text || ""; if(e.upper) t = t.toUpperCase();
+    let st = `left:${e.x*W}px;top:${e.y*H}px;transform:translate(-50%,-50%) rotate(${e.angle||0}deg);max-width:${(e.max_width||0.86)*W}px;font-family:${famOf(e.font)};font-size:${em.toFixed(1)}px;color:${e.color};`;
+    const rad = r2 => r2 >= 0.99 ? 999 : (r2*em*0.9).toFixed(1);
+    if(e.bg) st += `background:${hexA(e.bg_color, e.bg_alpha)};padding:${(em*e.pad*0.7).toFixed(1)}px ${(em*e.pad*1.1).toFixed(1)}px;border-radius:${rad(e.radius)}px;`;
+    if(e.border > 0) st += `border:${Math.max(1,e.border*em).toFixed(1)}px solid ${e.border_color};${e.bg ? "" : `padding:${(em*e.pad*0.7).toFixed(1)}px ${(em*e.pad*1.1).toFixed(1)}px;border-radius:${rad(e.radius)}px;`}`;
+    if(e.outline > 0) st += `-webkit-text-stroke:${(e.outline*em*2).toFixed(2)}px ${e.outline_color};paint-order:stroke fill;`;
+    const sh2 = []; if(e.shadow > 0 && !e.bg) sh2.push(`${(e.shadow*em).toFixed(1)}px ${(e.shadow*em).toFixed(1)}px 0 rgba(0,0,0,.55)`);
+    if(e.glow) sh2.push(`0 0 ${em*0.12}px ${e.glow_color}`, `0 0 ${em*0.3}px ${e.glow_color}`);
+    if(sh2.length) st += `text-shadow:${sh2.join(",")};`;
+    const ic = {bell:"🔔", like:"👍", play:"▶", comment:"💬", heart:"♥", save:"🔖", share:"↗", star:"★", fire:"🔥", check:"✓"}[e.icon] || "";
+    h += `<div class="el" style="${st}">${ic ? `<span style="color:${e.icon_color || e.color}">${ic}</span>` : ""}<span>${rich(t, e.accent || r.accent)}</span></div>`;
+  });
+  if(r.progress && r.progress !== "none") h += `<div class="pbar" style="${r.progress}:0;background:${r.accent}"></div>`;
+  return `<div class="frame" style="width:${W}px;height:${H}px">${h}</div><div class="pvcap">Approximate frame: hook, subtitles and the last CTA shown together. The exact look is in the app's preview.</div>`;
+}
+
+function secFormat(r){
+  return `<div class="pgrid">
+    ${fi("Format", `<b>${(r.formats || []).map(f => FMT[f] || f).join(", ")}</b>`)}
+    ${fi("File quality", `<b>${QUAL[r.quality] || r.quality}</b>`)}
+    ${fi("Edit style", `<b>${ICONS[r.pack] || r.pack}</b>`)}
+    ${fi("Color look", `<b>${esc(r.look[0])}</b>`)}
+    ${fi("Transitions", `<b>${TRANS[r.transitions] || r.transitions}</b>`)}
+    ${fi("Clip ↔ voice", `<b>${LINK[r.link] || r.link}</b>`)}
+    ${fi("Pace", `<b>${r.pace}</b> (${r.pace < 0.85 ? "fast" : r.pace > 1.15 ? "calm" : "medium"})`)}
+    ${fi("Sound effects", yes(r.sfx))}${fi("Punch zoom", yes(r.punch))}
+    ${fi("Grain / vignette", `<b>${GRAIN[r.grain] || r.grain}</b>`)}${fi("Letterbox", `<b>${LBX[r.letterbox] || r.letterbox}</b>`)}
+    ${fi("If the format doesn't match", `<b>${FIT[r.fit] || r.fit}</b>`)}${fi("Frame rate", `<b>${FPS[r.fps] || r.fps}</b>`)}</div>`;
+}
+function secAudio(r){
+  return `<div class="pgrid">
+    ${fi("Trim long pauses", yes(r.tighten))}
+    ${fi("Max. speed-up", `<b>${(+r.max_tempo).toFixed(2)}x</b>`)}${fi("Music volume", `<b>${pc(r.music_volume)}</b>`)}
+    ${fi("Beat-sync", yes(r.beat_sync))}${fi("Progress bar", `<b>${PROG[r.progress] || r.progress}</b>`)}${fi("Logo position", `<b>${LOGO[r.logo_pos] || r.logo_pos}</b>`)}</div>`;
+}
+function secSub(r){
+  const s = r.sub;
+  return `<div class="pgrid">
+    ${fi("Template", `<b>${esc(r.subTpl)}</b> (the fields below override it)`)}
+    ${fi("Font", `<b>${esc(r.subFont)}</b>`)}${fi("Size", `<b>${pc(s.size)}</b>`)}
+    ${fi("UPPERCASE", yes(s.upper))}${fi("Numbers in accent color", yes(s.emph_numbers))}${fi("Tilted (comic)", yes(s.rotate), !s.rotate)}
+    ${fi("Accent (current word)", sw(r.accent))}${fi("Text color", sw(s.text_color))}${fi("Text inside the box", sw(s.hl_text_color), s.word_fx !== "box")}
+    ${fi("Outline", `${sw(s.outline_color)} · <b>${Math.round(s.outline*100)}</b>`, !s.outline)}${fi("Shadow", `<b>${Math.round(s.shadow*100)}</b>`, !s.shadow)}
+    ${fi("Background box", s.box ? `✅ ${sw(s.box_color)} · <b>${pc(s.box_alpha)}</b> · rounded` : yes(false), !s.box)}
+    ${fi("Neon glow", s.glow ? `✅ ${sw(s.glow_color)}` : yes(false), !s.glow)}
+    ${fi("Entrance", `<b>${ENTR[s.entrance] || s.entrance}</b>`)}${fi("Word effect", `<b>${WFX[s.word_fx] || s.word_fx}</b>`)}
+    ${fi("Position", `<b>${POS[s.position] || s.position}</b>`)}${fi("Offset", `<b>${s.offset > 0 ? "+" : ""}${Math.round((s.offset||0)*100)}%</b>`)}
+    ${fi("Words per screen", `<b>${s.max_words}</b>`)}${fi("Lines", `<b>${s.lines}</b>`)}</div>`;
+}
+const lbl = v => v >= 0.99 ? "pill" : pc(v);
+function secEl(e, n, r){
+  const acc = e.accent || r.accent, hasAcc = /\*/.test(e.text) || e.accent_last;
+  return `<div class="pcard"><div class="ph"><span class="pn">${n}</span><b>${esc(e.name || e.preset)}</b><span class="pk">add: ${HINTP[e.hint] || HINTP.hook}</span></div>
+    <div class="psub">Text</div><div class="pgrid">
+      ${fi("Text", `<code>${esc(e.text)}</code>${/\*/.test(e.text) ? "<br><small>*stars* = accent color</small>" : ""}`)}
+      ${fi("Alternative texts (A/B)", (e.alts || []).length ? e.alts.map(esc).join("<br>") : "empty", !(e.alts || []).length)}
+      ${fi("UPPERCASE", yes(e.upper))}${fi("Last word in accent color", yes(e.accent_last), !e.accent_last)}</div>
+    <div class="psub">Font &amp; color</div><div class="pgrid">
+      ${fi("Font", `<b>${esc(e.font)}</b>`)}${fi("Size", `<b>${e.size}px</b>`)}${fi("Text color", sw(e.color))}
+      ${fi("Accent color", hasAcc ? sw(acc) : "not used", !hasAcc)}${fi("Outline color", sw(e.outline_color), !e.outline)}${fi("Glow color", sw(e.glow_color), !e.glow)}
+      ${fi("Outline", `<b>${pc(e.outline)}</b>`, !e.outline)}${fi("Shadow", `<b>${pc(e.shadow)}</b>`, !e.shadow)}${fi("Opacity", pc(e.opacity ?? 1), true)}${fi("Neon glow", yes(e.glow), !e.glow)}</div>
+    <div class="psub">Background &amp; border</div><div class="pgrid">
+      ${fi("Background box", yes(e.bg), !e.bg)}
+      ${e.bg ? fi("Box color", sw(e.bg_color)) + fi("Box opacity", `<b>${pc(e.bg_alpha)}</b>`) : ""}
+      ${e.bg || e.border ? fi("Corner radius", `<b>${lbl(e.radius)}</b>`) + fi("Padding", `<b>${(+e.pad).toFixed(2)}</b>`) : ""}
+      ${fi("Border", `<b>${pc(e.border || 0)}</b>`, !e.border)}${e.border ? fi("Border color", sw(e.border_color)) : ""}
+      ${fi("Tilt", `<b>${e.angle || 0}°</b>`, !e.angle)}${fi("Dim the video behind", `<b>${pc(e.dim || 0)}</b>`, !e.dim)}</div>
+    <div class="psub">Icon &amp; CTA</div><div class="pgrid">
+      ${fi("Icon", e.icon === "none" ? "∅ (none)" : `<b>${esc(e.icon)}</b>`, e.icon === "none")}
+      ${fi("A cursor taps the button", yes(e.click), !e.click)}
+      ${e.click ? fi("Text after the tap", `<b>${esc(e.done_text)}</b>`) + fi("Background after the tap", sw(e.done_color)) : ""}
+      ${fi("Sound when it appears", `<b>${{none:"None", pop:"Pop", whoosh:"Whoosh", impact:"Impact"}[e.sfx] || e.sfx}</b>`, e.sfx === "none")}</div>
+    <div class="psub">Animation</div><div class="pgrid">
+      ${fi("In", `<b>${esc(e.anim_in)}</b>`)}${e.anim_in === "slide" ? fi("Flies in", `<b>${DIRS[e.from_dir] || e.from_dir}</b>`) : ""}${fi("In duration", `<b>${(+e.in_dur).toFixed(2)}s</b>`)}
+      ${fi("While on screen", `<b>${esc(e.anim_loop)}</b>`, e.anim_loop === "none")}
+      ${fi("Out", `<b>${esc(e.anim_out)}</b>`)}${e.anim_out === "slide" ? fi("Flies out", `<b>${DIRS[e.to_dir] || e.to_dir}</b>`) : ""}${fi("Out duration", `<b>${(+e.out_dur).toFixed(2)}s</b>`)}</div>
+    <div class="psub">Time &amp; place</div><div class="pgrid">
+      ${fi("Counted from", `<b>${ANCH[e.anchor] || e.anchor}</b>`)}${fi(e.anchor === "pct" ? "Percent" : "Seconds", `<b>${e.at}</b>`)}${fi("Duration, s", `<b>${e.dur > 0 ? e.dur : "0 (to the end)"}</b>`)}
+      ${fi("Horizontal (x)", `<b>${pc(e.x)}</b>`)}${fi("Vertical (y)", `<b>${pc(e.y)}</b>`)}${fi("Max. width", `<b>${pc(e.max_width || 0.86)}</b>`)}</div>
+    ${e.note ? `<div class="pwhere">📌 ${esc(e.note)}</div>` : ""}</div>`;
+}
+
+function coverBlock(r){
+  const kind = r.cover.main || (r.kind === "long" ? "yt" : "vertical"), d = design(r, kind);
+  return `<div class="box cvbox" data-r="${esc(r.id)}" data-o="${kind}">
+    <h4><span class="num">8</span>Cover — ${KNAME[kind]}</h4>
+    <div class="cvview"><canvas class="big"></canvas>
+      <div class="cvmini"><span>${kind === "yt" ? "This is how small it looks in YouTube search — it must read at this size too:" : "This is how it looks in the profile grid:"}</span>
+        <div class="yt"><canvas class="mini"></canvas><div><b>${esc(r.cover.thumb_text || r.name)} …</b>Channel name · 12K views</div></div>
+        <label class="btn">📷 Try it with your own frame<input type="file" accept="image/*" hidden data-cvimg></label>
+        <button class="btn" data-png type="button">Download the sample as PNG</button></div></div>
+    <p style="margin:12px 0 8px;color:var(--dim);font-size:13px">“Use in Montaj Pro” puts this cover into the Cover Studio automatically. It is also in the Studio's template list as <b>“★ ${esc(r.name)}”</b> — apply it over any frame or uploaded image.</p>
+    <details><summary>Layer by layer (manual setup)</summary><div class="pwrap">${bgPanel(r, kind)}${d.layers.map((l, n) => layerPanel(l, n+1, kind)).join("")}</div></details>
+    <div class="pcard"><div class="ph"><span class="pn">✓</span><b>Saving</b></div><div class="pgrid">
+      ${fi("Use these covers in the render", "✅ on")}
+      ${fi("Add to the start of the video", r.cover.intro ? `<b>${r.cover.intro} s (only for picking the cover)</b>` : "<b>No</b>")}
+      ${fi("Button", "<b>Save cover</b>")}
+      ${fi("Automatic cover text (fallback)", `<b>${esc(r.cover.thumb_text || "")}</b>`)}</div></div>
+    ${(r.cover.why || []).length ? `<h4 style="margin-top:12px">Why it works</h4><ul class="tips">${r.cover.why.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}</div>`;
+}
+function renderCoverBox(box){
+  const r = ALL.find(x => x.id === box.dataset.r), k = box.dataset.o;
+  const big = box.querySelector("canvas.big"), mini = box.querySelector("canvas.mini");
+  big.className = "big " + (k === "yt" ? "h" : "v"); mini.className = "mini " + (k === "yt" ? "h" : "v");
+  drawCover2(big, r, k, box._img || null);
+  mini.width = k === "yt" ? 336 : 192; mini.height = k === "yt" ? 189 : 341;
+  mini.getContext("2d").drawImage(big, 0, 0, mini.width, mini.height);
+}
+
+function recipeHTML(r, i){
+  return `<section class="card rc" id="${esc(r.id)}">
+    <div class="rc-hd"><div class="n">${i+1}</div><div style="flex:1;min-width:220px"><h2>${esc(r.name)}${r.star ? `<span class="badge">UNIVERSAL</span>` : ""}${r.custom ? `<span class="badge">YOURS</span>` : ""}</h2><p>${esc(r.for)}</p></div></div>
+    <div class="note ok" style="margin:0 0 14px"><b>Everything in one click:</b> format, edit style, audio, subtitles, hook / CTA elements and the ${r.kind === "long" ? "YouTube" : "Shorts"} cover — ready to render.
+      <div class="row2" style="margin-top:8px"><button class="btn primary" data-use="${esc(r.id)}" type="button">Use in Montaj Pro</button>
+      <button class="btn" data-json="${esc(r.id)}" type="button">⤓ Download .json</button></div></div>
+    <div class="rc-body">
+      <div class="pvcol">${preview(r)}</div>
+      <div>
+        <details><summary>Sections 3–5: format, style, audio</summary>
+          <div class="pcard"><div class="ph"><span class="pn">3–4</span><b>Format &amp; style</b></div>${secFormat(r)}</div>
+          <div class="pcard"><div class="ph"><span class="pn">5</span><b>Audio, progress bar, logo</b></div>${secAudio(r)}</div></details>
+        <details><summary>Section 6: Subtitles</summary><div class="pcard">${secSub(r)}</div></details>
+        <details><summary>Section 7: Hook &amp; CTA elements (${r.els.length})</summary>
+          <div class="pwrap">${r.els.map((e, n) => secEl(e, n+1, r)).join("")}</div></details>
+        ${r.tips.length ? `<div class="box" style="margin-top:12px"><h4>💡 Tips</h4><ul class="tips">${r.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : ""}
+      </div>
+    </div>
+    ${coverBlock(r)}
+  </section>`;
+}
+const pickRows = list => list.map((r,i) => `<tr><td>${esc(r.for)}</td><td><a href="#${esc(r.id)}">${i+1}. ${esc(r.name)}</a></td><td>${sw(r.accent)}</td></tr>`).join("");
+
+/* --- "Use in Montaj Pro": straight into the open app tab, or open the app --- */
+function useInApp(id){
+  let done = false;
+  try {
+    const bc = new BroadcastChannel("montaj-pro");
+    bc.onmessage = m => { if(m.data && m.data.type === "ack" && m.data.id === id){ done = true; toast("Applied in the Montaj Pro tab ✓"); bc.close() } };
+    bc.postMessage({type: "apply-design", id});
+  } catch(e) {}
+  setTimeout(() => { if(!done) location.href = "/?design=" + encodeURIComponent(id) }, 600);
+}
+function downloadJson(id){
+  const r = ALL.find(x => x.id === id), o = Object.assign({}, r.raw); delete o.custom; delete o.file;
+  const a = document.createElement("a"); a.download = id + ".json";
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(o, null, 1)], {type: "application/json"})); a.click();
+}
+
+function setTab(t){
+  document.querySelectorAll(".tabbar button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+  document.querySelectorAll(".pane").forEach(p => p.hidden = p.dataset.pane !== t);
+  try{ localStorage.setItem("mpd_tab", t) }catch(e){}
+}
+async function init(){
+  try {
+    const [cfg, ds] = await Promise.all([fetch("api/config").then(r => r.json()), fetch("api/designs").then(r => r.json())]);
+    FONTS = cfg.fonts || [];
+    document.getElementById("fontfaces").textContent = FONTS.map((f, i) => `@font-face{font-family:"MPF${i}";src:url("fonts/${encodeURIComponent(f.file)}")}`).join("\n");
+    ALL = (ds.designs || []).map(toRecipe);
+  } catch(e) {
+    const el = document.getElementById("loadErr"); el.hidden = false;
+    el.innerHTML = `Could not load the designs. Open this page through the app: <b>http://localhost:8001/montaj_20.html</b>`;
+    return;
+  }
+  const used = new Set(ALL.flatMap(r => [r.subFont, ...r.els.map(e => e.font), ...["yt","vertical"].flatMap(k => ((r.cover[k] || {}).layers || []).map(l => l.font))]).filter(Boolean));
+  await Promise.all([...used].map(n => document.fonts.load(`40px ${famOf(n)}`).catch(() => null)));
+  const RS = ALL.filter(r => r.kind === "short"), RL = ALL.filter(r => r.kind === "long");
+  document.getElementById("nS").textContent = RS.length; document.getElementById("nL").textContent = RL.length;
+  document.getElementById("pickS").innerHTML = pickRows(RS);
+  document.getElementById("pickL").innerHTML = pickRows(RL);
+  document.getElementById("recS").innerHTML = RS.map(recipeHTML).join("") || `<div class="card empty">No Shorts designs yet.</div>`;
+  document.getElementById("recL").innerHTML = RL.map(recipeHTML).join("") || `<div class="card empty">No long-video designs yet.</div>`;
+  document.querySelectorAll(".tabbar button").forEach(b => b.onclick = () => setTab(b.dataset.tab));
+  const h = location.hash.slice(1), hr = ALL.find(r => r.id === h);
+  let t = "short"; try{ t = localStorage.getItem("mpd_tab") || "short" }catch(e){}
+  if(hr) t = hr.kind; setTab(t === "long" ? "long" : "short");
+  if(hr) setTimeout(() => document.getElementById(hr.id).scrollIntoView(), 50);
+  document.querySelectorAll("[data-use]").forEach(b => b.onclick = () => useInApp(b.dataset.use));
+  document.querySelectorAll("[data-json]").forEach(b => b.onclick = () => downloadJson(b.dataset.json));
+  document.querySelectorAll(".cvbox").forEach(box => {
+    box.querySelector("[data-png]").onclick = () => { const a = document.createElement("a"); a.download = `cover_${box.dataset.r}.png`; a.href = box.querySelector("canvas.big").toDataURL("image/png"); a.click() };
+    box.querySelector("[data-cvimg]").onchange = ev => { const f = ev.target.files[0]; if(!f) return; const im = new Image(); im.onload = () => { box._img = im; renderCoverBox(box) }; im.src = URL.createObjectURL(f) };
+    renderCoverBox(box);
+  });
+}
+init();
+</script>
+</body>
+</html>

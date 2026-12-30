@@ -85,6 +85,27 @@ class YouTubeDataClient:
         return out
 
 
+def search_competition(client: "YouTubeDataClient", q: str, lang: str, limit: int = 10) -> dict[str, Any]:
+    """Top YouTube results for a phrase (search = 100 quota units): how old they are and how fast they get
+    views. Young videos with many views/day = growing demand; old or weak results = a gap to fill."""
+    quota.add("search")
+    r = (
+        client.yt.search()
+        .list(part="id", q=q, type="video", maxResults=limit, relevanceLanguage=lang, order="relevance")
+        .execute()
+    )
+    ids = [i["id"]["videoId"] for i in r.get("items", []) if i.get("id", {}).get("videoId")]
+    vids = client.videos(ids) if ids else []
+    from datetime import UTC, datetime
+
+    now = datetime.now(UTC)
+    rows = []
+    for v in vids:
+        age = max((now - datetime.fromisoformat(v["published_at"].replace("Z", "+00:00"))).days, 1)
+        rows.append({"age_days": age, "views": v["views"], "per_day": v["views"] / age})
+    return {"results": rows}
+
+
 def split_formats(videos: list[dict[str, Any]]) -> dict[str, Any]:
     res: dict[str, Any] = {}
     for fmt in ("short", "long"):

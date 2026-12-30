@@ -68,6 +68,63 @@ class YouTubeAnalyticsClient:
         )
         return self._rows(r)
 
+    # ---- one video (owner's own videos only; free, counts against the Analytics quota) ----------
+    def video_totals(self, video_id: str, start: date, end: date) -> dict[str, Any]:
+        rows = self._rows(self._q(start, end, BASE_METRICS, filters=f"video=={video_id}"))
+        return rows[0] if rows else {}
+
+    def video_daily(self, video_id: str, start: date, end: date) -> list[dict[str, Any]]:
+        return self._rows(
+            self._q(
+                start,
+                end,
+                "views,estimatedMinutesWatched,averageViewDuration,subscribersGained",
+                dimensions="day",
+                sort="day",
+                filters=f"video=={video_id}",
+            )
+        )
+
+    def video_retention(self, video_id: str, start: date, end: date) -> list[dict[str, Any]]:
+        """[{elapsedVideoTimeRatio 0.01…1.0, audienceWatchRatio, relativeRetentionPerformance?}]"""
+        kw = {
+            "dimensions": "elapsedVideoTimeRatio",
+            "filters": f"video=={video_id}",
+            "sort": "elapsedVideoTimeRatio",
+        }
+        try:
+            return self._rows(self._q(start, end, "audienceWatchRatio,relativeRetentionPerformance", **kw))
+        except HttpError:
+            return self._rows(self._q(start, end, "audienceWatchRatio", **kw))
+
+    def video_traffic(self, video_id: str, start: date, end: date) -> list[dict[str, Any]]:
+        return self._rows(
+            self._q(
+                start,
+                end,
+                "views,estimatedMinutesWatched",
+                dimensions="insightTrafficSourceType",
+                sort="-views",
+                filters=f"video=={video_id}",
+            )
+        )
+
+    def video_search_terms(self, video_id: str, start: date, end: date) -> list[dict[str, Any]]:
+        try:
+            return self._rows(
+                self._q(
+                    start,
+                    end,
+                    "views",
+                    dimensions="insightTrafficSourceDetail",
+                    sort="-views",
+                    maxResults=10,
+                    filters=f"video=={video_id};insightTrafficSourceType==YT_SEARCH",
+                )
+            )
+        except HttpError:
+            return []
+
     def summary(self, days: int) -> dict[str, Any]:
         end = date.today() - timedelta(days=1)
         start = end - timedelta(days=days - 1)

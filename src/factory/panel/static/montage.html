@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="uz" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kadrix · AI Montaj</title>
+<link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/fonts.css">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root {
+  --bg: #0B1220; --surface: #121C2E; --surface-2: #19253B; --surface-3: #213050;
+  --line: rgba(150, 175, 210, .13); --line-2: rgba(150, 175, 210, .22);
+  --text: #EAF0F7; --muted: #93A4BC; --dim: #7E90A9;
+  --accent: #1FB6C1; --accent-ink: #03161A; --accent-soft: rgba(31, 182, 193, .14);
+  --gold: #F4B740; --gold-ink: #241500; --ok: #3DD68C; --bad: #FF6B6B;
+  --ease: cubic-bezier(.16, 1, .3, 1); color-scheme: dark;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
+body { font: 14px/1.5 Onest, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased;
+  background: radial-gradient(1000px 500px at 80% -10%, rgba(31, 182, 193, .12), transparent 62%), var(--bg); }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+.app { height: 100dvh; display: grid; grid-template-rows: auto auto minmax(0, 1fr); }
+.top { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.top h1 { font: 700 16px Unbounded, Onest, sans-serif; margin: 0; white-space: nowrap; }
+.top select { min-width: 0; flex: 1; max-width: 320px; }
+.spacer { flex: 1; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 13px; border-radius: 11px;
+  border: 1px solid var(--line-2); background: var(--surface-2); color: var(--text); font-weight: 650; font-size: 13px; cursor: pointer; transition: transform .15s var(--ease), background .2s; white-space: nowrap; }
+.btn:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line-2)); }
+.btn:active { transform: scale(.96); }
+.btn.accent { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.btn.gold { background: var(--gold); color: var(--gold-ink); border-color: transparent; }
+.btn.ghost { background: transparent; border-color: transparent; }
+.btn.sm { height: 30px; padding: 0 10px; font-size: 12.5px; border-radius: 9px; }
+.btn:disabled { opacity: .45; pointer-events: none; }
+input, select, textarea { background: var(--surface); border: 1px solid var(--line-2); border-radius: 10px; padding: 8px 10px; width: 100%; }
+textarea { resize: vertical; }
+label.f { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; font-weight: 600; }
+.steps { display: flex; gap: 6px; padding: 8px 14px; overflow-x: auto; border-bottom: 1px solid var(--line); scrollbar-width: none; }
+.steps span { flex: none; font-size: 12px; font-weight: 650; padding: 4px 10px; border-radius: 99px; background: var(--surface); color: var(--dim); border: 1px solid var(--line); }
+.steps span.done { color: var(--ok); } .steps span.on { color: var(--accent-ink); background: var(--accent); border-color: transparent; }
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; min-height: 0; }
+.chat { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; border-right: 1px solid var(--line); }
+.msgs { overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.msg { max-width: 760px; padding: 10px 13px; border-radius: 14px; white-space: pre-wrap; word-wrap: break-word; }
+.msg.fresh { animation: pop .25s var(--ease) both; }
+.msg.ai { background: var(--surface); border: 1px solid var(--line); align-self: flex-start; border-top-left-radius: 4px; }
+.msg.user { background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); align-self: flex-end; border-top-right-radius: 4px; }
+.msg .card { white-space: normal; margin-top: 10px; }
+@keyframes pop { from { opacity: 0; transform: translateY(6px); } }
+.typing { align-self: flex-start; color: var(--muted); font-size: 13px; padding: 10px 13px; border-radius: 14px; background: var(--surface); border: 1px dashed var(--line-2); }
+.typing i { display: block; height: 3px; border-radius: 3px; background: var(--accent); margin-top: 7px; transition: width .5s; }
+.compose { display: flex; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--bg); }
+.compose textarea { min-height: 42px; max-height: 160px; height: 42px; }
+.sb { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.sc { background: var(--surface-2); border-radius: 10px; overflow: hidden; font-size: 12px; border: 1px solid var(--line); }
+.sc img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #000; }
+.sc.v img { aspect-ratio: 9/12; }
+.sc div { padding: 6px 8px; }
+.sc b { color: var(--gold); }
+.sc .tx { color: var(--accent); font-weight: 700; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.chip { font-size: 11.5px; padding: 3px 8px; border-radius: 99px; background: var(--surface-3); color: var(--muted); }
+ul.notes { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: 12.5px; }
+.acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+video.res { width: 100%; max-height: 62vh; border-radius: 12px; background: #000; display: block; }
+.side { overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+.box { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+.box h3 { margin: 0 0 8px; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+.ups { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ups .btn { height: auto; min-height: 44px; flex-direction: column; gap: 0; padding: 6px; white-space: normal; }
+.ups .btn small { font-weight: 500; color: var(--dim); font-size: 11px; }
+.asset { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 12.5px; }
+.asset img { width: 46px; height: 30px; object-fit: cover; border-radius: 6px; background: #000; flex: none; }
+.asset .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.asset select { width: auto; padding: 4px 6px; font-size: 12px; }
+.up { font-size: 12px; color: var(--muted); padding: 5px 0; position: relative; }
+.up i { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--accent); }
+.row { display: flex; gap: 8px; align-items: center; }
+.alts { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.alts button { text-align: left; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 12.5px; cursor: pointer; }
+.thumb { width: 100%; border-radius: 10px; display: block; background: #000; }
+.hint { font-size: 12px; color: var(--dim); margin: 6px 0 0; }
+.toasts { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); display: grid; gap: 6px; z-index: 90; }
+.toast { background: var(--surface-3); border: 1px solid var(--line-2); padding: 9px 14px; border-radius: 12px; font-size: 13px; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+.toast.bad { border-color: var(--bad); } .toast.ok { border-color: var(--ok); }
+.tabs { display: none; }
+.empty { color: var(--muted); text-align: center; padding: 40px 16px; }
+@media (max-width: 900px) {
+  .main { grid-template-columns: minmax(0, 1fr); }
+  .chat { border-right: 0; }
+  .tabs { display: flex; gap: 6px; padding: 6px 12px; border-bottom: 1px solid var(--line); }
+  .tabs button { flex: 1; }
+  .app[data-tab="chat"] .side, .app[data-tab="side"] .chat { display: none; }
+  .app { grid-template-rows: auto auto auto minmax(0, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="app" id="app" data-tab="chat">
+  <header class="top">
+    <h1>🤖 AI Montaj</h1>
+    <select id="proj" aria-label="Loyiha"></select>
+    <button class="btn sm accent" id="bNew">＋ Yangi</button>
+    <span class="spacer"></span>
+    <button class="btn sm ghost" id="bStudio" title="Shu montajni Studio timeline'ida qo'lda o'zgartirish">🎛 Studio</button>
+    <button class="btn sm ghost" id="bDel" title="Loyihani o'chirish">🗑</button>
+  </header>
+  <div class="steps" id="steps"></div>
+  <div class="tabs"><button class="btn sm accent" data-t="chat">💬 Chat</button><button class="btn sm" data-t="side">📁 Fayllar · Paket</button></div>
+  <div class="main">
+    <section class="chat">
+      <div class="msgs" id="msgs"></div>
+      <form class="compose" id="compose"><textarea id="txt" placeholder="Yozing: nima qilish kerak, nimani o'zgartirish kerak…" rows="1"></textarea><button class="btn accent" id="send">Yuborish</button></form>
+    </section>
+    <aside class="side" id="side"></aside>
+  </div>
+</div>
+<input type="file" id="file" multiple hidden>
+<div class="toasts" id="toasts"></div>
+<script>
+"use strict";
+const EMB = window.parent !== window;
+const tg = (() => { try { if (EMB && parent.Telegram?.WebApp?.initData) return parent.Telegram.WebApp; } catch {} return window.Telegram?.WebApp; })();
+if (!EMB) try { tg?.ready?.(); tg?.expand?.(); } catch {}
+const qs = new URLSearchParams(location.search);
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+if (qs.get("key")) store.set("panel_key", qs.get("key"));
+if (qs.get("kxt")) store.set("login_token", qs.get("kxt"));
+if (qs.get("key") || qs.get("kxt")) history.replaceState(null, "", location.pathname + (qs.get("p") ? "?p=" + qs.get("p") : ""));
+const HDR = () => ({ "X-Panel-Key": store.get("panel_key") || "", "X-Telegram-Init-Data": tg?.initData || "", "X-Login-Token": store.get("login_token") || "" });
+async function api(path, { method = "GET", body, raw } = {}) {
+  const r = await fetch(path, { method, headers: { ...HDR(), ...(body && !raw ? { "Content-Type": "application/json" } : {}) }, body: raw || (body ? JSON.stringify(body) : undefined) });
+  if (!r.ok) { let d = r.status; try { d = (await r.json()).detail || d; } catch {} throw new Error(typeof d === "string" ? d : JSON.stringify(d)); }
+  return r.json();
+}
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const sec = (t) => { t = Math.max(0, t || 0); const m = Math.floor(t / 60), s = Math.round(t - m * 60); return m ? `${m}:${String(s).padStart(2, "0")}` : `${s}s`; };
+const MB = 1024 * 1024; const human = (b) => b >= MB ? (b / MB).toFixed(1) + " MB" : Math.round(b / 1024) + " KB";
+function toast(msg, kind = "") { const t = document.createElement("div"); t.className = "toast " + kind; t.textContent = msg; $("#toasts").append(t); setTimeout(() => t.remove(), kind === "bad" ? 6000 : 3000); }
+const ERR = { busy: "AI hozir ishlayapti — tugashini kuting", no_footage: "Avval asosiy videoni yuklang", no_channel: "Kanalni tanlang", not_ready: "Avval paket (title) va video tayyor bo'lsin", already_published: "Bu video allaqachon yuklangan", no_video: "Video hali tayyor emas" };
+const errText = (e) => ERR[e.message] || e.message;
+
+let P = null, CH = [], poll = null, lastChat = 0;
+const STEPS = [["brief", "1 · Video + brif"], ["storyboard", "2 · Storyboard"], ["editing", "3 · Montaj"], ["review", "4 · Ko'rib chiqish"], ["package", "5 · YouTube paket"], ["published", "6 · Chiqarildi"]];
+const ROLE = { footage: "🎬 Asosiy video", ref: "✨ Namuna (uslub)", music: "🎵 Musiqa", sfx: "🔊 SFX", logo: "🏷 Logo/rasm" };
+
+// ------------------------------------------------------------------ projects
+async function loadList(select) {
+  const { projects } = await api("/api/montage/projects");
+  const sel = $("#proj");
+  sel.innerHTML = projects.map((x) => `<option value="${x.id}">${esc(x.title || x.name)}${x.busy ? " ⏳" : ""}</option>`).join("") || `<option value="">— loyiha yo'q —</option>`;
+  if (select) sel.value = select;
+  return projects;
+}
+async function openP(pid) {
+  P = await api(`/api/montage/projects/${pid}`); store.set("montage_pid", pid); $("#proj").value = pid; lastChat = 0; render();
+}
+$("#proj").onchange = (e) => e.target.value && openP(e.target.value);
+$("#bNew").onclick = async () => { const name = prompt("Loyiha nomi:", "AI montaj"); if (name === null) return; P = await api("/api/montage/projects", { method: "POST", body: { name } }); await loadList(P.id); store.set("montage_pid", P.id); lastChat = 0; render(); };
+$("#bDel").onclick = async () => { if (!P || !confirm(`"${P.name}" o'chirilsinmi? Yuklangan fayllar va montajlar ham o'chadi.`)) return; try { await api(`/api/montage/projects/${P.id}`, { method: "DELETE" }); P = null; const l = await loadList(); if (l.length) openP(l[0].id); else render(); } catch (e) { toast(errText(e), "bad"); } };
+$("#bStudio").onclick = () => { if (!P) return; if (EMB) parent.postMessage({ type: "kadrix-open-studio", pid: P.id }, location.origin); else location.href = `/studio?p=${P.id}`; };
+document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => { $("#app").dataset.tab = b.dataset.t; document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("accent", x === b)); });
+
+// ------------------------------------------------------------------ render
+function render() {
+  const A = P?.agent;
+  const cur = STEPS.findIndex((s) => s[0] === A?.stage);
+  $("#steps").innerHTML = STEPS.map(([k, l], i) => `<span class="${i < cur ? "done" : i === cur ? "on" : ""}">${i < cur ? "✓ " : ""}${l}</span>`).join("");
+  renderChat(); renderSide();
+  const busy = !!A?.busy;
+  $("#send").disabled = !P || busy; $("#txt").disabled = !P;
+  clearTimeout(poll); if (busy) poll = setTimeout(refresh, 2000);
+}
+async function refresh() { if (!P) return; try { P = await api(`/api/montage/projects/${P.id}`); render(); } catch { poll = setTimeout(refresh, 5000); } }
+
+function renderChat() {
+  const box = $("#msgs");
+  if (!P) { box.innerHTML = `<div class="empty">«＋ Yangi» ni bosib AI montaj loyihasini boshlang.</div>`; return; }
+  const A = P.agent, chat = A.chat;
+  const lastSb = [...chat].reverse().find((m) => m.card?.type === "storyboard")?.id;
+  const lastVid = [...chat].reverse().find((m) => m.card?.type === "video")?.id;
+  const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+  const seen = lastChat;
+  const vids = [...box.querySelectorAll("video")].map((v) => [v.src, v.currentTime, v.paused]); // keep playback across refreshes
+  box.innerHTML = chat.map((m, i) => `<div class="msg ${m.role === "user" ? "user" : "ai"}${i >= seen && seen ? " fresh" : ""}">${esc(m.text)}${m.card ? card(m, m.id === lastSb, m.id === lastVid) : ""}</div>`).join("") +
+    (A.busy ? `<div class="typing">⏳ ${esc(A.busy.phase || "AI ishlayapti…")} <span class="num">${sec((Date.now() / 1000) - A.busy.since)}</span><i style="width:${Math.max(4, A.busy.progress || 4)}%"></i></div>` : "");
+  box.querySelectorAll("video").forEach((v) => { const o = vids.find((x) => x[0] === v.src); if (o && o[1]) { v.currentTime = o[1]; if (!o[2]) v.play().catch(() => {}); } });
+  if (atBottom || chat.length !== lastChat) box.scrollTop = box.scrollHeight;
+  lastChat = chat.length;
+}
+function card(m, isLastSb, isLastVid) {
+  const c = m.card, A = P.agent;
+  if (c.type === "storyboard") {
+    const v = c.aspect === "9:16" || c.aspect === "4:5";
+    return `<div class="card"><div class="meta"><span class="chip">v${c.version}</span><span class="chip">${esc(c.aspect)}</span><span class="chip">${c.scenes.length} sahna · ${sec(c.total)}</span><span class="chip">${c.captions ? "subtitr ✓" : "subtitrsiz"}</span>${c.music ? `<span class="chip">♪ ${esc(c.music)}</span>` : ""}${c.sfx ? `<span class="chip">whoosh SFX</span>` : ""}</div>
+      <div class="sb">${c.scenes.map((s) => `<div class="sc ${v ? "v" : ""}">${s.thumb_url ? `<img src="${esc(s.thumb_url)}" alt="" loading="lazy">` : ""}<div><b>${s.n}</b> · ${sec(s.start)} → +${s.len.toFixed(1)}s<br>${esc(s.what || s.asset)}${s.texts.length ? `<br><span class="tx">«${esc(s.texts.join(" / "))}»</span>` : ""}</div></div>`).join("")}</div>
+      ${c.notes?.length ? `<ul class="notes">${c.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
+      ${isLastSb && A.stage === "storyboard" && !A.busy ? `<div class="acts"><button class="btn accent" data-act="approve">✅ Ha, boshla</button><span class="hint">yoki o'zgartirishni pastga yozing</span></div>` : ""}</div>`;
+  }
+  if (c.type === "video") {
+    return `<div class="card"><video class="res" controls playsinline preload="metadata" src="${esc(c.url)}"></video><div class="meta"><span class="chip">${c.w}×${c.h}</span><span class="chip">${sec(c.dur)}</span><span class="chip">${c.captions ? "subtitr ✓" : "subtitrsiz"}</span><a class="chip" href="${esc(c.url)}" download>⬇ yuklab olish</a></div>
+      ${isLastVid && A.stage === "review" && !A.busy ? `<div class="acts"><button class="btn gold" data-act="accept">✅ Tayyor — YouTube uchun</button><span class="hint">yoki tuzatishni yozing</span></div>` : ""}</div>`;
+  }
+  if (c.type === "published" && c.url) return `<div class="card"><a class="btn sm" href="${esc(c.url)}" target="_blank" rel="noopener">▶ YouTube'da ochish</a></div>`;
+  return "";
+}
+$("#msgs").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  b.disabled = true;
+  try { const r = await api(`/api/montage/projects/${P.id}/action`, { method: "POST", body: { action: b.dataset.act } }); P = r.project; render(); } catch (err) { toast(errText(err), "bad"); b.disabled = false; }
+});
+
+// ------------------------------------------------------------------ side panel
+function renderSide() {
+  const side = $("#side");
+  if (!P) { side.innerHTML = ""; return; }
+  const A = P.agent, st = A.settings;
+  const assets = Object.values(P.assets).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  const pkgStage = ["package", "published"].includes(A.stage);
+  let h = "";
+  if (pkgStage) h += packageBox();
+  if (A.final && !pkgStage) h += `<div class="box"><h3>🎬 Oxirgi montaj</h3><video class="res" controls playsinline preload="metadata" src="${esc(A.final.url)}"></video></div>`;
+  h += `<div class="box"><h3>📁 Fayllar <span class="spacer"></span><span class="chip">${assets.length}</span></h3>
+    <div class="ups">${Object.entries(ROLE).filter(([k]) => k !== "sfx").map(([k, l]) => `<button class="btn" data-up="${k}">${l}<small>${{ footage: "montaj qilinadigan", ref: "uslub namunasi", music: "fon musiqasi / SFX", logo: "muqova uchun" }[k]}</small></button>`).join("")}</div>
+    <div class="row" style="margin-top:6px"><button class="btn sm" id="bLocal" style="flex:1" hidden>💻 Noutbukdan olish</button><button class="btn sm" id="bWifi" style="flex:1">📶 Wi-Fi orqali tez</button></div>
+    <div id="ups"></div>
+    ${assets.map((a) => `<div class="asset">${a.thumb_url ? `<img src="${esc(a.thumb_url)}" alt="">` : `<span style="width:46px;text-align:center">${a.kind === "audio" ? "♪" : "▫"}</span>`}<span class="n" title="${esc(a.name)}">${esc(a.name)}<br><small style="color:var(--dim)">${a.dur ? sec(a.dur) : ""} ${a.w ? a.w + "×" + a.h : ""}</small></span><select data-role="${a.id}">${Object.entries(ROLE).map(([k, l]) => `<option value="${k}" ${a.role === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>`).join("") || `<p class="hint">Hali fayl yo'q. Avval «🎬 Asosiy video» ni yuklang.</p>`}
+  </div>`;
+  h += `<div class="box"><h3>⚙️ Sozlamalar</h3>
+    <label class="f">Format</label><select data-set="aspect">${[["auto", "Avto (videoga qarab)"], ["9:16", "9:16 — Shorts / Reels"], ["16:9", "16:9 — YouTube video"], ["1:1", "1:1"], ["4:5", "4:5"]].map(([v, l]) => `<option value="${v}" ${st.aspect === v ? "selected" : ""}>${l}</option>`).join("")}</select>
+    <label class="f">Uzunlik (soniya, 0 = AI o'zi tanlaydi)</label><input type="number" min="0" max="3600" step="5" data-set="target_s" value="${st.target_s || 0}">
+    <label class="f">Subtitr</label><select data-set="captions"><option value="1" ${st.captions ? "selected" : ""}>Ha — karaoke subtitr</option><option value="0" ${!st.captions ? "selected" : ""}>Yo'q</option></select>
+    <label class="f">Kanal (til va YouTube uchun)</label><select data-set="channel"><option value="">— tanlanmagan —</option>${CH.map((c) => `<option value="${esc(c.id)}" ${st.channel === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select>
+    ${A.stage === "brief" ? `<button class="btn accent" style="width:100%;margin-top:12px" data-act2="storyboard" ${A.busy ? "disabled" : ""}>🧠 Storyboard tayyorlash</button><p class="hint">Yoki chatga nima qilish kerakligini yozing — o'zi boshlaydi.</p>` : ""}
+  </div>`;
+  side.innerHTML = h;
+  side.querySelectorAll("[data-up]").forEach((b) => b.onclick = () => pick(b.dataset.up));
+  side.querySelectorAll("[data-role]").forEach((s) => s.onchange = async () => { P = await api(`/api/montage/projects/${P.id}/roles`, { method: "PUT", body: { [s.dataset.role]: s.value } }); render(); });
+  side.querySelectorAll("[data-set]").forEach((s) => s.onchange = async () => { const k = s.dataset.set; let v = s.value; if (k === "target_s") v = +v || 0; if (k === "captions") v = v === "1"; P = await api(`/api/montage/projects/${P.id}/settings`, { method: "PUT", body: { [k]: v } }); render(); });
+  side.querySelectorAll("[data-act2]").forEach((b) => b.onclick = async () => { try { const r = await api(`/api/montage/projects/${P.id}/action`, { method: "POST", body: { action: b.dataset.act2 } }); P = r.project; render(); } catch (e) { toast(errText(e), "bad"); } });
+  if (FAST?.local_files) $("#bLocal").hidden = false;
+  $("#bLocal").onclick = () => localPicker("");
+  $("#bWifi").onclick = wifi;
+  if (pkgStage) bindPackage();
+  upRows.forEach((r) => $("#ups").append(r));
+}
+function packageBox() {
+  const A = P.agent, pk = A.package || {}, pub = A.published;
+  const chOpts = CH.map((c) => `<option value="${esc(c.id)}" ${A.settings.channel === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("");
+  const tmr = new Date(Date.now() + 864e5); const def = new Date(tmr.toLocaleString("en-US", { timeZone: "Asia/Tashkent" })); def.setHours(18, 0, 0, 0);
+  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}T${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  return `<div class="box"><h3>📦 YouTube paket</h3>
+    <label class="f">Title <span class="num" id="tlen">${(pk.title || "").length}/100</span></label><input id="pTitle" maxlength="100" value="${esc(pk.title || "")}">
+    ${(pk.titles || []).length ? `<div class="alts">${pk.titles.filter((t) => t !== pk.title).map((t) => `<button data-alt="${esc(t)}">↺ ${esc(t)}</button>`).join("")}</div>` : ""}
+    <label class="f">Description</label><textarea id="pDesc" rows="7">${esc(pk.description || "")}</textarea>
+    <label class="f">Teglar (vergul bilan)</label><textarea id="pTags" rows="3">${esc((pk.tags || []).join(", "))}</textarea>
+    <button class="btn sm" id="pSave" style="margin-top:8px">💾 Saqlash</button>
+    <p class="hint">O'zgartirishni chatga ham yozsangiz bo'ladi: «title qisqaroq va savol bilan», «teglarni inglizcha qil»…</p></div>
+  <div class="box"><h3>🖼 Muqova</h3>
+    ${A.thumb ? `<img class="thumb" src="${esc(A.thumb.url)}" alt="muqova">` : `<p class="hint">Muqova hali yo'q.</p>`}
+    <label class="f">Muqovadagi yozuv</label><input id="tText" maxlength="60" value="${esc(pk.thumbnail_text || "")}">
+    ${A.final ? `<label class="f">Kadr: <span class="num" id="tT">${(A.thumb?.t ?? pk.thumb_time ?? 1).toFixed(1)}</span> s</label><input type="range" id="tTime" min="0" max="${Math.max(0.1, A.final.dur - 0.1).toFixed(1)}" step="0.1" value="${A.thumb?.t ?? pk.thumb_time ?? 1}">` : ""}
+    <div class="row" style="margin-top:8px"><button class="btn sm" id="tMake">🎨 Yangilash</button><button class="btn sm" id="tVar">🔀 Boshqa uslub</button><button class="btn sm" id="tOwn">⬆ O'z rasmim</button></div></div>
+  <div class="box"><h3>📤 YouTube'ga chiqarish</h3>
+    ${pub ? `<p style="margin:0 0 8px">${pub.video_id?.startsWith("dry-") ? "🧪 Sinov rejimida «yuklandi» (haqiqiy emas)." : `✅ Yuklangan: <a href="${esc(pub.url)}" target="_blank" rel="noopener">${esc(pub.url)}</a>`}${pub.publish_at ? `<br>Ochiladi: ${esc(pub.publish_at)} (Toshkent)` : ""}</p>` : ""}
+    <label class="f">Kanal</label><select id="uCh"><option value="">— tanlang —</option>${chOpts}</select>
+    <label class="f">Qachon ochilsin (Toshkent vaqti)</label><input type="datetime-local" id="uAt" value="${iso(def)}">
+    <label class="f" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="uSyn" style="width:auto"> Videoda AI yaratgan realistik kadrlar bor</label>
+    <button class="btn gold" id="uGo" style="width:100%;margin-top:10px" ${pub && !pub.video_id?.startsWith("dry-") ? "disabled" : ""}>📤 Private qilib yuklash</button>
+    <p class="hint">Video doim <b>private</b> yuklanadi va belgilangan vaqtda o'zi ochiladi. Ommaviy (public) qilinmaydi.</p></div>`;
+}
+function bindPackage() {
+  const A = P.agent;
+  $("#pTitle").oninput = (e) => { $("#tlen").textContent = e.target.value.length + "/100"; };
+  document.querySelectorAll("[data-alt]").forEach((b) => b.onclick = () => { $("#pTitle").value = b.dataset.alt; $("#tlen").textContent = b.dataset.alt.length + "/100"; });
+  $("#pSave").onclick = async () => { try { P = await api(`/api/montage/projects/${P.id}/package`, { method: "PUT", body: { title: $("#pTitle").value, description: $("#pDesc").value, tags: $("#pTags").value } }); toast("Saqlandi", "ok"); render(); } catch (e) { toast(errText(e), "bad"); } };
+  const tt = $("#tTime"); if (tt) tt.oninput = () => { $("#tT").textContent = (+tt.value).toFixed(1); };
+  const thumbAct = async (variant) => { try { const r = await api(`/api/montage/projects/${P.id}/action`, { method: "POST", body: { action: "thumb", t: tt ? +tt.value : undefined, text: $("#tText").value, variant } }); P = r.project; render(); } catch (e) { toast(errText(e), "bad"); } };
+  $("#tMake").onclick = () => thumbAct(A.thumb?.variant || 0);
+  $("#tVar").onclick = () => thumbAct(((A.thumb?.variant || 0) + 1) % 6);
+  $("#tOwn").onclick = () => { const i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; i.onchange = async () => { const f = i.files[0]; if (!f) return; try { P = await api(`/api/montage/projects/${P.id}/thumb`, { method: "PUT", raw: f }); toast("Muqova qo'yildi", "ok"); render(); } catch (e) { toast(errText(e), "bad"); } }; i.click(); };
+  $("#uGo").onclick = async () => {
+    const ch = $("#uCh").value; if (!ch) return toast("Kanalni tanlang", "bad");
+    const c = CH.find((x) => x.id === ch); const at = $("#uAt").value;
+    await api(`/api/montage/projects/${P.id}/package`, { method: "PUT", body: { title: $("#pTitle").value, description: $("#pDesc").value, tags: $("#pTags").value } });
+    if (!confirm(`«${c?.name}» kanaliga PRIVATE qilib yuklansinmi?\n\nTitle: ${$("#pTitle").value}\nOchilish vaqti: ${at ? at.replace("T", " ") + " (Toshkent)" : "belgilanmagan"}`)) return;
+    try { const r = await api(`/api/montage/projects/${P.id}/action`, { method: "POST", body: { action: "publish", channel: ch, publish_at: at || null, synthetic: $("#uSyn").checked } }); P = r.project; render(); } catch (e) { toast(errText(e), "bad"); }
+  };
+}
+
+// ------------------------------------------------------------------ chat send
+$("#compose").onsubmit = async (e) => {
+  e.preventDefault(); const t = $("#txt").value.trim(); if (!t || !P) return;
+  $("#send").disabled = true;
+  try { const r = await api(`/api/montage/projects/${P.id}/chat`, { method: "POST", body: { text: t } }); $("#txt").value = ""; $("#txt").style.height = ""; P = r.project; render(); }
+  catch (err) { toast(errText(err), "bad"); $("#send").disabled = false; }
+};
+$("#txt").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && matchMedia("(pointer:fine)").matches) { e.preventDefault(); $("#compose").requestSubmit(); } });
+$("#txt").addEventListener("input", (e) => { e.target.style.height = "auto"; e.target.style.height = Math.min(160, e.target.scrollHeight) + "px"; });
+
+// ------------------------------------------------------------------ uploads (chunked, parallel, retried)
+const upRows = [], queue = []; let active = 0, upRole = "footage";
+function pick(role) {
+  upRole = role; const f = $("#file");
+  f.accept = { footage: "video/*,.mkv,.mov", ref: "video/*,image/*,.mkv,.mov", music: "audio/*,video/*", sfx: "audio/*", logo: "image/*" }[role];
+  f.value = ""; f.click();
+}
+$("#file").onchange = (e) => { const files = [...e.target.files]; files.forEach((f) => queue.push({ f, role: upRole })); pump(); };
+function pump() { while (active < 4 && queue.length) { const j = queue.shift(); active++; upload(j).finally(() => { active--; pump(); if (!active && !queue.length) refresh(); }); } }
+function sendPart(url, blob) {
+  return new Promise((res, rej) => { const x = new XMLHttpRequest(); x.open("PUT", url); Object.entries(HDR()).forEach(([k, v]) => x.setRequestHeader(k, v));
+    x.onload = () => x.status < 300 ? res(JSON.parse(x.responseText)) : rej(Object.assign(new Error(x.status), { status: x.status })); x.onerror = () => rej(Object.assign(new Error("tarmoq"), { status: 0 })); x.send(blob); });
+}
+async function upload({ f, role }) {
+  const row = document.createElement("div"); row.className = "up"; row.innerHTML = `${esc(f.name)} · <b>0%</b><i style="width:0"></i>`; upRows.push(row); $("#ups")?.append(row);
+  const id = (Math.random().toString(36).slice(2) + Date.now().toString(36)).replace(/[^a-z0-9]/g, "").slice(0, 30);
+  const CH_SZ = 8 * MB; let off = 0, part = 0, r, t0 = performance.now();
+  try {
+    while (true) {
+      const size = Math.min(CH_SZ, f.size - off), last = off + size >= f.size;
+      const url = `/api/studio/projects/${P.id}/assets?name=${encodeURIComponent(f.name)}&upload=${id}&part=${part}&last=${last ? 1 : 0}&at=${off}`;
+      for (let k = 0; ; k++) { try { r = await sendPart(url, f.slice(off, off + size)); break; } catch (e) { if (e.status && e.status < 500 && e.status !== 408) throw e; if (k >= 4) throw e; await new Promise((ok) => setTimeout(ok, 1500 * (k + 1))); } }
+      off += size; part++;
+      const sp = off / Math.max(0.2, (performance.now() - t0) / 1000);
+      row.querySelector("b").textContent = last ? "tahlil…" : `${Math.round(off / f.size * 100)}% · ${human(sp)}/s`; row.querySelector("i").style.width = Math.round(off / f.size * 100) + "%";
+      if (last) break;
+    }
+    await api(`/api/montage/projects/${P.id}/roles`, { method: "PUT", body: { [r.asset.id]: role } });
+    row.remove(); upRows.splice(upRows.indexOf(row), 1);
+  } catch (e) { row.querySelector("b").textContent = "xato: " + e.message; row.style.color = "var(--bad)"; setTimeout(() => { row.remove(); upRows.splice(upRows.indexOf(row), 1); }, 8000); }
+}
+// fast ways (same as Studio): from the notebook's disk, or the Wi-Fi address
+let FAST = null;
+async function loadFast() { try { FAST = await api(`/api/studio/fastlink?pid=${P?.id || ""}`); } catch { FAST = null; } }
+function wifi() {
+  if (location.protocol === "http:") return toast("Siz allaqachon to'g'ridan ulangansiz — yuklash tez", "ok");
+  if (!FAST?.lan) return toast("Noutbuk Wi-Fi'ga ulanmagan", "bad");
+  const u = FAST.lan.replace("/studio?", "/montage?") + (/[?&]p=/.test(FAST.lan) ? "" : `&p=${P.id}`);
+  if (confirm("Telefon noutbuk bilan bir Wi-Fi'da bo'lsa, shu sahifa internetsiz, Wi-Fi tezligida ochiladi. Ochilsinmi?\n\n" + u.split("?")[0])) { if (tg?.openLink) tg.openLink(u); else window.open(u, "_blank"); }
+}
+async function localPicker(dir) {
+  let L; try { L = await api(`/api/studio/local-files?dir=${encodeURIComponent(dir)}`); } catch (e) { return toast(e.message, "bad"); }
+  const names = L.files.map((f, i) => `${i + 1}. ${f.name} (${human(f.size)})`).join("\n");
+  const sub = L.dirs.length ? `\nPapkalar: ${L.dirs.map((d) => d.name).join(", ")}` : "";
+  const ans = prompt(`${L.dir}${sub}\n\nRaqamlarni yozing (masalan 1,2,5), «*» = hammasi, yoki papka nomi:\n\n${names || "(fayl yo'q)"}`);
+  if (ans === null) return;
+  const d = L.dirs.find((x) => x.name === ans.trim()); if (d) return localPicker(d.path);
+  const idx = ans.trim() === "*" ? L.files.map((_, i) => i) : ans.split(/[ ,]+/).map((x) => +x - 1).filter((i) => i >= 0 && i < L.files.length);
+  if (!idx.length) return;
+  try {
+    const r = await api(`/api/studio/projects/${P.id}/import-local`, { method: "POST", body: { paths: idx.map((i) => L.files[i].path) } });
+    const roles = {}; r.assets.forEach((a) => { roles[a.id] = a.kind === "audio" ? "music" : a.kind === "image" ? "logo" : "footage"; });
+    P = await api(`/api/montage/projects/${P.id}/roles`, { method: "PUT", body: roles }); render(); toast(`${r.assets.length} ta fayl qo'shildi`, "ok");
+  } catch (e) { toast(e.message, "bad"); }
+}
+
+// ------------------------------------------------------------------ boot
+(async function init() {
+  try { CH = await api("/api/channels"); } catch (e) { document.body.innerHTML = `<div class="empty"><h2>Kirish kerak</h2><p>Panelni Telegram'dan yoki ?key=… havolasi bilan oching.</p></div>`; return; }
+  const list = await loadList();
+  const want = qs.get("p") || store.get("montage_pid");
+  if (want && list.some((x) => x.id === want)) await openP(want); else if (list.length) await openP(list[0].id); else render();
+  await loadFast(); if (P) render();
+})();
+</script>
+</body>
+</html>

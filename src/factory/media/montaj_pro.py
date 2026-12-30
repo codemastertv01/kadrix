@@ -1,4 +1,4 @@
-"""Montaj Pro (~/PROJECTS/montaj_pro) as an alternative editor.
+"""Montaj Pro (vendored in ./montaj) as an alternative editor.
 
 The factory makes scene clips + per-scene voice; Montaj Pro cuts them into a styled edit
 (subtitle templates, camera moves, transitions, colour look, music ducking, -14 LUFS master).
@@ -29,8 +29,12 @@ class MontajError(RuntimeError):
     pass
 
 
+VENDORED = Path(__file__).resolve().parents[3] / "montaj"
+
+
 def home() -> Path:
-    return Path(get_settings().montaj_pro_dir).expanduser()
+    custom = get_settings().montaj_pro_dir.strip()
+    return Path(custom).expanduser() if custom else VENDORED
 
 
 def available() -> bool:

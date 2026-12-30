@@ -61,6 +61,18 @@ nav.tabbar .in { display: flex; gap: 4px; width: 100%; max-width: 480px; }
 nav.tabbar button { flex: 1; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 12px; font-weight: 600;
   display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0; border-radius: 12px; cursor: pointer; }
 nav.tabbar button.on { color: var(--accent); }
+nav.tabbar button span { font-size: 11px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+iframe.studioframe { position: fixed; left: 0; top: 0; width: 100%; border: 0; z-index: 9; background: #070d18; }
+iframe.studioframe[hidden] { display: none; }
+.picker { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 10px; scrollbar-width: none; }
+.picker::-webkit-scrollbar { display: none; }
+.picker button { flex: none; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text);
+  font: inherit; font-size: 13px; font-weight: 600; padding: 5px 12px 5px 5px; border-radius: 999px; cursor: pointer; }
+.picker button .avatar { width: 26px; height: 26px; font-size: 12px; }
+.picker button.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+.kpis .card { padding: 12px; text-align: center; }
+.kpis b { display: block; font-size: 18px; }
 nav.tabbar button.on svg.i { stroke-width: 2.4; }
 
 /* ---------- primitives ---------- */
@@ -103,6 +115,7 @@ nav.tabbar button.on svg.i { stroke-width: 2.4; }
 .btn.sm { min-height: 36px; padding: 7px 12px; font-size: 14px; border-radius: var(--r-sm); }
 .btn .spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .7s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+#oauthWait .spin { width: 28px; height: 28px; margin: 4px auto 0; border-radius: 50%; border: 3px solid var(--accent); border-right-color: transparent; animation: spin .8s linear infinite; }
 
 .list { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
 .item { display: flex; align-items: center; gap: 12px; padding: 13px 14px; cursor: pointer; transition: background .15s; }
@@ -228,6 +241,54 @@ pre.doc { white-space: pre-wrap; word-break: break-word; font: 13.5px/1.6 ui-mon
 table.plans { width: 100%; border-collapse: collapse; font-size: 14px; }
 table.plans td { padding: 6px 4px; vertical-align: middle; }
 table.plans input { padding: 8px; }
+
+/* ---- report reader: audit .md with KPI tiles, score meters, charts, tables ---- */
+.md { font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+.md > * + * { margin-top: 12px; }
+.md h1 { font-size: 21px; line-height: 1.25; margin: 0; letter-spacing: -.01em; }
+.md h2 { font-size: 17px; line-height: 1.3; margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--line); }
+.md h3 { font-size: 15px; margin-top: 20px; }
+.md h4 { font-size: 14px; margin-top: 16px; color: var(--muted); }
+.md p, .md ul, .md ol { margin-bottom: 0; }
+.md ul, .md ol { padding-left: 22px; }
+.md li + li { margin-top: 7px; }
+.md li .sub { display: block; color: var(--muted); font-size: 14px; margin-top: 2px; }
+.md blockquote { margin: 12px 0 0; padding: 10px 14px; border-radius: var(--r); background: var(--surface-2); color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+.md code { font: 13px ui-monospace, "SF Mono", Menlo, monospace; background: var(--surface-2); padding: 1px 5px; border-radius: 6px; }
+.md hr { border: 0; border-top: 1px solid var(--line); margin-top: 26px; }
+.md a { color: var(--accent); }
+.md em { color: var(--muted); }
+.md .tbl { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 2px 10px; }
+.md table.data td { vertical-align: top; }
+.md table.data .wide { min-width: 210px; }
+.md table.data .nowrap { white-space: nowrap; }
+.md table.data .mid { min-width: 150px; }
+.md .tbl { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.md ul.tasks { padding-left: 0; }
+.md ul.tasks > li { list-style: none; }
+.md .task { list-style: none; display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.md .task input { margin-top: 3px; flex: none; }
+.md .task input:checked + span { color: var(--muted); text-decoration: line-through; }
+.md .kpis { margin-top: 16px; }
+.kpi .val small { font-size: 14px; color: var(--muted); font-weight: 600; margin-left: 2px; }
+.hbars { margin-top: 12px; }
+.hb { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 12px; align-items: baseline; }
+.hb + .hb { margin-top: 11px; }
+.hb .l { font-size: 13.5px; min-width: 0; }
+.hb .v { font-size: 13.5px; font-weight: 650; font-variant-numeric: tabular-nums; text-align: right; }
+.hb .tr { grid-column: 1 / -1; height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.hb .tr i { display: block; height: 100%; min-width: 3px; border-radius: 999px; background: var(--chart); transition: width .6s var(--ease); }
+.scorebars .hb .v small { color: var(--muted); font-weight: 600; }
+.scorebars .hb.warn .tr i { background: var(--gold); } .scorebars .hb.bad .tr i { background: var(--bad); }
+.audit-hero .big { font-size: 40px; font-weight: 750; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin-top: 6px; }
+.audit-hero .big span { font-size: 16px; color: var(--muted); font-weight: 650; margin-left: 3px; }
+.audit-hero ul { margin: 12px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.45; }
+.audit-hero li + li { margin-top: 6px; }
+.audit-hero .facts { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-top: 10px; font-variant-numeric: tabular-nums; }
+.audit-hero .facts b { color: var(--text); }
+.rep-actions { display: flex; gap: 8px; margin-top: 12px; }
+.rep-actions .btn { flex: 1; }
+@media (prefers-reduced-motion: reduce) { .hb .tr i { transition: none; } }
 </style>
 </head>
 <body>
@@ -254,8 +315,11 @@ if (tg) { tg.ready(); tg.expand(); }
 
 // ---------- icons (one stroke family) ----------
 const P = {
+  spark: '<path d="m12 3 1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8Z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9Z"/>',
+  bot: '<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/>',
   play: '<path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l12-7.2a1 1 0 0 0 0-1.72l-12-7.2A1 1 0 0 0 7 4.8Z"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+  film: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
   shield: '<path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.4 7.5 9.5 4.4-1.1 7.5-4.9 7.5-9.5V6Z"/><path d="m9 12 2 2 4-4"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/>',
@@ -308,8 +372,28 @@ function confirmBox(msg) {
 }
 function openLink(url) { if (tg?.openLink) tg.openLink(url); else window.open(url, "_blank", "noopener"); }
 
+// A dead server address (the temporary tunnel changed after a restart) must not look like endless loading:
+// every call gives up after 40 s and a banner says how to reopen the app.
+const OFF_UZ = { offline_title: "Server bilan aloqa yo'q", offline_text: "Server qayta ishga tushgan va manzil o'zgargan bo'lishi mumkin. Ilovani yoping va botdagi «📱 Panel» tugmasi orqali qayta oching.", offline_retry: "Qayta urinish" };
+const tOff = (k) => (T && T[k]) || OFF_UZ[k]; // texts may not have loaded when the server is gone
+function offline(show) {
+  let b = document.getElementById("offline");
+  if (!show) { b?.remove(); return; }
+  if (b) return;
+  b = $(`<div id="offline" role="alert" style="position:fixed;left:12px;right:12px;top:12px;z-index:99;background:#7a1f1f;color:#fff;border-radius:14px;padding:12px 14px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)"><b>${esc(tOff("offline_title"))}</b><div style="margin:4px 0 8px;opacity:.9">${esc(tOff("offline_text"))}</div><button class="btn sm">${esc(tOff("offline_retry"))}</button></div>`);
+  b.querySelector("button").onclick = () => location.reload();
+  document.body.append(b);
+}
 async function api(path, opts = {}) {
-  const r = await fetch(path, { ...opts, headers: { "Content-Type": "application/json", "X-Telegram-Init-Data": tg?.initData || "", "X-Panel-Key": KEY, ...(opts.headers || {}) } });
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 40000);
+  let r;
+  try {
+    r = await fetch(path, { signal: ctl.signal, ...opts, headers: { "Content-Type": "application/json", "X-Telegram-Init-Data": tg?.initData || "", "X-Panel-Key": KEY, ...(opts.headers || {}) } });
+  } catch (e) {
+    offline(true); const er = new Error(tOff("offline_title")); er.code = "offline"; throw er;
+  } finally { clearTimeout(timer); }
+  if (r.status >= 520 || r.status === 502 || r.status === 504) { offline(true); const er = new Error(tOff("offline_title")); er.code = "offline"; er.status = r.status; throw er; }
+  offline(false);
   if (!r.ok) {
     let code = String(r.status); try { const j = await r.json(); code = j.detail || code; } catch {}
     const e = new Error(T[code] || code); e.code = code; e.status = r.status; throw e;
@@ -343,13 +427,13 @@ function shell(title, canBack, actions = "") {
 }
 shell.dir = "";
 function tabbar() {
-  const items = [["channels", "grid", t("nav_channels")]];
-  if (ME.role === "admin") items.push(["admin", "shield", t("nav_admin")]);
-  items.push(["profile", "user", t("nav_profile")]);
+  // Admin lives in Profile, so the bar keeps 6 tabs on a phone
+  const items = [["channels", "grid", t("nav_channels")], ["create", "spark", t("nav_create")], ["montage", "bot", t("nav_montage")],
+    ["studio", "film", t("nav_studio")], ["stats", "chart", t("nav_stats")], ["profile", "user", t("nav_profile")]];
   const nav = $(`<nav class="tabbar"><div class="in"></div></nav>`);
   for (const [k, icon, label] of items) {
     const b = $(`<button class="${k === ROOT ? "on" : ""}">${ic(icon)}<span>${esc(label)}</span></button>`);
-    b.onclick = () => { if (k !== ROOT) { haptic(); ROOT = k; stack = [[ROOTS[k], []]]; shell.dir = ""; render(); } };
+    b.onclick = () => { if (k !== ROOT || stack.length > 1) { haptic(); ROOT = k; stack = [[ROOTS[k], []]]; shell.dir = ""; render(); } };
     nav.firstElementChild.append(b);
   }
   return nav;
@@ -360,6 +444,7 @@ function replace(view, ...args) { stack[stack.length - 1] = [view, args]; shell.
 tg?.BackButton?.onClick(back);
 async function render() {
   const [view, args] = stack[stack.length - 1];
+  for (const [k, f] of Object.entries(FRAMES)) f.hidden = !(ROOT === k && stack.length === 1 && view === ROOTS[k]);
   try { await view(...args); } catch (e) {
     const v = shell(t("error"), stack.length > 1);
     v.append($(`<div class="empty"><div class="art">${ic("lock")}</div><p>${esc(e.message)}</p></div>`));
@@ -417,7 +502,7 @@ async function Channel(cid, tab = "videos") {
   const hero = $(`<div class="row" style="margin-bottom:14px">${avatar({ name: cfg.name, avatar_url: cfg.avatar_url }, "lg")}<div class="grow"><div class="h2 ellipsis">${esc(cfg.name || cid)}</div><div class="muted small">${esc(cfg.handle || "")}${!cfg.active ? ` · <span class="chip c-paused">${esc(t("paused"))}</span>` : ""}</div></div></div>`);
   v.append(hero);
   const seg = $(`<div class="seg" role="tablist"></div>`);
-  for (const [k, label] of [["videos", t("tab_videos")], ["schedule", t("tab_schedule")], ["reports", t("tab_reports")], ["settings", t("tab_settings")]]) {
+  for (const [k, label] of [["videos", t("tab_videos")], ["library", "YouTube"], ["radar", t("tab_radar")], ["schedule", t("tab_schedule")], ["reports", t("tab_reports")], ["settings", t("tab_settings")]]) {
     const b = $(`<button role="tab" class="${k === tab ? "on" : ""}">${esc(label)}</button>`);
     b.onclick = () => { if (k !== tab) { haptic(); replace(Channel, cid, k); } };
     seg.append(b);
@@ -425,6 +510,8 @@ async function Channel(cid, tab = "videos") {
   v.append(seg);
   const body = $(`<div style="margin-top:16px"></div>`); v.append(body);
   if (tab === "videos") VideosTab(body, data);
+  else if (tab === "library") await LibraryTab(body, cid);
+  else if (tab === "radar") await RadarTab(body, cid);
   else if (tab === "schedule") ScheduleTab(body, cid, cfg);
   else if (tab === "reports") await ReportsTab(body, cid);
   else SettingsTab(body, cid, cfg).catch((e) => toast(e.message, true));
@@ -445,6 +532,127 @@ function VideosTab(body, data) {
   body.append(box);
 }
 
+// ---- channel library: every YouTube video, then one video's analytics ----
+async function LibraryTab(body, cid, opt = { fmt: "all", sort: "new", q: "" }) {
+  const bar = $(`<div class="stack" style="margin-bottom:12px"><div class="seg">${[["all", t("lib_all")], ["short", "Shorts"], ["long", t("lib_long")]].map(([k, l]) => `<button data-f="${k}" class="${opt.fmt === k ? "on" : ""}">${esc(l)}</button>`).join("")}</div>
+    <div class="row"><input class="grow" type="search" placeholder="🔎" value="${esc(opt.q)}"><select><option value="new">🆕 ${esc(t("lib_new"))}</option><option value="views">👁 ${esc(t("lib_top"))}</option><option value="likes">👍</option></select><button class="btn sm" data-a="r">${ic("refresh")}</button></div></div>`);
+  bar.querySelector("select").value = opt.sort;
+  const list = $(`<div class="list"><div class="item muted small">…</div></div>`);
+  body.replaceChildren(bar, list);
+  const load = async (refresh = false) => {
+    const qs = new URLSearchParams({ fmt: opt.fmt, sort: opt.sort, q: opt.q, refresh: refresh ? "1" : "" });
+    let r;
+    try { r = await api(`/api/channels/${encodeURIComponent(cid)}/library?${qs}`); } catch (e) { list.innerHTML = `<div class="item small">⚠️ ${esc(e.message)}</div>`; return; }
+    list.replaceChildren();
+    if (!r.videos.length) { list.append($(`<div class="item muted">${esc(t("n_lib_empty"))}</div>`)); return; }
+    for (const v of r.videos) {
+      const med = r.median[v.format] || 0, hot = med && v.views >= 2 * med;
+      const it = $(`<div class="item" role="button"><img src="${esc(v.thumb)}" alt="" loading="lazy" style="width:84px;height:48px;object-fit:cover;border-radius:8px;flex:none"><div class="grow" style="min-width:0"><div class="ellipsis" style="font-weight:600">${esc(v.title)}</div>
+        <div class="row small muted" style="margin-top:4px;gap:6px"><span class="chip plain">${v.format === "short" ? "Short" : "Long"}</span>${v.privacy !== "public" ? "🔒" : ""}${v.slot ? "🏭" : ""}<span class="num">${esc(v.published_at.slice(0, 10))}</span></div></div>
+        <div class="num" style="text-align:right"><b>${nf(v.views)}</b>${hot ? `<div class="small" style="color:var(--gold)">🔥 ×${(v.views / med).toFixed(1)}</div>` : ""}</div></div>`);
+      it.onclick = () => go(YtVideo, cid, v.id);
+      list.append(it);
+    }
+  };
+  bar.querySelectorAll("[data-f]").forEach((b) => (b.onclick = () => { opt.fmt = b.dataset.f; LibraryTab(body, cid, opt); }));
+  bar.querySelector("select").onchange = (e) => { opt.sort = e.target.value; load(); };
+  let tm; bar.querySelector("input").oninput = (e) => { clearTimeout(tm); tm = setTimeout(() => { opt.q = e.target.value.trim(); load(); }, 300); };
+  bar.querySelector('[data-a="r"]').onclick = (e) => busy(e.currentTarget, () => load(true));
+  await load();
+}
+
+// ---- demand radar: real searches, growth, competition gap, fit → score; 70/20/10 mix; topic map ----
+async function RadarTab(body, cid, filter = "all") {
+  const base = `/api/channels/${encodeURIComponent(cid)}/radar`;
+  const r = await api(base);
+  body.replaceChildren();
+  const LB = { growing: "🔥 " + t("rd_growing"), gap: "💎 " + t("rd_gap"), proven: "♻️ " + t("rd_proven"), test: "🧪 " + t("rd_test") };
+  const BK = { exploit: t("rd_exploit"), adjacent: t("rd_adjacent"), explore: t("rd_explore") };
+  const head = $(`<div class="card stack"><div class="row"><div class="h3 grow">📡 ${esc(t("rd_title"))}</div><button class="btn sm primary" data-a="ref">${ic("refresh")}${esc(t(r.never ? "rd_run" : "rd_refresh"))}</button></div>
+    <p class="small muted" style="margin:0">${esc(t("rd_hint"))}</p><div class="small src"></div></div>`);
+  const src = head.querySelector(".src");
+  const srcText = (v) => { v = String(v); if (v.startsWith("ok")) return "✅ " + v.slice(2).trim(); if (v === "—") return "— " + t("rd_src_off"); return "⚠️ " + (/token|qayta ulang|reconnect/i.test(v) ? t("rd_src_token") : v.replace(/^error:\s*/, "")); };
+  if (r.at) src.innerHTML = `${esc(t("rd_updated"))}: <span class="num">${esc(r.at_local || r.at.replace("T", " ").slice(0, 16) + " UTC")}</span><br>${Object.entries(r.sources || {}).map(([k, v]) => `<b>${esc(t("rd_src_" + k) || k)}</b>: <span class="muted">${esc(srcText(v))}</span>`).join("<br>")}`;
+  if (r.status === "running") src.innerHTML = "⏳ " + esc(t("rd_running"));
+  else if ((r.status || "").startsWith("error")) src.innerHTML += `<br>⚠️ ${esc(r.status)}`;
+  const poll = async () => { for (let i = 0; i < 90; i++) { await new Promise((ok) => setTimeout(ok, 4000)); const x = await api(base); if (x.status !== "running") { if (body.isConnected) RadarTab(body, cid, filter); return; } } };
+  head.querySelector('[data-a="ref"]').onclick = (e) => busy(e.currentTarget, async () => { await api(`${base}/refresh`, { method: "POST" }); src.innerHTML = "⏳ " + esc(t("rd_running")); poll(); });
+  if (r.status === "running") poll();
+  body.append(head);
+  // mix: target vs the last 20 slots + how each bucket performed
+  const mx = r.mix || { target: r.topic_mix, recent: {}, median_views: {} };
+  const tot = Object.values(mx.recent || {}).reduce((a, b) => a + b, 0) || 1;
+  const mix = $(`<div class="card stack"><div class="h3">🎯 ${esc(t("rd_mix"))}</div><p class="small muted" style="margin:0">${esc(t("rd_mix_hint"))}</p>
+    ${["exploit", "adjacent", "explore"].map((b) => `<div class="row small"><b style="width:96px">${esc(BK[b])}</b><input type="number" min="0" max="100" step="5" data-b="${b}" value="${mx.target[b] ?? 0}" style="width:70px">%<span class="grow muted">${esc(t("rd_recent"))} ${Math.round(((mx.recent || {})[b] || 0) / tot * 100)}%${(mx.median_views || {})[b] != null ? ` · 👁 ${nf(mx.median_views[b])}` : ""}</span></div>`).join("")}
+    <label class="f">${esc(t("rd_seeds"))}</label><input data-a="seeds" value="${esc((r.radar_seeds || []).join(", "))}" placeholder="${esc(t("rd_seeds_ph"))}">
+    <button class="btn sm block" data-a="save">${esc(t("save"))}</button></div>`);
+  mix.querySelector('[data-a="save"]').onclick = (e) => busy(e.currentTarget, async () => {
+    const topic_mix = {}; mix.querySelectorAll("[data-b]").forEach((x) => (topic_mix[x.dataset.b] = Math.max(0, Math.min(100, +x.value || 0))));
+    const radar_seeds = mix.querySelector('[data-a="seeds"]').value.split(",").map((x) => x.trim()).filter(Boolean).slice(0, 10);
+    await api(`/api/channels/${encodeURIComponent(cid)}/config`, { method: "PUT", body: JSON.stringify({ data: { topic_mix, radar_seeds } }) }); toast(t("saved"));
+  });
+  body.append(mix);
+  if (r.best_hours && r.best_hours.length) body.append($(`<div class="card"><div class="h3" style="margin-bottom:6px">🕒 ${esc(t("rd_hours"))}</div><div class="row" style="flex-wrap:wrap;gap:6px">${r.best_hours.map((h) => `<span class="chip plain num">${String(h.hour_tashkent).padStart(2, "0")}:00 · 👁 ${nf(h.median_views)}</span>`).join("")}</div><p class="small muted" style="margin:8px 0 0">${esc(t("rd_hours_hint"))}</p></div>`));
+  if (r.never) return;
+  const seg = $(`<div class="seg" style="margin:4px 0 10px">${[["all", t("lib_all")], ...Object.entries(LB)].map(([k, l]) => `<button data-f="${k}" class="${filter === k ? "on" : ""}">${esc(l)}</button>`).join("")}</div>`);
+  seg.querySelectorAll("[data-f]").forEach((b) => (b.onclick = () => RadarTab(body, cid, b.dataset.f)));
+  body.append(seg);
+  const list = r.topics.filter((x) => filter === "all" || x.labels.includes(filter));
+  if (!list.length) body.append($(`<p class="muted small">${esc(t("n_lib_empty"))}</p>`));
+  for (const x of list.slice(0, 40)) {
+    const c = $(`<div class="card stack" style="margin-bottom:10px"><div class="row"><div class="grow"><b>${esc(x.phrase)}</b><div class="small muted">${esc((x.path || []).join(" › "))}</div></div><div class="num" style="font-size:22px;font-weight:700">${x.score}</div></div>
+      <div class="row" style="flex-wrap:wrap;gap:6px"><span class="chip plain">${esc(BK[x.bucket] || x.bucket)}</span>${x.labels.map((l) => `<span class="chip">${esc(LB[l] || l)}</span>`).join("")}</div>
+      ${x.title ? `<div class="small">💡 ${esc(x.title)}</div>` : ""}${x.why ? `<div class="small muted">${esc(x.why)}</div>` : ""}
+      <div class="small muted num">${esc(t("rd_signals"))}: demand ${Math.round(x.demand * 100)}% · ${x.growth != null ? `growth ${Math.round(x.growth * 100)}%` : "growth —"} · ${x.gap != null ? `gap ${Math.round(x.gap * 100)}%` : "gap —"}${x.own != null ? ` · ${esc(t("rd_own"))} ×${x.own}` : ""}${x.web ? " · Google ✓" : ""}</div>
+      <div class="row" style="flex-wrap:wrap"><button class="btn sm primary grow" data-f="">🎬 ${esc(t("rd_make"))}</button><button class="btn sm" data-f="short">Short</button><button class="btn sm" data-f="long">Long</button></div></div>`);
+    c.querySelectorAll("button[data-f]").forEach((b) => (b.onclick = (e) => busy(e.currentTarget, async () => {
+      const res = await api(`${base}/assign`, { method: "POST", body: JSON.stringify({ phrase: x.phrase, format: b.dataset.f || null }) });
+      toast(t("rd_assigned", { when: res.when }));
+    })));
+    body.append(c);
+  }
+  if (r.map && r.map.length) {
+    const tree = (nodes) => `<ul style="margin:4px 0;padding-left:18px">${nodes.map((n) => `<li class="small"><b>${esc(n.name)}</b>${n.topics.length ? ` <span class="muted">— ${n.topics.map(esc).join(", ")}</span>` : ""}${n.children.length ? tree(n.children) : ""}</li>`).join("")}</ul>`;
+    body.append($(`<div class="card"><div class="h3">🗺 ${esc(t("rd_map"))}</div>${tree(r.map)}</div>`));
+  }
+}
+
+function retentionChart(curve, dur, marks) {
+  const W = 340, H = 170, L = 34, R = 8, T = 10, B = 22;
+  const top = Math.max(1, ...curve.map((p) => p[1]));
+  const x = (s) => L + ((W - L - R) * s) / dur, y = (v) => T + (H - T - B) * (1 - v / top);
+  const pts = curve.map((p) => `${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join(" ");
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("va_chart_ret"))}">`;
+  for (const v of [0, top / 2, top]) svg += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${Math.round(v * 100)}%</text>`;
+  svg += `<polygon points="${x(curve[0][0])},${y(0)} ${pts} ${x(curve[curve.length - 1][0])},${y(0)}" style="fill:var(--chart);opacity:.18"/><polyline points="${pts}" fill="none" style="stroke:var(--chart)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  for (const [s, label, color] of marks) if (s != null && s < dur) svg += `<line x1="${x(s)}" x2="${x(s)}" y1="${T}" y2="${H - B}" stroke="${color}" stroke-dasharray="3 3"/><text x="${x(s) + 4}" y="${T + 12}" text-anchor="start" style="fill:${color}">${esc(label)}</text>`;
+  svg += `<text x="${L}" y="${H - 6}" text-anchor="start">0s</text><text x="${W - R}" y="${H - 6}" text-anchor="end">${dur}s</text></svg>`;
+  return $(`<div class="card chart-card"><div class="h3">${esc(t("va_chart_ret"))}</div><div class="chart" style="margin-top:12px">${svg}</div></div>`);
+}
+
+async function YtVideo(cid, vid, refresh = false) {
+  const r = await api(`/api/channels/${encodeURIComponent(cid)}/library/${vid}${refresh ? "?refresh=1" : ""}`);
+  const vd = r.video, s = r.stats;
+  const v = shell(vd.format === "short" ? "Short" : "Video", true);
+  v.classList.add("stack-lg");
+  const head = $(`<div class="stack"><img src="https://i.ytimg.com/vi/${esc(vid)}/hqdefault.jpg" alt="" style="width:100%;border-radius:var(--r);aspect-ratio:16/9;object-fit:cover"><div class="h2">${esc(vd.title)}</div><div class="muted small num">${esc(vd.published_at.slice(0, 10))} · ${vd.duration_s}s${vd.privacy !== "public" ? " · 🔒" : ""}</div>
+    <div class="row"><button class="btn grow" data-a="yt">${ic("link")}YouTube</button><button class="btn grow" data-a="re">${ic("refresh")}${esc(t("lib_refresh"))}</button></div></div>`);
+  head.querySelector('[data-a="yt"]').onclick = () => openLink(`https://youtu.be/${vid}`);
+  head.querySelector('[data-a="re"]').onclick = (e) => busy(e.currentTarget, async () => replace(YtVideo, cid, vid, true));
+  if (vd.slot) { const b = $(`<button class="btn block">🏭 ${esc(t("tab_videos"))}</button>`); b.onclick = () => go(Slot, vd.slot); head.append(b); }
+  v.append(head);
+  const k3 = s.kept_3s != null ? Math.round(Math.min(s.kept_3s, 1) * 100) + "%" : "—";
+  v.append($(`<div class="stats"><div><b>${nf(s.views)}</b><span>👁</span></div><div><b>${s.avg_view_pct ?? 0}%</b><span>⏱ ${s.avg_view_s ?? 0}s</span></div><div><b>${k3}</b><span>3s</span></div>
+    <div><b>${nf(s.likes)}</b><span>👍</span></div><div><b>${nf(s.comments)}</b><span>💬</span></div><div><b>${s.subs >= 0 ? "+" : ""}${nf(s.subs)}</b><span>➕</span></div>
+    <div><b>${nf(s.first48h)}</b><span>48h</span></div><div><b>${s.vs_median != null ? "×" + s.vs_median : "—"}</b><span>median</span></div><div><b>${nf(s.shares)}</b><span>↗️</span></div></div>`));
+  v.append($(`<div class="card"><div class="h3" style="margin-bottom:6px">🧠 ${esc(t("va_takeaways"))}</div>${r.takeaways.map((x) => `<p class="small" style="margin:6px 0;line-height:1.5">• ${esc(x)}</p>`).join("")}</div>`));
+  if (s.curve && s.curve.length) v.append(retentionChart(s.curve, s.duration_s, [[3, "3s", "#78c8ff"], [s.drop?.at_s, s.drop ? `−${s.drop.pct}%` : "", "#ff6b6b"]]));
+  else v.append($(`<div class="note small">${esc(t("va_no_retention"))}</div>`));
+  if (s.daily && s.daily.length) v.append(columnChart({ title: t("va_chart_daily"), rows: s.daily.map(([d, n]) => ({ label: shortDay(d), v: n })), unit: "👁" }));
+  if (s.traffic && s.traffic.length) v.append($(`<div class="card"><div class="h3" style="margin-bottom:10px">🚦 Traffic</div>${hbars(s.traffic.map((x) => ({ label: x.label || x.type, v: x.pct })), (r) => r.v + "%")}</div>`));
+  if (s.search_terms && s.search_terms.length) v.append($(`<div class="card"><div class="h3" style="margin-bottom:8px">🔎</div><div class="row" style="flex-wrap:wrap;gap:6px">${s.search_terms.map((x) => `<span class="chip plain">${esc(x.term)} · ${nf(x.views)}</span>`).join("")}</div></div>`));
+}
+
 async function Slot(sid) {
   const s = await api(`/api/slots/${sid}`);
   const v = shell(s.publish_at, true);
@@ -462,42 +670,195 @@ async function Slot(sid) {
     const r = $(`<button class="btn grow">${ic("refresh")}${esc(t("regenerate"))}</button>`); r.onclick = decide("regenerate", t("regen_toast"));
     const k = $(`<button class="btn grow">${ic("skip")}${esc(t("skip"))}</button>`); k.onclick = decide("skipped", t("skipped_toast"));
     row.append(r, k); act.append(a, row);
+    act.append(ReviseCard(sid, s));
   } else if (["planned", "producing", "failed"].includes(s.status)) {
     const p = $(`<button class="btn primary block">${ic("play")}${esc(t("produce_now"))}</button>`);
     p.onclick = (e) => busy(e.currentTarget, async () => { await api(`/api/slots/${sid}/produce`, { method: "POST" }); toast(t("started_toast")); });
     act.append(p);
     if (s.status !== "producing") { const k = $(`<button class="btn block">${ic("skip")}${esc(t("skip"))}</button>`); k.onclick = decide("skipped", t("skipped_toast")); act.append(k); }
   }
+  if (s.dubs && (s.dubs.can || s.dubs.items.length)) v.append(DubCard(sid, s.dubs));
   if (s.video_id && !s.video_id.startsWith("dry-")) { const y = $(`<button class="btn block">${ic("link")}${esc(t("open_youtube"))}</button>`); y.onclick = () => openLink(`https://youtu.be/${s.video_id}`); act.append(y); }
   if (s.metadata) v.append($(`<section><div class="sect">${esc(t("description"))}</div><div class="card"><pre class="doc">${esc(s.metadata.description)}</pre></div><div class="sect">${esc(t("tags"))}</div><div class="row" style="flex-wrap:wrap;gap:6px">${(s.metadata.tags || []).map((x) => `<span class="chip plain">${esc(x)}</span>`).join("")}</div></section>`));
   if (s.qa) v.append($(`<section><div class="sect">${esc(t("qa"))}</div><div class="card"><ul class="qa">${Object.entries(s.qa.checks || {}).map(([k, x]) => `<li class="${x.pass ? "p" : "f"}">${ic(x.pass ? "check" : "plus")}<span class="grow"><b>${esc(k)}</b> <span class="muted small">${esc(typeof x.detail === "string" ? x.detail : JSON.stringify(x.detail))}</span></span></li>`).join("")}</ul></div></section>`));
   if (s.script_md) v.append($(`<section><div class="sect">${esc(t("script"))}</div><div class="card"><pre class="doc">${esc(s.script_md)}</pre></div></section>`));
 }
 
+// ✏️ free-text revision: "yozuvlar chapdan kirsin", "musiqa baland" → only the changed parts are redone
+function ReviseCard(sid, s) {
+  const c = $(`<div class="card stack"><div class="h3">✏️ ${esc(t("rev_title"))}</div><p class="small muted" style="margin:0">${esc(t("rev_hint"))}</p>
+    <textarea rows="2" maxlength="1000" placeholder="${esc(t("rev_ph"))}"></textarea><button class="btn primary block" data-a="go">${esc(t("rev_go"))}</button>
+    <div class="row" style="flex-wrap:wrap;gap:6px">${["1", "2", "3", "4", "5", "6"].map((k) => `<button class="btn sm" data-p="${k}">${esc(t("rv_p_" + ["left", "pop", "music_down", "music_up", "hook", "nocap"][+k - 1]))}</button>`).join("")}</div><div class="st small"></div></div>`);
+  const st = c.querySelector(".st");
+  const hist = (s.revisions || []).slice(-5).reverse();
+  if (hist.length) c.append($(`<div class="small muted">${hist.map((h) => `• ${esc(h.text)}`).join("<br>")}</div>`));
+  const wait = async () => {
+    st.textContent = "⏳ " + t("rev_working");
+    for (let i = 0; i < 200; i++) {
+      await new Promise((ok) => setTimeout(ok, 4000));
+      const s2 = await api(`/api/slots/${sid}`);
+      if (s2.revising === "running") continue;
+      if (!s2.revising) { toast(t("rev_done")); replace(Slot, sid); return; }
+      st.textContent = (s2.revising.startsWith("unclear:") ? "🤔 " : "⚠️ ") + s2.revising.replace(/^(unclear|error):/, "");
+      return;
+    }
+  };
+  const send = (btn, body) => busy(btn, async () => { await api(`/api/slots/${sid}/revise`, { method: "POST", body: JSON.stringify(body) }); wait(); });
+  c.querySelector('[data-a="go"]').onclick = (e) => { const text = c.querySelector("textarea").value.trim(); if (text) send(e.currentTarget, { text }); };
+  c.querySelectorAll("[data-p]").forEach((b) => (b.onclick = (e) => send(e.currentTarget, { preset: b.dataset.p })));
+  if (s.revising === "running") wait();
+  return c;
+}
+
+// 🌐 dubbing: the same clips and music, voice/captions/title in another language (free voices)
+function DubCard(sid, dubs) {
+  const names = { uz: "O'zbekcha", ru: "Русский", en: "English", tr: "Türkçe", kk: "Қазақша", de: "Deutsch", es: "Español", fr: "Français" };
+  const have = Object.fromEntries(dubs.items.map((x) => [x.lang, x]));
+  const c = $(`<section><div class="sect">🌐 ${esc(t("dub_title"))}</div><div class="card stack"><p class="small muted" style="margin:0">${esc(t("dub_hint"))}</p><div class="stack" data-list></div><div class="row" style="flex-wrap:wrap;gap:6px" data-langs></div></div></section>`);
+  const list = c.querySelector("[data-list]"), langs = c.querySelector("[data-langs]");
+  for (const x of dubs.items) {
+    if (x.ready) list.append($(`<div><div class="small"><b>${esc(names[x.lang] || x.lang)}</b> · ${esc(x.title || "")}</div><video controls playsinline preload="metadata" src="${x.url}" style="width:100%;border-radius:12px;margin-top:6px"></video></div>`));
+    else list.append($(`<div class="small muted">⏳ ${esc(names[x.lang] || x.lang)} — ${esc(t(x.running ? "dub_running" : "dub_title"))}</div>`));
+  }
+  if (dubs.can) for (const l of dubs.languages) {
+    if (have[l]?.ready || have[l]?.running) continue;
+    const b = $(`<button class="btn sm">${esc(names[l] || l)}</button>`);
+    b.onclick = (e) => busy(e.currentTarget, async () => { await api(`/api/slots/${sid}/dub`, { method: "POST", body: JSON.stringify({ lang: l }) }); toast(t("dub_running")); setTimeout(() => replace(Slot, sid), 1500); });
+    langs.append(b);
+  }
+  if (dubs.items.some((x) => x.running)) setTimeout(() => { if (location.hash.includes(sid)) replace(Slot, sid); }, 15000);
+  return c;
+}
+
 function FlowSection(sid, flow) {
   const sec = $(`<section><div class="sect">${esc(t("flow_title"))}</div><div class="stack"></div></section>`);
   const box = sec.querySelector(".stack");
   box.append($(`<p class="small muted" style="margin:0 2px">${esc(t("flow_hint"))}</p>`));
+  const b = flow.brief || {};
+  if (b.hook) {
+    const rows = [["🪝", "hook"], ["🎞", "story"], ["🎨", "look"], ["🔊", "sound"], ["🏁", "ending"], ["💡", "why"]];
+    box.append($(`<div class="card"><div class="h3" style="margin-bottom:6px">📋 ${esc(t("flow_brief"))}</div>${rows.filter(([, k]) => b[k]).map(([e, k]) => `<div class="small" style="margin:4px 0;line-height:1.45">${e} ${esc(b[k])}</div>`).join("")}</div>`));
+  }
+  // many clips at once: the scene number comes from the file name (3.mp4, scene_03.mp4), else next missing scene
+  const missing = flow.scenes.filter((x) => !x.have).length;
+  const bulk = $(`<label class="btn primary block" style="cursor:pointer">${ic("plus")}${esc(t("flow_bulk", { n: missing, total: flow.scenes.length }))}<input type="file" accept="video/*" multiple hidden></label>`);
+  const bin = bulk.querySelector("input");
+  bin.onchange = () => {
+    const files = [...bin.files].sort((a, z) => a.name.localeCompare(z.name, undefined, { numeric: true })); if (!files.length) return;
+    busy(bulk, async () => {
+      let ok = 0;
+      for (const f of files) {
+        const r = await fetch(`/api/slots/${sid}/clips/0?name=${encodeURIComponent(f.name)}`, { method: "PUT", body: f, headers: { "X-Telegram-Init-Data": tg?.initData || "", "X-Panel-Key": KEY } });
+        if (r.ok) ok++; else { let code = String(r.status); try { code = (await r.json()).detail || code; } catch {} toast(f.name + ": " + (T[code] || code), true); if (code === "all_received") break; }
+      }
+      toast(t("flow_bulk_done", { n: ok })); replace(Slot, sid);
+    });
+  };
+  if (missing) box.append(bulk);
   if (flow.refs.length) box.append($(`<div class="card"><div class="small muted" style="font-weight:650;margin-bottom:8px">${esc(t("flow_refs"))}</div><div class="refs">${flow.refs.map((u) => `<img src="${esc(u)}" alt="" loading="lazy">`).join("")}</div></div>`));
+  const copy = async (text, el) => { try { await navigator.clipboard.writeText(text); toast(t("flow_copied")); } catch { const r = document.createRange(); r.selectNodeContents(el); getSelection().removeAllRanges(); getSelection().addRange(r); } };
+  // "🔄 stronger": the rewrite runs in the background; poll until the version number grows
+  const rewrite = (btn, key, ver, note) => busy(btn, async () => {
+    await api(`/api/slots/${sid}/prompts/rewrite`, { method: "POST", body: JSON.stringify({ key, note }) });
+    toast(t("flow_rewriting"));
+    for (let i = 0; i < 60; i++) {
+      await new Promise((ok) => setTimeout(ok, 3000));
+      const s2 = await api(`/api/slots/${sid}`); const f2 = s2.flow || {};
+      const now = key === "thumb" ? f2.tv : (f2.scenes || []).find((x) => key.endsWith(":" + x.n))?.[key.startsWith("video") ? "vv" : "iv"];
+      if (now > ver) { replace(Slot, sid); return; }
+    }
+    throw new Error(t("flow_rewrite_slow"));
+  });
+  const block = (label, text, ver, key) => {
+    const el = $(`<div><div class="row small" style="font-weight:650;margin-bottom:4px"><span class="grow">${esc(label)}</span>${ver ? `<span class="chip">v${ver}</span>` : ""}</div><div class="prompt"></div><div class="row" style="margin-top:6px"><button class="btn sm grow" data-a="copy">${ic("text")}${esc(t("flow_copy"))}</button><button class="btn sm grow" data-a="re">🔄 ${esc(t("flow_stronger"))}</button></div></div>`);
+    el.querySelector(".prompt").textContent = text;
+    el.querySelector('[data-a="copy"]').onclick = () => copy(text, el.querySelector(".prompt"));
+    el.querySelector('[data-a="re"]').onclick = (e) => rewrite(e.currentTarget, key, ver, el.closest(".card").querySelector("input.note")?.value || "");
+    return el;
+  };
   for (const sc of flow.scenes) {
     const c = $(`<div class="card flow-scene"><div class="row"><b class="grow">${esc(t("flow_scene", { n: sc.n, d: sc.duration_s }))}</b>${sc.have ? `<span class="chip c-ok">${esc(t("flow_have"))}</span>` : ""}</div>
-      ${sc.action ? `<div style="font-weight:600;line-height:1.4"></div>` : ""}<div class="prompt"></div><div class="row"><button class="btn sm grow" data-a="copy">${ic("text")}${esc(t("flow_copy"))}</button>
-      <label class="btn sm grow ${sc.have ? "" : "primary"}" style="cursor:pointer">${ic("plus")}${esc(t(sc.have ? "flow_replace" : "flow_upload"))}<input type="file" accept="video/*" hidden></label></div></div>`);
-    c.querySelector(".prompt").textContent = sc.prompt;
-    if (sc.action) c.querySelector(".prompt").previousElementSibling.textContent = sc.action;
-    c.querySelector('[data-a="copy"]').onclick = async () => { try { await navigator.clipboard.writeText(sc.prompt); toast(t("flow_copied")); } catch { const r = document.createRange(); r.selectNodeContents(c.querySelector(".prompt")); getSelection().removeAllRanges(); getSelection().addRange(r); } };
-    const input = c.querySelector("input");
+      ${sc.action ? `<div class="act" style="font-weight:600;line-height:1.4"></div>` : ""}</div>`);
+    if (sc.action) c.querySelector(".act").textContent = sc.action;
+    c.append(block("🎬 " + t("flow_video_prompt"), sc.prompt, sc.vv, `video:${sc.n}`));
+    if (sc.image_prompt) c.append(block("🖼 " + t("flow_image_prompt"), sc.image_prompt, sc.iv, `image:${sc.n}`));
+    c.append($(`<input class="note" type="text" maxlength="400" placeholder="${esc(t("flow_note_ph"))}">`));
+    const up = $(`<label class="btn sm block ${sc.have ? "" : "primary"}" style="cursor:pointer">${ic("plus")}${esc(t(sc.have ? "flow_replace" : "flow_upload"))}<input type="file" accept="video/*" hidden></label>`);
+    const input = up.querySelector("input");
     input.onchange = () => {
       const f = input.files[0]; if (!f) return;
-      busy(input.parentElement, async () => {
+      busy(up, async () => {
         const r = await fetch(`/api/slots/${sid}/clips/${sc.n}`, { method: "PUT", body: f, headers: { "X-Telegram-Init-Data": tg?.initData || "", "X-Panel-Key": KEY } });
         if (!r.ok) { let code = String(r.status); try { code = (await r.json()).detail || code; } catch {} throw new Error(T[code] || code); }
         toast(t("flow_have")); replace(Slot, sid);
       });
     };
+    c.append(up);
+    box.append(c);
+  }
+  if (flow.thumb_prompt) {
+    const c = $(`<div class="card flow-scene"></div>`);
+    c.append(block("🖼 " + t("flow_thumb_prompt"), flow.thumb_prompt, flow.tv, "thumb"));
+    c.append($(`<input class="note" type="text" maxlength="400" placeholder="${esc(t("flow_note_ph"))}">`));
     box.append(c);
   }
   return sec;
+}
+
+// ---- character library: name, role, personality, speech, catch-phrases, look, images, voice ----
+function CharactersCard(cid) {
+  const card = $(`<div class="card stack"><div class="row"><div class="h3 grow">🎭 ${esc(t("chr_title"))}</div><button class="btn sm" data-a="add">${ic("plus")}${esc(t("chr_add"))}</button></div>
+    <p class="small muted" style="margin:0">${esc(t("chr_hint"))}</p><div class="chars stack"></div><button class="btn sm block" data-a="ex">🔎 ${esc(t("chr_extract"))}</button></div>`);
+  const box = card.querySelector(".chars");
+  const base = `/api/channels/${encodeURIComponent(cid)}/characters`;
+  const hdr = () => ({ "X-Telegram-Init-Data": tg?.initData || "", "X-Panel-Key": KEY });
+  const upload = async (url, f) => { const r = await fetch(url, { method: "PUT", body: f, headers: hdr() }); if (!r.ok) { let c = String(r.status); try { c = (await r.json()).detail || c; } catch {} throw new Error(T[c] || c); } };
+  const field = (k, label, val, rows = 1) => `<label class="f">${esc(label)}</label>${rows > 1 ? `<textarea data-k="${k}" rows="${rows}">${esc(val || "")}</textarea>` : `<input data-k="${k}" value="${esc(val || "")}">`}`;
+  const editor = (c) => {
+    const e = $(`<div class="card stack" style="background:var(--surface-2)">
+      ${field("name", t("chr_name"), c.name)}${field("role", t("chr_role"), c.role)}${field("persona", t("chr_persona"), c.persona, 2)}
+      ${field("speech_style", t("chr_speech"), c.speech_style, 2)}${field("catchphrases", t("chr_phrases"), (c.catchphrases || []).join("\n"), 2)}
+      ${field("look", t("chr_look"), c.look, 4)}${field("voice", t("chr_voice"), c.voice)}${field("outfits", t("chr_outfits"), (c.outfits || []).join("\n"), 2)}
+      <div class="row"><button class="btn primary grow" data-a="save">${esc(t("save"))}</button><button class="btn grow" data-a="cancel">✕</button></div></div>`);
+    e.querySelector('[data-a="cancel"]').onclick = () => draw();
+    e.querySelector('[data-a="save"]').onclick = (ev) => busy(ev.currentTarget, async () => {
+      const body = {}; e.querySelectorAll("[data-k]").forEach((x) => (body[x.dataset.k] = ["catchphrases", "outfits"].includes(x.dataset.k) ? x.value.split("\n").map((s) => s.trim()).filter(Boolean) : x.value.trim()));
+      if (!body.name) throw new Error(t("chr_name"));
+      await api(c.id ? `${base}/${c.id}` : base, { method: c.id ? "PUT" : "POST", body: JSON.stringify(body) });
+      toast(t("saved")); draw();
+    });
+    return e;
+  };
+  const draw = async () => {
+    let list = [];
+    try { list = await api(base); } catch (e) { box.innerHTML = `<p class="small">⚠️ ${esc(e.message)}</p>`; return; }
+    box.replaceChildren();
+    if (!list.length) box.append($(`<p class="small muted" style="margin:0">${esc(t("chr_none"))}</p>`));
+    for (const c of list) {
+      const el = $(`<div class="card stack"><div class="row"><div class="grow"><b>${esc(c.name)}</b> ${c.status === "draft" ? `<span class="chip c-paused">${esc(t("chr_draft"))}</span>` : ""}<div class="small muted">${esc(c.role || "")}</div></div>
+        <button class="iconbtn" data-a="edit" aria-label="edit">${ic("text")}</button><button class="iconbtn" data-a="del" aria-label="del">${ic("trash")}</button></div>
+        ${c.persona ? `<div class="small">${esc(c.persona)}</div>` : ""}${c.catchphrases?.length ? `<div class="small muted">💬 ${c.catchphrases.map(esc).join(" · ")}</div>` : ""}
+        <div class="refs">${c.image_urls.map((i) => `<div style="position:relative"><img src="${esc(i.url)}" alt=""><button class="iconbtn" data-img="${esc(i.name)}" style="position:absolute;top:2px;right:2px" aria-label="del">${ic("trash")}</button></div>`).join("")}</div>
+        <div class="row"><label class="btn sm grow" style="cursor:pointer">${ic("plus")}${esc(t("chr_img"))} (${c.image_urls.length}/6)<input type="file" accept="image/*" multiple hidden data-u="img"></label>
+        <label class="btn sm grow" style="cursor:pointer">🎙 ${esc(t(c.voice_url ? "chr_voice_replace" : "chr_voice_up"))}<input type="file" accept="audio/*" hidden data-u="voice"></label></div>
+        ${c.voice_url ? `<audio controls preload="none" src="${esc(c.voice_url)}" style="width:100%"></audio>` : ""}
+        ${c.status === "draft" ? `<button class="btn primary block" data-a="ok">✅ ${esc(t("chr_approve"))}</button>` : ""}</div>`);
+      el.querySelector('[data-a="edit"]').onclick = () => el.replaceWith(editor(c));
+      el.querySelector('[data-a="del"]').onclick = async () => { if (!confirm(t("chr_del_confirm", { name: c.name }))) return; await api(`${base}/${c.id}`, { method: "DELETE" }); draw(); };
+      el.querySelectorAll("[data-img]").forEach((b) => (b.onclick = async () => { await api(`${base}/${c.id}/image/${b.dataset.img}`, { method: "DELETE" }); draw(); }));
+      const ok = el.querySelector('[data-a="ok"]'); if (ok) ok.onclick = (ev) => busy(ev.currentTarget, async () => { await api(`${base}/${c.id}`, { method: "PUT", body: JSON.stringify({ status: "approved" }) }); draw(); });
+      el.querySelector('[data-u="img"]').onchange = (ev) => busy(ev.target.parentElement, async () => { for (const f of ev.target.files) await upload(`${base}/${c.id}/image`, f); draw(); });
+      el.querySelector('[data-u="voice"]').onchange = (ev) => { const f = ev.target.files[0]; if (!f) return; const ext = "." + (f.name.split(".").pop() || "ogg").toLowerCase(); busy(ev.target.parentElement, async () => { await upload(`${base}/${c.id}/voice?ext=${encodeURIComponent(ext)}`, f); draw(); }); };
+      box.append(el);
+    }
+  };
+  card.querySelector('[data-a="add"]').onclick = () => box.prepend(editor({}));
+  card.querySelector('[data-a="ex"]').onclick = (ev) => busy(ev.currentTarget, async () => {
+    const r = await api(`${base}/extract`, { method: "POST" });
+    toast(t(r.status === "dna_running" ? "chr_ex_running" : r.status === "no_character" ? "chr_ex_none" : "chr_ex_done")); draw();
+  });
+  draw();
+  return card;
 }
 
 function DnaCard(cid, cfg) {
@@ -592,24 +953,213 @@ function ScheduleTab(body, cid, cfg) {
   draw();
 }
 
+const REP_ICON = { audit: "chart", daily: "cal", weekly: "cal", monthly: "cal", yearly: "cal", dna: "film", other: "text" };
+function fmtDay(iso) {
+  if (!/^\d{4}-\d\d-\d\d$/.test(iso || "")) return iso || "";
+  try { return new Date(iso + "T12:00:00").toLocaleDateString(LANG === "en" ? "en-GB" : LANG, { day: "numeric", month: "long", year: "numeric" }); } catch { return iso; }
+}
+const scoreClass = (v) => (v < 40 ? "bad" : v < 70 ? "warn" : "");
+const repName = (k) => t(k === "other" ? "rep_other_kind" : "rep_" + k);
+const signedN = (d) => (d > 0 ? "+" : "") + nf(d);
+
 async function ReportsTab(body, cid) {
-  const a = $(`<button class="btn primary block">${ic("chart")}${esc(t("new_audit"))}</button>`);
-  a.onclick = (e) => busy(e.currentTarget, async () => { await api(`/api/channels/${cid}/audit`, { method: "POST" }); toast(t("audit_started")); });
-  body.append(a);
   const list = await api(`/api/channels/${cid}/reports`);
-  if (!list.length) { body.append($(`<div class="empty"><div class="art">${ic("chart")}</div><p class="muted">${esc(t("no_reports"))}</p></div>`)); return; }
-  const box = $(`<div class="list" style="margin-top:14px"></div>`);
-  for (const r of list) {
-    const it = $(`<div class="item" role="button"><span class="muted">${ic("text")}</span><div class="grow ellipsis">${esc(r.name.replace(".md", ""))}</div><span class="chev">${ic("chev")}</span></div>`);
-    it.onclick = () => go(Report, cid, r.name); box.append(it);
+  const audits = list.filter((r) => r.kind === "audit");
+  const last = audits[0];
+  const runBtn = $(`<button class="btn ${last ? "" : "primary"} block">${ic("refresh")}${esc(t("new_audit"))}</button>`);
+  if (last && last.audit) {
+    const a = last.audit;
+    const hero = $(`<div class="card audit-hero">
+      <div class="row"><div class="grow"><div class="small muted">${esc(t("audit_last"))} · ${esc(fmtDay(a.date))}</div>
+        <div class="big">${nf(a.score)}<span>/100</span></div></div>
+        ${a.delta != null ? `<span class="chip ${a.delta >= 0 ? "c-ok" : "c-bad"} plain num">${esc(signedN(a.delta))}</span>` : ""}</div>
+      <div class="meter ${scoreClass(a.score)}"><i style="width:${Math.max(2, Math.min(100, a.score))}%"></i></div>
+      <div class="facts"><span>${esc(t("rep_views28"))}: <b>${nf(a.views_28d)}</b></span><span>${esc(t("rep_subs"))}: <b>${nf(a.subscribers)}</b></span></div>
+      ${a.findings.length ? `<ul>${a.findings.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
+      <div class="rep-actions"><button class="btn primary" data-open>${ic("text")}${esc(t("audit_open"))}</button></div>
+      <div class="hint">${esc(t("audit_auto"))}</div></div>`);
+    hero.querySelector("[data-open]").onclick = () => go(Report, cid, last.name);
+    hero.querySelector(".rep-actions").append(runBtn);
+    body.append(hero);
+  } else {
+    body.append($(`<div class="empty"><div class="art">${ic("chart")}</div><p class="muted">${esc(t("audit_first"))}</p></div>`), runBtn);
   }
-  body.append(box);
+  runBtn.onclick = () => runAudit(runBtn, cid);
+
+  const groups = [[t("rep_audits"), audits], [t("rep_other"), list.filter((r) => r.kind !== "audit")]];
+  for (const [title, items] of groups) {
+    if (!items.length) continue;
+    body.append($(`<div class="sect">${esc(title)}</div>`));
+    const box = $(`<div class="list"></div>`);
+    for (const r of items) {
+      const right = r.audit ? `<span class="chip plain num ${r.audit.score < 40 ? "c-bad" : r.audit.score < 70 ? "c-review" : "c-ok"}">${nf(r.audit.score)}/100</span>` : "";
+      const it = $(`<div class="item" role="button"><span class="muted">${ic(REP_ICON[r.kind] || "text")}</span><div class="grow"><div class="ellipsis" style="font-weight:600">${esc(repName(r.kind))}</div><div class="small muted">${esc(fmtDay(r.date))}</div></div>${right}<span class="chev">${ic("chev")}</span></div>`);
+      it.onclick = () => go(Report, cid, r.name);
+      box.append(it);
+    }
+    body.append(box);
+  }
+}
+
+async function runAudit(btn, cid) {
+  const html = btn.innerHTML;
+  try { await api(`/api/channels/${cid}/audit`, { method: "POST" }); }
+  catch (e) { if (e.code !== "already_running") return toast(e.message, true); }
+  btn.disabled = true; btn.innerHTML = `<span class="spin"></span>${esc(t("audit_running"))}`;
+  const started = Date.now();
+  while (Date.now() - started < 15 * 60 * 1000) {
+    await new Promise((r) => setTimeout(r, 3000));
+    if (!btn.isConnected) return; // user left the tab; the audit keeps running on the server
+    let st; try { st = await api(`/api/channels/${cid}/audit/status`); } catch { continue; }
+    if (st.state === "done") { notifyH("success"); return go(Report, cid, st.report || `audit-${new Date().toISOString().slice(0, 10)}.md`); }
+    if (st.state === "failed") { btn.disabled = false; btn.innerHTML = html; return toast(t("audit_failed") + (st.error ? ": " + st.error : ""), true); }
+  }
+  btn.disabled = false; btn.innerHTML = html;
 }
 
 async function Report(cid, name) {
   const r = await api(`/api/channels/${cid}/reports/${encodeURIComponent(name)}`);
-  const v = shell(name.replace(".md", ""), true);
-  v.append($(`<div class="card"><pre class="doc">${esc(r.text)}</pre></div>`));
+  const v = shell(`${repName(r.kind)} · ${fmtDay(r.date)}`, true);
+  const isMd = !r.text.startsWith("<b>") && /^#|\n#|\n\|/.test(r.text);
+  v.append(isMd ? renderMd(r.text, `${cid}/${name}`) : $(`<div class="card"><pre class="doc">${esc(r.text.replace(/<\/?b>/g, ""))}</pre></div>`));
+  const dl = $(`<div class="rep-actions" style="margin-top:22px"><button class="btn">${ic("text")}${esc(t("download_md"))}</button></div>`);
+  dl.querySelector("button").onclick = () => {
+    const url = location.origin + r.download;
+    try { if (tg?.downloadFile && tg.isVersionAtLeast?.("8.0")) return tg.downloadFile({ url, file_name: name }); } catch {}
+    const a = document.createElement("a"); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+  };
+  v.append(dl);
+}
+
+// ---- Markdown (subset used by reports) -> DOM. All text is escaped; only http(s) links. ----
+function mdInline(s) {
+  let h = esc(s);
+  h = h.replace(/`([^`]+)`/g, "<code>$1</code>");
+  h = h.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+  h = h.replace(/(^|[\s(«])\*([^*\s][^*]*?)\*(?=[\s).,!?:;»]|$)/g, "$1<em>$2</em>");
+  h = h.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (m, a, u) => `<a href="${u}" data-ext rel="noopener">${a}</a>`);
+  return h;
+}
+const mdCells = (row) => row.trim().replace(/^\|/, "").replace(/(?<!\\)\|\s*$/, "").split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, "|"));
+const isNum = (s) => /^[+\-−×]?[\d\s.,]+(%| s| ta)?$/.test(s.trim()) && /\d/.test(s);
+
+function mdBlocks(src) {
+  const L = src.replace(/\r/g, "").split("\n"), out = [];
+  const LIST = /^\s*([-*]|\d+\.)\s+/, START = /^(#{1,4}\s|```|\s*\||>|\s*([-*]|\d+\.)\s)/;
+  let i = 0;
+  while (i < L.length) {
+    const ln = L[i]; let m;
+    if (/^```/.test(ln)) { const lang = ln.slice(3).trim(), body = []; i++; while (i < L.length && !/^```/.test(L[i])) body.push(L[i++]); i++; out.push({ t: "fence", lang, body }); continue; }
+    if (!ln.trim()) { i++; continue; }
+    if ((m = ln.match(/^(#{1,4})\s+(.*)/))) { out.push({ t: "h", n: m[1].length, s: m[2] }); i++; continue; }
+    if (/^(-{3,}|\*{3,}|_{3,})\s*$/.test(ln)) { out.push({ t: "hr" }); i++; continue; }
+    if (/^\s*\|/.test(ln)) { const rows = []; while (i < L.length && /^\s*\|/.test(L[i])) rows.push(L[i++]); out.push({ t: "table", rows }); continue; }
+    if (/^>\s?/.test(ln)) { const b = []; while (i < L.length && /^>\s?/.test(L[i])) b.push(L[i++].replace(/^>\s?/, "")); out.push({ t: "quote", s: b.join(" ") }); continue; }
+    if (LIST.test(ln)) {
+      const ordered = /^\s*\d+\./.test(ln), items = [];
+      while (i < L.length && (LIST.test(L[i]) || (items.length && /^\s{2,}\S/.test(L[i])))) {
+        const l = L[i++];
+        if (LIST.test(l) && !/^\s{3,}/.test(l)) items.push({ s: l.replace(LIST, ""), sub: [] });
+        else items[items.length - 1].sub.push(l.trim().replace(LIST, ""));
+      }
+      out.push({ t: ordered ? "ol" : "ul", items }); continue;
+    }
+    const p = [ln]; i++;
+    while (i < L.length && L[i].trim() && !START.test(L[i])) p.push(L[i++]);
+    out.push({ t: "p", s: p.join(" ") });
+  }
+  return out;
+}
+
+function mdTable(rows) {
+  const head = mdCells(rows[0]);
+  const hasAlign = rows[1] && /^\s*\|?\s*:?-{3,}/.test(rows[1]);
+  const align = hasAlign ? mdCells(rows[1]).map((c) => c.endsWith(":")) : head.map(() => false);
+  const body = rows.slice(hasAlign ? 2 : 1).map(mdCells);
+  // the longest text column gets room to breathe; the rest stay compact
+  const len = head.map((_, j) => Math.max(...body.map((r) => (r[j] || "").length), 0));
+  const wide = len.indexOf(Math.max(...len));
+  const size = (j) => (j === wide && len[j] > 40 ? "wide" : len[j] > 30 ? "mid" : len[j] <= 16 ? "nowrap" : "");
+  const cls = (j, c) => [align[j] || isNum(c || "") ? "n" : "", size(j)].join(" ").trim();
+  return `<div class="tbl scroll-x"><table class="data"><thead><tr>${head.map((h, j) => `<th class="${[align[j] ? "n" : "", size(j)].join(" ").trim()}">${mdInline(h)}</th>`).join("")}</tr></thead><tbody>${body.map((r) => `<tr>${head.map((_, j) => `<td class="${cls(j, r[j])}">${mdInline(r[j] || "")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+
+const parseNum = (s) => Number(String(s).replace(/[\s ]/g, "").replace(",", ".").replace(/[^\d.\-]/g, "")) || 0;
+
+function fenceKpi(body) {
+  const box = $(`<div class="kpis"></div>`);
+  body.filter((l) => l.includes("|")).forEach((l, idx) => {
+    const [label, value, note] = mdCells(l);
+    const m = value.match(/^(\d+)\/(\d+)$/);
+    const tile = $(`<div class="kpi ${idx === 0 && m ? "wide" : ""}"><div class="lbl">${esc(label)}</div>
+      <div class="val">${m ? `${esc(m[1])}<small>/${esc(m[2])}</small>` : esc(value)}</div>
+      ${m ? `<div class="meter ${scoreClass(+m[1] / +m[2] * 100)}"><i style="width:${Math.max(2, +m[1] / +m[2] * 100)}%"></i></div>` : ""}
+      ${note ? `<div class="sub">${mdInline(note)}</div>` : ""}</div>`);
+    box.append(tile);
+  });
+  const narrow = [...box.children].filter((x) => !x.classList.contains("wide"));
+  if (narrow.length % 2) narrow[narrow.length - 1].classList.add("wide");
+  return box;
+}
+
+function hbars(rows, fmtV, cls = () => "") {
+  const max = Math.max(1, ...rows.map((r) => r.max ?? r.v));
+  return `<div class="hbars">${rows.map((r) => `<div class="hb ${cls(r)}"><div class="l">${esc(r.label)}</div><div class="v">${fmtV(r)}</div><div class="tr" role="img" aria-label="${esc(r.label)}: ${esc(String(r.v))}"><i style="width:${(r.v / (r.max ?? max)) * 100}%"></i></div></div>`).join("")}</div>`;
+}
+
+function fenceScore(body) {
+  const rows = body.filter((l) => l.includes("|")).map((l) => { const [label, v, max] = mdCells(l); return { label, v: parseNum(v), max: parseNum(max) || 100 }; });
+  return $(`<div class="card scorebars">${hbars(rows, (r) => `${nf(r.v)}<small>/${nf(r.max)}</small>`, (r) => scoreClass((r.v / r.max) * 100))}</div>`);
+}
+
+function fenceChart(body) {
+  const meta = {}, rows = [];
+  for (const l of body) {
+    const m = l.match(/^(type|title|unit):\s*(.*)$/);
+    if (m && !rows.length) meta[m[1]] = m[2];
+    else if (/^total:\s*no$/.test(l) && !rows.length) meta.total = "no";
+    else if (l.includes("|")) { const c = mdCells(l); rows.push({ label: c[0], v: parseNum(c[1]) }); }
+  }
+  const unit = meta.unit || "";
+  if (meta.type === "column") {
+    return columnChart({ title: meta.title || "", rows: rows.map((r) => ({ label: /^\d{4}-\d\d-\d\d$/.test(r.label) ? shortDay(r.label) : r.label, v: r.v })), unit });
+  }
+  const total = rows.reduce((a, r) => a + r.v, 0);
+  return $(`<div class="card chart-card"><div class="chart-head"><div class="grow"><div class="h3">${esc(meta.title || "")}</div>${meta.total === "no" ? "" : `<div class="sub">${esc(t("rep_total"))}: ${nf(total)} ${esc(unit)}</div>`}</div></div>${hbars(rows, (r) => nf(r.v))}</div>`);
+}
+
+function renderMd(src, storeKey) {
+  const root_ = $(`<article class="md"></article>`);
+  let taskIdx = 0;
+  const done = (() => { try { return JSON.parse(localStorage.getItem("tasks:" + storeKey) || "{}"); } catch { return {}; } })();
+  for (const b of mdBlocks(src)) {
+    if (b.t === "h") root_.append($(`<h${b.n}>${mdInline(b.s)}</h${b.n}>`));
+    else if (b.t === "hr") root_.append($(`<hr>`));
+    else if (b.t === "p") root_.append($(`<p>${mdInline(b.s)}</p>`));
+    else if (b.t === "quote") root_.append($(`<blockquote>${mdInline(b.s)}</blockquote>`));
+    else if (b.t === "table") root_.append($(mdTable(b.rows)));
+    else if (b.t === "ul" || b.t === "ol") {
+      const tasks = b.items.every((x) => /^\[[ xX]\]\s/.test(x.s));
+      const el = $(`<${b.t}${tasks ? ' class="tasks"' : ""}></${b.t}>`);
+      for (const it of b.items) {
+        const sub = it.sub.length ? it.sub.map((x) => `<span class="sub">${mdInline(x)}</span>`).join("") : "";
+        if (tasks) {
+          const k = taskIdx++, on = done[k] ?? /^\[[xX]\]/.test(it.s);
+          const li = $(`<li><label class="task"><input type="checkbox" ${on ? "checked" : ""}><span>${mdInline(it.s.slice(4))}${sub}</span></label></li>`);
+          li.querySelector("input").onchange = (e) => { done[k] = e.target.checked; try { localStorage.setItem("tasks:" + storeKey, JSON.stringify(done)); } catch {} };
+          el.append(li);
+        } else el.append($(`<li>${mdInline(it.s)}${sub}</li>`));
+      }
+      root_.append(el);
+    } else if (b.t === "fence") {
+      if (b.lang === "kpi") root_.append(fenceKpi(b.body));
+      else if (b.lang === "score") root_.append(fenceScore(b.body));
+      else if (b.lang === "chart") root_.append(fenceChart(b.body));
+      else root_.append($(`<div class="card"><pre class="doc">${esc(b.body.join("\n"))}</pre></div>`));
+    }
+  }
+  root_.addEventListener("click", (e) => { const a = e.target.closest("a[data-ext]"); if (a) { e.preventDefault(); openLink(a.href); } });
+  return root_;
 }
 
 let VOICES = null, MONTAJ = null;
@@ -733,7 +1283,7 @@ async function SettingsTab(body, cid, cfg) {
     await api(`/api/channels/${cid}/config`, { method: "PUT", body: JSON.stringify({ data }) }); toast(t("saved"));
     Object.assign(cfg, data);
   });
-  body.append(DnaCard(cid, cfg), f);
+  body.append(DnaCard(cid, cfg), CharactersCard(cid), f);
   vmHint();
 
   body.append($(`<div class="sect">${esc(t("danger"))}</div>`));
@@ -779,8 +1329,10 @@ async function AddChannel(reconnectId) {
     if (em && em !== ME.google_email) await api("/api/me", { method: "PUT", body: JSON.stringify({ google_email: em }) });
     const r = await api("/api/oauth/start", { method: "POST", body: JSON.stringify({ reconnect_id: reconnectId || null }) });
     openLink(r.url);
+    waitOAuth(r.state, v);
   });
   v.append(go_);
+  if (ME.oauth_auto) { addHelps(v); return; }   // relay mode: Google returns by itself, nothing to paste
   const paste = $(`<div class="card"><label class="f" style="margin-top:0">${esc(t("add_paste"))}</label><textarea id="u" rows="3" placeholder="http://localhost:8000/oauth/callback?state=…&code=…"></textarea>
     <button class="btn block" id="fin" style="margin-top:10px">${ic("check")}${esc(t("add_finish"))}</button></div>`);
   paste.querySelector("#fin").onclick = (e) => busy(e.currentTarget, async () => {
@@ -788,6 +1340,26 @@ async function AddChannel(reconnectId) {
     toast(t("add_done", { title: r.title })); stack = [[Channels, []]]; render();
   });
   v.append(paste);
+  addHelps(v);
+}
+// "Connecting…" card: polls the server until Google's consent finished (works for any device)
+let oauthPoll = null;
+function waitOAuth(state, v) {
+  clearTimeout(oauthPoll);
+  let card = v.querySelector("#oauthWait");
+  if (!card) { card = $(`<div class="card" id="oauthWait" style="text-align:center"><div class="spin"></div><div style="font-weight:700;margin-top:10px">${esc(t("oauth_wait"))}</div><div class="muted small">${esc(t("oauth_wait_sub"))}</div></div>`); v.insertBefore(card, v.children[1] || null); }
+  const started = Date.now();
+  const poll = async () => {
+    if (!document.body.contains(card)) return;
+    let r; try { r = await api("/api/oauth/status?state=" + encodeURIComponent(state)); } catch { r = { pending: true }; }
+    if (r.pending) { if (Date.now() - started < 15 * 60 * 1000) oauthPoll = setTimeout(poll, 2000); return; }
+    card.remove();
+    if (r.ok) { try { tg?.HapticFeedback?.notificationOccurred("success"); } catch {} toast(t("add_done", { title: r.title })); stack = [[Channels, []]]; render(); }
+    else toast(r.error || "Google", true);
+  };
+  oauthPoll = setTimeout(poll, 2500);
+}
+function addHelps(v) {
   const helps = $(`<div class="card" style="padding:4px 0"></div>`);
   for (const id of ["connect", "testusers", "token"]) {
     const r = $(`<div class="switchrow" role="button" tabindex="0" style="cursor:pointer;padding:10px 16px"><span style="color:var(--accent)">${ic("help")}</span><div class="grow small" style="font-weight:650">${esc(t("g_" + id + "_t"))}</div><span class="muted">${ic("chev")}</span></div>`);
@@ -841,7 +1413,7 @@ function columnChart({ title, sub, rows, unit, limit, limitLabel }) {
     const path = h > 0 ? `M${cx},${y(0)} V${top + rr} Q${cx},${top} ${cx + rr},${top} H${cx + bw - rr} Q${cx + bw},${top} ${cx + bw},${top + rr} V${y(0)} Z` : "";
     svg += `<rect class="hit" data-i="${i}" x="${x0(i)}" y="${T}" width="${(W - L - R) / n}" height="${H - T - B}"/>`;
     svg += path ? `<path class="bar" d="${path}"/>` : `<path class="bar" d=""/>`;
-    if (i % 2 === (n - 1) % 2) svg += `<text x="${cx + bw / 2}" y="${H - 6}" text-anchor="middle">${esc(r.label)}</text>`;
+    if ((n - 1 - i) % Math.max(1, Math.ceil(n / 8)) === 0) svg += `<text x="${cx + bw / 2}" y="${H - 6}" text-anchor="middle">${esc(r.label)}</text>`;
   });
   const last = rows[n - 1];
   if (last && last.v > 0) svg += `<text x="${x0(n - 1) + (W - L - R) / n / 2}" y="${y(last.v) - 6}" text-anchor="middle" style="fill:var(--text);font-weight:650">${fmt(last.v)}</text>`;
@@ -1033,6 +1605,7 @@ async function Profile() {
     lg.querySelector(".seg").append(b);
   }
   v.append(lg);
+  if (ME.role === "admin") { const ab = $(`<button class="btn block">${ic("shield")}${esc(t("nav_admin"))}</button>`); ab.onclick = () => { haptic(); ROOT = "admin"; stack = [[Admin, ["stats"]]]; render(); }; v.append(ab); }
   const hb = $(`<button class="btn block">${ic("help")}${esc(t("help"))}</button>`);
   hb.onclick = () => go(Help);
   v.append(hb);
@@ -1063,7 +1636,155 @@ function Help(open) {
   }
 }
 
-const ROOTS = { channels: Channels, admin: Admin, profile: Profile };
+// =====================================================================
+// One app: Content plan · Montage (Studio + AI montage) · Statistics — each for the channel picked on top
+// =====================================================================
+async function channelPicker(v, cid, onPick) {
+  const list = await api("/api/channels");
+  if (!list.length) {
+    v.append($(`<div class="empty card"><div class="art">${ic("film")}</div><p class="h3">${esc(t("add_channel"))}</p><p class="muted small">${esc(t("no_channels"))}</p></div>`));
+    return { list, cid: null };
+  }
+  if (!list.some((c) => c.id === cid)) cid = list[0].id;
+  store.set("cur_cid", cid);
+  if (list.length > 1) {
+    const row = $(`<div class="picker" role="tablist"></div>`);
+    for (const c of list) {
+      const b = $(`<button role="tab" class="${c.id === cid ? "on" : ""}">${avatar(c)}<span>${esc(c.name)}</span></button>`);
+      b.onclick = () => { if (c.id !== cid) { haptic(); store.set("cur_cid", c.id); onPick(c.id); } };
+      row.append(b);
+    }
+    v.append(row);
+  }
+  return { list, cid };
+}
+function segTabs(v, tabs, cur, onTab) {
+  const seg = $(`<div class="seg" role="tablist"></div>`);
+  for (const [k, label] of tabs) {
+    const b = $(`<button role="tab" class="${k === cur ? "on" : ""}">${esc(label)}</button>`);
+    b.onclick = () => { if (k !== cur) { haptic(); onTab(k); } };
+    seg.append(b);
+  }
+  v.append(seg);
+  const body = $(`<div style="margin-top:16px"></div>`); v.append(body);
+  return body;
+}
+
+async function StatsRoot(cid = store.get("cur_cid"), tab = "overview") {
+  const v = shell("", false);
+  v.append($(`<div class="h2" style="margin-bottom:10px">📊 ${esc(t("nav_stats"))}</div>`));
+  const r = await channelPicker(v, cid, (id) => replace(StatsRoot, id, tab));
+  if (!r.cid) return;
+  cid = r.cid;
+  const c = r.list.find((x) => x.id === cid);
+  const st = c.stats || {};
+  if (st.token_ok === false) v.append($(`<div class="note warn small" style="margin-bottom:12px">${esc(t("rd_src_token"))}</div>`));
+  else if (st.subscribers != null) v.append($(`<div class="kpis"><div class="card"><b class="num">${nf(st.subscribers)}</b><span class="small muted">${esc(t("rep_subs"))}</span></div><div class="card"><b class="num">${nf(st.views)}</b><span class="small muted">${esc(t("stats_views"))}</span></div><div class="card"><b class="num">${nf(st.videos)}</b><span class="small muted">${esc(t("tab_videos"))}</span></div></div>`));
+  const body = segTabs(v, [["overview", "📈 " + t("tab_reports")], ["videos", "▶️ YouTube"]], tab, (k) => replace(StatsRoot, cid, k));
+  if (tab === "videos") await LibraryTab(body, cid);
+  else await ReportsTab(body, cid);
+}
+
+// Montaj (Kadrix Studio) and AI Montaj live in iframes kept alive while you visit other tabs, so uploads,
+// renders and the AI's work keep running.
+const FRAMES = {};
+function frameRoot(key, src) {
+  root.innerHTML = "";
+  if (tg?.BackButton) tg.BackButton.hide();
+  let f = FRAMES[key];
+  if (!f) {
+    f = FRAMES[key] = document.createElement("iframe");
+    f.className = "studioframe"; f.title = key;
+    f.allow = "clipboard-write; fullscreen; autoplay";
+    f.src = src;
+    document.body.append(f);
+    addEventListener("resize", fitFrames);
+  }
+  f.hidden = false;
+  root.append(tabbar());
+  fitFrames();
+}
+function fitFrames() {
+  const nav = document.querySelector("nav.tabbar");
+  if (nav) for (const f of Object.values(FRAMES)) f.style.height = `calc(100dvh - ${Math.round(nav.getBoundingClientRect().height)}px)`;
+}
+function StudioRoot() { frameRoot("studio", "/studio"); }
+function MontageRoot() { frameRoot("montage", "/montage"); }
+// AI Montaj → "open this edit in Studio"
+addEventListener("message", (e) => {
+  if (e.origin !== location.origin || e.data?.type !== "kadrix-open-studio") return;
+  const src = `/studio?p=${encodeURIComponent(e.data.pid)}`;
+  if (FRAMES.studio) FRAMES.studio.src = src; else { ROOT = "studio"; stack = [[StudioRoot, []]]; frameRoot("studio", src); return; }
+  ROOT = "studio"; stack = [[StudioRoot, []]]; render();
+});
+
+// «✨ Yaratish»: topic → idea, script, storyboard + image/video prompts, YouTube package — then the factory
+// produces it like any slot. Plus the content plan (radar topics, queue, schedule).
+async function CreateRoot(cid = store.get("cur_cid"), tab = "new") {
+  const v = shell("", false);
+  v.append($(`<div class="h2" style="margin-bottom:10px">✨ ${esc(t("cr_title"))}</div>`));
+  const r = await channelPicker(v, cid, (id) => replace(CreateRoot, id, tab));
+  if (!r.cid) return;
+  cid = r.cid;
+  const body = segTabs(v, [["new", "✨ " + t("cr_new")], ["radar", "📡 " + t("plan_topics")], ["queue", "🎬 " + t("plan_queue")], ["schedule", "🕒 " + t("tab_schedule")]], tab, (k) => replace(CreateRoot, cid, k));
+  if (tab === "radar") return RadarTab(body, cid);
+  if (tab === "new") return CreateTab(body, cid);
+  const data = await api(`/api/channels/${encodeURIComponent(cid)}`);
+  if (tab === "queue") { body.append($(`<p class="small muted" style="margin:0 0 10px">${esc(t("plan_queue_hint"))}</p>`)); VideosTab(body, data); }
+  else ScheduleTab(body, cid, data.config);
+}
+async function CreateTab(body, cid) {
+  let fmt = store.get("cr_fmt") || "short", bucket = "exploit";
+  const form = $(`<div class="card stack">
+    <p class="small muted" style="margin:0">${esc(t("cr_hint"))}</p>
+    <label class="f">${esc(t("cr_topic"))}</label><input data-k="topic" maxlength="200" placeholder="${esc(t("cr_topic_ph"))}">
+    <div class="row" data-k="chips" style="flex-wrap:wrap;gap:6px"></div>
+    <label class="f">${esc(t("cr_format"))}</label><div class="seg" data-k="fmt"><button data-f="short">Short</button><button data-f="long">${esc(t("rule_long"))}</button></div>
+    <label class="f">${esc(t("cr_note"))}</label><textarea data-k="note" rows="3" maxlength="1000" placeholder="${esc(t("cr_note_ph"))}"></textarea>
+    <button class="btn primary block" data-k="go">${ic("spark")}${esc(t("cr_go"))}</button></div>`);
+  const q = (k) => form.querySelector(`[data-k="${k}"]`);
+  const syncFmt = () => q("fmt").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.f === fmt));
+  q("fmt").onclick = (e) => { const b = e.target.closest("[data-f]"); if (b) { fmt = b.dataset.f; store.set("cr_fmt", fmt); syncFmt(); } };
+  syncFmt();
+  body.append(form);
+  api(`/api/channels/${encodeURIComponent(cid)}/radar`).then((rd) => {
+    const top = (rd.topics || []).filter((x) => x.bucket !== "reject").slice(0, 8);
+    for (const tp of top) {
+      const c = $(`<button class="chip plain" style="cursor:pointer">${esc(tp.phrase)}</button>`);
+      c.onclick = () => { q("topic").value = tp.phrase; bucket = tp.bucket || "exploit"; haptic(); };
+      q("chips").append(c);
+    }
+  }).catch(() => {});
+  const list = $(`<div style="margin-top:16px"></div>`); body.append(list);
+  const drawList = async () => {
+    const { items } = await api(`/api/channels/${encodeURIComponent(cid)}/create`);
+    if (!list.isConnected) return;
+    list.innerHTML = items.length ? `<div class="sect">${esc(t("cr_recent"))}</div>` : "";
+    const box = $(`<div class="list"></div>`);
+    for (const it of items) {
+      const st = it.status;
+      const done = Object.values(it.steps).filter(Boolean).length;
+      const chip = st === "running" ? `<span class="chip c-producing">⏳ ${done}/5</span>` : st.startsWith("error") || st === "interrupted" ? `<span class="chip c-bad">${esc(t("cr_failed"))}</span>` : `<span class="chip c-ok">✓ ${done}/5</span>`;
+      const row = $(`<div class="item" role="button"><div class="grow"><div class="ellipsis" style="font-weight:600">${esc(it.title || it.topic)}</div><div class="small muted ellipsis">${esc(it.topic)} · ${it.format === "short" ? "Short" : "Long"} · ${esc(it.when)}${it.scenes ? ` · ${it.scenes} ${esc(t("cr_scenes"))}` : ""}</div></div>${chip}<span class="chev">${ic("chev")}</span></div>`);
+      row.onclick = async () => {
+        if (st.startsWith("error") || st === "interrupted") { if (confirm(t("cr_retry") + "?\n\n" + st)) { await api(`/api/create/${it.id}/retry`, { method: "POST" }); drawList(); } return; }
+        go(Slot, it.id);
+      };
+      box.append(row);
+    }
+    list.append(box);
+    if (items.some((x) => x.status === "running")) setTimeout(drawList, 5000);
+  };
+  q("go").onclick = (e) => busy(e.currentTarget, async () => {
+    const topic = q("topic").value.trim();
+    if (topic.length < 2) { toast(t("cr_need_topic"), true); return; }
+    await api(`/api/channels/${encodeURIComponent(cid)}/create`, { method: "POST", body: JSON.stringify({ topic, format: fmt, note: q("note").value.trim(), bucket }) });
+    toast(t("cr_started")); q("topic").value = ""; q("note").value = ""; drawList();
+  });
+  drawList();
+}
+
+const ROOTS = { channels: Channels, create: CreateRoot, plan: CreateRoot, montage: MontageRoot, studio: StudioRoot, stats: StatsRoot, admin: Admin, profile: Profile };
 
 // =====================================================================
 // Boot / gates
@@ -1089,13 +1810,16 @@ async function boot() {
   if (ME.status === "pending") return gate("clock", t("pending_title"), t("pending_text"), true);
   if (ME.status === "blocked") return gate("lock", t("blocked_title"), t("blocked_text"));
   stack = [[ROOTS[ROOT], []]];
-  // deep links: #channel/<id>/<tab>, #slot/<id>, #admin/<tab>, #profile, #add (also Telegram start_param "slot_<id>")
+  // deep links: #channel/<id>/<tab>, #slot/<id>, #report/<cid>/<file.md>, #admin/<tab>, #profile, #add (also Telegram start_param "slot_<id>")
   const sp = tg?.initDataUnsafe?.start_param || "";
   const h = (location.hash.slice(1) || sp.replace(/_/g, "/")).split("/").filter(Boolean);
   if (h[0] === "admin" && ME.role === "admin") { ROOT = "admin"; stack = [[Admin, [h[1] || "stats"]]]; }
+  else if (["create", "plan", "montage", "studio", "stats"].includes(h[0])) { ROOT = h[0] === "plan" ? "create" : h[0]; stack = [[ROOTS[ROOT], ["studio", "montage"].includes(ROOT) ? [] : [h[1] || store.get("cur_cid"), ...(h[2] ? [h[2]] : h[0] === "plan" ? ["radar"] : [])]]]; }
   else if (h[0] === "profile") { ROOT = "profile"; stack = [[Profile, []]]; }
   else if (h[0] === "channel" && h[1]) stack.push([Channel, [h[1], h[2] || "videos"]]);
   else if (h[0] === "slot" && h[1]) stack.push([Slot, [h[1]]]);
+  else if (h[0] === "yt" && h[1] && h[2]) stack.push([Channel, [h[1], "library"]], [YtVideo, [h[1], h[2]]]);
+  else if (h[0] === "report" && h[1] && h[2]) stack.push([Channel, [h[1], "reports"]], [Report, [h[1], decodeURIComponent(h[2])]]);
   else if (h[0] === "add") stack.push([AddChannel, []]);
   else if (h[0] === "help") stack.push([Help, [h[1]]]);
   render();

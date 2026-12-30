@@ -43,11 +43,41 @@ def write_srt(words: list[Word], out: Path) -> Path:
     return out
 
 
-def write_ass(words: list[Word], out: Path, size: tuple[int, int], font: str = "Liberation Sans") -> Path:
+COLORS = {  # ASS colours are &HBBGGRR
+    "yellow": "&H0000E6FF",
+    "white": "&H00FFFFFF",
+    "red": "&H003C3CFF",
+    "green": "&H0050E650",
+    "blue": "&H00FFA040",
+    "orange": "&H00008CFF",
+    "pink": "&H00B469FF",
+}
+ANIMS = ("fade", "pop", "left", "right", "down", "up", "none")
+POSITIONS = ("bottom", "middle", "top")
+
+
+def write_ass(
+    words: list[Word],
+    out: Path,
+    size: tuple[int, int],
+    font: str = "Liberation Sans",
+    style: dict | None = None,
+) -> Path:
+    """Karaoke captions. style: anim (how each line enters: fade|pop|left|right|down=from the top|up=from
+    below|none), pos (bottom|middle|top), size (scale), color (name from COLORS)."""
+    st = style or {}
     w, h = size
     vertical = h > w
-    fs = int(w / (11 if vertical else 22))
+    fs = int(w / (11 if vertical else 22) * min(max(float(st.get("size", 1.0)), 0.5), 2.0))
     margin_v = int(h * (0.28 if vertical else 0.08))  # above Shorts UI, never on the face center
+    pos = st.get("pos", "bottom") if st.get("pos") in POSITIONS else "bottom"
+    an, x, y = {
+        "bottom": (2, w // 2, h - margin_v),
+        "middle": (5, w // 2, h // 2),
+        "top": (8, w // 2, int(h * 0.14)),
+    }[pos]
+    color = COLORS.get(str(st.get("color", "yellow")), COLORS["yellow"])
+    anim = st.get("anim", "fade") if st.get("anim") in ANIMS else "fade"
     header = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {w}
@@ -56,33 +86,63 @@ WrapStyle: 0
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,{font},{fs},&H0000E6FF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,{max(fs // 12, 3)},2,2,60,60,{margin_v},1
+Style: Cap,{font},{fs},{color},&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,{max(fs // 12, 3)},2,2,60,60,{margin_v},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
+    dx, dy = int(w * 0.6), int(h * 0.12)
+    enter = {
+        "fade": "{\\fad(60,40)}",
+        "pop": f"{{\\an{an}\\pos({x},{y})\\fad(40,40)\\fscx70\\fscy70\\t(0,140,\\fscx100\\fscy100)}}",
+        "left": f"{{\\an{an}\\move({x - dx},{y},{x},{y},0,180)\\fad(0,40)}}",
+        "right": f"{{\\an{an}\\move({x + dx},{y},{x},{y},0,180)\\fad(0,40)}}",
+        "down": f"{{\\an{an}\\move({x},{y - dy},{x},{y},0,180)\\fad(60,40)}}",
+        "up": f"{{\\an{an}\\move({x},{y + dy},{x},{y},0,180)\\fad(60,40)}}",
+        "none": "",
+    }[anim]
+    if anim in ("fade", "none") and pos != "bottom":
+        enter = f"{{\\an{an}\\pos({x},{y})}}" + enter
     events = []
     for ch in group(words):
         parts = []
         for wd in ch:
             k = max(int(round((wd["end"] - wd["start"]) * 100)), 1)
             parts.append(f"{{\\k{k}}}{wd['word'].upper()}")
-        txt = "{\\fad(60,40)}" + " ".join(parts)
+        txt = enter + " ".join(parts)
         events.append(f"Dialogue: 0,{_ts_ass(ch[0]['start'])},{_ts_ass(ch[-1]['end'])},Cap,,0,0,0,,{txt}")
     out.write_text(header + "\n".join(events) + "\n", encoding="utf-8")
     return out
 
 
-def whisper_align(audio: Path, script_words: list[Word], language: str) -> list[Word]:
-    """Replace estimated timings with faster-whisper word timestamps when word counts line up."""
+def whisper_words(audio: Path, language: str | None = None, vad: bool = False) -> list[Any] | None:
+    """faster-whisper word timestamps (None when it is not installed). Tries the GPU, falls back to CPU
+    when CUDA libraries are missing (the error only shows up while decoding, so segments are consumed here)."""
     try:
         from faster_whisper import WhisperModel
     except ImportError:
-        log.info("faster-whisper o'rnatilmagan; TTS vaqtlari ishlatiladi (uv sync --extra media)")
+        log.info("faster-whisper o'rnatilmagan (uv sync --extra media)")
+        return None
+    from factory.media.ffmpeg import pcm16k
+
+    pcm = pcm16k(audio)
+    for device, ctype in (("auto", "int8"), ("cpu", "int8")):
+        try:
+            model = WhisperModel("small", device=device, compute_type=ctype)
+            segs, _ = model.transcribe(pcm, language=language or None, word_timestamps=True, vad_filter=vad)
+            return [w for s in segs for w in (s.words or [])]
+        except RuntimeError as e:
+            if device == "cpu":
+                raise
+            log.info("whisper GPU ishlamadi, CPU: %s", str(e)[:120])
+    return None
+
+
+def whisper_align(audio: Path, script_words: list[Word], language: str) -> list[Word]:
+    """Replace estimated timings with faster-whisper word timestamps when word counts line up."""
+    heard = whisper_words(audio, language)
+    if heard is None:
         return script_words
-    model = WhisperModel("small", device="auto", compute_type="int8")
-    segs, _ = model.transcribe(str(audio), language=language, word_timestamps=True)
-    heard = [w for s in segs for w in (s.words or [])]
     if abs(len(heard) - len(script_words)) > max(3, len(script_words) * 0.1):
         log.warning("whisper so'z soni mos emas (%d vs %d); TTS vaqtlari", len(heard), len(script_words))
         return script_words

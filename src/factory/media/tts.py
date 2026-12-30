@@ -25,11 +25,12 @@ def _espeak_voice(lang: str) -> str:
 
 
 def synth_raw(
-    text: str, out: Path, lang: str, channel_id: str, voice: str = "", rate: str = ""
+    text: str, out: Path, lang: str, channel_id: str, voice: str = "", rate: str = "", engine: str = ""
 ) -> tuple[Path, list[Word] | None]:
-    """Render `text` to WAV. Returns (path, exact word timings or None)."""
+    """Render `text` to WAV. Returns (path, exact word timings or None).
+    `engine` overrides TTS_ENGINE for one job (e.g. ElevenLabs the owner paid for in Telegram)."""
     s = get_settings()
-    engine = s.tts_engine
+    engine = engine or s.tts_engine
     voice, rate = resolve_voice(lang, voice), resolve_rate(rate)
     if not text.strip():
         ffmpeg.run(["-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", "0.5", str(out)])
@@ -227,8 +228,9 @@ def scene_voice(
     channel_id: str,
     voice: str = "",
     rate: str = "",
+    engine: str = "",
 ) -> tuple[Path, list[Word]]:
-    raw, exact = synth_raw(text, workdir / f"vo_{n:02d}_raw.wav", lang, channel_id, voice, rate)
+    raw, exact = synth_raw(text, workdir / f"vo_{n:02d}_raw.wav", lang, channel_id, voice, rate, engine)
     fitted = workdir / f"vo_{n:02d}.wav"
     raw_len = ffmpeg.duration(raw)
     speech = fit_to_duration(raw, target_s, fitted)

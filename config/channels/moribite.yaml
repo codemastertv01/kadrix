@@ -1,0 +1,166 @@
+id: moribite
+name: MoriBite
+active: true
+handle: '@moribitefood'
+avatar_url: https://yt3.ggpht.com/Bx4QF1MKpF8B3136wnMd6wgxepW59ElzsHsKN4WzzLf0KvQ7iBXvZaEXI2yQtc3Kk96qFCrE=s240-c-k-c0x00ffffff-no-rj
+language: en
+niche: 'Welcome to MoriBiteFood — where anime magic meets delicious food! 🍳✨
+
+
+  Step into a cozy world of anime-inspired cooking, mouthwatering recipes, sizzling
+  steaks, delicious meals, and beautiful cinematic food animations. From fresh ingredients
+  to the final plate, every video brings you a little moment of flavor, creativity,
+  and happiness.
+
+
+  🍜 Discover anime cooking, satisfying food preparation, easy recipe inspiration,
+  and stunning 3D food visuals. Whether you love Japanese cuisine, juicy steaks, ramen,
+  desserts, or relaxing kitchen scenes, MoriBiteFood is here to make you hungry for
+  more!
+
+
+  Our mission is to turn everyday cooking into a beautiful visual experience through
+  creative anime storytelling, warm kitchen vibes, and irresistible food moments.
+
+
+  Subscribe to MoriBiteFood and join our growing food-loving community. New delicious
+  adventures are waiting for you!
+
+
+  ❤️ Watch. Enjoy. Get Inspired.'
+style: '2D anime illustration with cinematic lighting and lightly animated motion
+  (AI-generated anime footage), Cozy rustic countryside kitchen: wooden counters and
+  shelves, hanging copper pots and pans, potted herbs, cream cabinets, a sunlit window
+  in the background, cast-iron skillets on a gas stove, Warm'
+audience: 0+
+short_target_s: 30
+long_target_s: 300
+voice: en-US-AriaNeural
+voice_rate: ''
+seo_languages: []
+category_id: '22'
+editor: builtin
+montaj:
+  subs: auto
+  pack: auto
+  look: auto
+  transitions: auto
+  accent: '#f4b740'
+  progress_bar: none
+  hook: false
+  cta: ''
+visual_mode: flow
+voiceover: false
+captions: true
+dna:
+  summary: 'Kanalda har bir videoda bitta qahramon chiqadi: uzun, qizg''ish-to''q
+    sariq sochini baland dumcha qilib bog''lagan anime qiz. U krem rangli oshpaz kurtkasi
+    va to''q yashil fartuk kiyadi, ko''zlari qahrabo rangda. Hammasi iliq, quyosh
+    tushib turgan qishloq oshxonasida chizilgan 2D anime uslubida: yog''och peshtaxtalar,
+    mis qozonlar va ko''kat o''tlar bor, oltin-amber yorug''lik tushadi. Videolarda
+    deyarli gapirilmaydi: faqat fon musiqasi, qovurilish va quyish ovozlari bor, ba''zida
+    bitta qisqa ibora aytiladi. Format 20–60 soniyalik Shorts: qiz masalliqlarni tayyorlaydi,
+    ovqatni bosqichma-bosqich pishiradi, yaqin plandagi "mazali" kadrlar ko''rsatiladi
+    va oxirida tayyor taomni kameraga tutadi. Ekranda subtitr yoki matn yo''q.'
+  character:
+    present: true
+    name: ''
+    prompt: 2D anime illustration style, cheerful young woman in her early twenties,
+      long vivid red-orange (copper-auburn) hair tied in a high ponytail with a dark
+      green headband or dark scrunchie, soft side bangs framing the face, large warm
+      amber eyes, fair skin, gentle friendly smile, cream-white double-breasted chef
+      jacket with sleeves rolled to the forearms, dark forest-green bib apron tied
+      at the waist.
+    personality: Warm, cheerful and proud of her cooking; calm, focused home-chef
+      energy; ends each video presenting the finished dish to the viewer with a smile.
+    voice: Rarely speaks; when she does, a soft, friendly young female English voice
+      with short lines like "Welcome to my kitchen today" and "Time to spice things
+      up".
+    best_frames:
+    - v2f3
+    - v5f3
+    - v1f1
+  visual_style:
+    medium: 2D anime illustration with cinematic lighting and lightly animated motion
+      (AI-generated anime footage)
+    setting: 'Cozy rustic countryside kitchen: wooden counters and shelves, hanging
+      copper pots and pans, potted herbs, cream cabinets, a sunlit window in the background,
+      cast-iron skillets on a gas stove'
+    palette: Warm golden-amber sunlight, copper and wood browns, cream whites, deep
+      forest green accents, rich saturated food colours (glossy sauces, golden crusts,
+      steam)
+    camera: Vertical 9:16; alternates medium shots of the character at the counter
+      with tight food close-ups (pouring, sizzling, lifting with chopsticks, cutting
+      into food); slow push-ins; final hero shot of the dish held toward the camera
+    prompt_suffix: cozy anime cooking scene, rustic wooden kitchen with copper pots
+      and herbs, warm golden sunlight through the window, soft bokeh, glossy appetizing
+      food detail, rising steam, cinematic lighting, vertical 9:16
+  audio:
+    narration: false
+    voice_style: Essentially no narration; occasionally one short friendly English
+      line from the female chef
+    music: Soft, warm background music with a cozy kitchen mood
+    sfx: 'Close-up cooking sounds: sizzling in the pan, butter melting, pouring liquids,
+      whisking, crunch of crispy coating, bubbling broth'
+    language: en
+  format:
+    short_len_s: 42
+    scenes_per_short: 8
+    captions: false
+    text_overlays: false
+    structure: Character at the counter with raw ingredients → step-by-step prep and
+      cooking close-ups (cut, whisk, fry, pour) → satisfying money shot (sauce pour,
+      cheese/lava pull, noodle lift) → character smiles and presents the finished
+      dish to the camera
+  titles:
+    pattern: '<Adjective> <Dish> <emoji><emoji> | <Hook phrase>! #Shorts'
+    examples:
+    - 'Spicy Chicken Ramen 🍜🔥 | Anime Cooking #Shorts'
+    - 'Fluffy Japanese Pancakes 🥞☁️ | So Soft & Jiggly! #Shorts'
+    - 'Japanese Chicken Katsu Curry 🍛🍗 | Super Crispy Golden Chicken! #Shorts'
+  topics:
+  - Japanese comfort food (ramen, katsu curry, soufflé pancakes)
+  - juicy steaks and meat dishes
+  - gooey chocolate desserts
+  - bubble tea and sweet drinks
+  - satisfying anime-style cooking ASMR
+  recommend:
+    visual_mode: veo
+    voiceover: false
+    captions: false
+  analyzed_at: '2026-11-07T20:52:53'
+  videos:
+  - 'Spicy Chicken Ramen 🍜🔥 | Anime Cooking #Shorts'
+  - 'Juicy Steak in Anime Style 🥩🔥 | Satisfying Cooking #Shorts'
+  - 'Fluffy Japanese Pancakes 🥞☁️ | So Soft & Jiggly! #Shorts'
+  - 'Molten Chocolate Lava Cake 🍫🔥 | The Ultimate Gooey Chocolate Dessert! #Shorts'
+  - 'Brown Sugar Bubble Tea 🧋✨ | Homemade Boba Milk Tea! #Shorts'
+  - 'Japanese Chicken Katsu Curry 🍛🍗 | Super Crispy Golden Chicken! #Shorts'
+scene_plan: []
+cover_intro_s: 0.0
+topic_mix:
+  exploit: 70
+  adjacent: 20
+  explore: 10
+radar_seeds:
+- Gumbo taomni qilib korsangchi
+character_voice: ''
+competitors: []
+schedule:
+  timezone: Asia/Tashkent
+  approval: auto
+  approval_fallback: auto
+  rules:
+  - format: short
+    weekdays:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    times:
+    - 01:00
+budget:
+  monthly_cap_usd: 0.0
+learnings: []

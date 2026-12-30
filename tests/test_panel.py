@@ -279,3 +279,74 @@ def test_dna_and_flow_clip_upload(client, monkeypatch):
     assert r.status_code == 200 and r.json()["missing"] == []
     assert client.get(f"/api/slots/{s.id}", headers=k).json()["flow"]["scenes"][0]["have"] is True
     assert client.put(f"/api/slots/{s.id}/clips/1", headers=k, content=b"x").status_code == 422
+
+
+def test_oauth_relay_mode_returns_to_public_url_and_reports(client, tmp_path, monkeypatch):
+    import base64
+    import json as _json
+    from urllib.parse import parse_qs, urlparse
+
+    from factory import channels
+
+    secret = tmp_path / "web.json"
+    secret.write_text(_json.dumps({"web": {
+        "client_id": "cid", "client_secret": "s", "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+        "token_uri": "https://oauth2.googleapis.com/token", "redirect_uris": ["https://relay.example/oauth/callback"],
+    }}))  # fmt: skip
+    monkeypatch.setenv("GOOGLE_WEB_CLIENT_SECRET_PATH", str(secret))
+    monkeypatch.setenv("OAUTH_RELAY_URL", "https://relay.example")
+    get_settings.cache_clear()
+    h = {"X-Panel-Key": "localkey", "Host": "abc-def.trycloudflare.com"}
+    assert client.get("/api/me", headers=h).json()["oauth_auto"] is True
+    r = client.post("/api/oauth/start", headers=h, json={}).json()
+    q = parse_qs(urlparse(r["url"]).query)
+    assert q["redirect_uri"] == ["https://relay.example/oauth/callback"] and r["auto"] is True
+    tail = r["state"].split(".")[1]
+    assert base64.urlsafe_b64decode(tail + "==").decode() == "https://abc-def.trycloudflare.com"
+    assert client.get(f"/api/oauth/status?state={r['state']}", headers=h).json() == {"pending": True}
+
+    class Ch:
+        id, title = "kanal", "Mening kanalim"
+
+    monkeypatch.setattr(channels, "complete_web_oauth", lambda code, state: Ch)
+    monkeypatch.setattr("factory.panel.app._learn_new_channel", lambda cid: None)
+    page = client.get(f"/oauth/callback?code=c&state={r['state']}").text
+    assert "Kanal ulandi" in page and "Mening kanalim" in page
+    st = client.get(f"/api/oauth/status?state={r['state']}", headers=h).json()
+    assert st["ok"] is True and st["id"] == "kanal"
+
+
+def test_reconnect_clears_cached_expired_state(client):
+    from factory.channels import upsert_channel
+    from factory.db import kv_get, kv_set
+
+    kv_set("stats:moribitefood", '{"ts": 9999999999, "token_ok": false}')
+    upsert_channel("UC1", "Mori", "enc", "moribitefood")
+    assert kv_get("stats:moribitefood") == ""
+
+
+def test_announce_panel_replaces_old_buttons_message(client, monkeypatch):
+    from factory import bot
+    from factory.db import kv_get, kv_set
+
+    calls = []
+
+    class FakeTG:
+        def __init__(self, chat_id=""):
+            self.chat_id = chat_id
+
+        def _call(self, method, params):
+            calls.append((method, params))
+
+        def send(self, text, buttons=None):
+            calls.append(("send", buttons))
+            return {"message_id": 77}
+
+    monkeypatch.setattr(bot, "TelegramClient", FakeTG)
+    monkeypatch.setattr(bot, "admin_chats", lambda: ["111"])
+    kv_set("panel_url", "https://new-host.trycloudflare.com/app")
+    kv_set("panel_msg:111", "5")
+    assert bot.announce_panel() == 1
+    assert calls[0] == ("deleteMessage", {"chat_id": "111", "message_id": 5})
+    assert calls[1][1][0][1][1] == "https://new-host.trycloudflare.com/studio"
+    assert kv_get("panel_msg:111") == "77"

@@ -83,6 +83,9 @@ def upsert_channel(
         s.add(ch)
         s.commit()
         s.refresh(ch)
+    from factory.db import kv_set
+
+    kv_set(f"stats:{ch.id}", "")  # drop the cached "access expired" state right away
     cfg = load_config(ch.id) if config_path(ch.id).exists() else default_config(ch.id, title)
     cfg.avatar_url = avatar or cfg.avatar_url
     cfg.handle = handle or cfg.handle
@@ -91,45 +94,84 @@ def upsert_channel(
 
 
 # ---------------------------------------------------------------- web OAuth (panel / Mini App)
-def _redirect_uri() -> str:
-    # Desktop OAuth clients accept any http://localhost loopback redirect.
+# Two modes:
+#  * relay (preferred): a "Web application" OAuth client redirects to a fixed relay page
+#    (deploy/oauth-relay, a free Cloudflare Worker). The panel's current public address travels in `state`,
+#    and the relay forwards the browser to <panel>/oauth/callback — works from any device, no copy-paste.
+#  * loopback (fallback): the "Desktop" client can only return to http://localhost:<port> (this computer).
+def relay_mode() -> bool:
+    s = get_settings()
+    return bool(s.oauth_relay_url.strip()) and os.path.exists(s.google_web_client_secret_path)
+
+
+def _redirect_uri(web: bool) -> str:
+    if web:
+        return get_settings().oauth_relay_url.strip().rstrip("/") + "/oauth/callback"
     return f"http://localhost:{get_settings().panel_port}/oauth/callback"
 
 
-def _flow(state: str | None = None):
+def _flow(state: str | None = None, web: bool = False):
     from google_auth_oauthlib.flow import Flow
 
-    path = get_settings().google_client_secret_path
+    s = get_settings()
+    path = s.google_web_client_secret_path if web else s.google_client_secret_path
     if not os.path.exists(path):
         raise ChannelError(f"{path} topilmadi")
-    return Flow.from_client_secrets_file(path, scopes=SCOPES, redirect_uri=_redirect_uri(), state=state)
+    return Flow.from_client_secrets_file(path, scopes=SCOPES, redirect_uri=_redirect_uri(web), state=state)
 
 
-def start_web_oauth(reconnect_id: str | None = None, owner_id: int | None = None) -> str:
-    """Return the Google consent URL. Completes via /oauth/callback or a pasted redirect URL."""
+def _b64(text: str) -> str:
+    import base64
+
+    return base64.urlsafe_b64encode(text.encode()).decode().rstrip("=")
+
+
+def start_web_oauth(
+    reconnect_id: str | None = None, owner_id: int | None = None, return_base: str = ""
+) -> tuple[str, str]:
+    """(Google consent URL, state). Completes via /oauth/callback (directly or through the relay)."""
     now = time.time()
     for k in [k for k, v in _pending.items() if now - v["ts"] > OAUTH_TTL_S]:
         _pending.pop(k, None)
-    flow = _flow()
+    for k in [k for k, v in _done.items() if now - v["ts"] > OAUTH_TTL_S]:
+        _done.pop(k, None)
+    web = relay_mode()
+    flow = _flow(web=web)
     flow.code_verifier = secrets.token_urlsafe(64)
+    state = secrets.token_urlsafe(24)
+    if web and return_base:
+        state += "." + _b64(return_base.rstrip("/"))  # the relay reads this to find the panel
     url, state = flow.authorization_url(
-        access_type="offline", prompt="consent select_account", include_granted_scopes="true"
+        access_type="offline", prompt="consent select_account", include_granted_scopes="true", state=state
     )
     _pending[state] = {
         "verifier": flow.code_verifier,
         "local_id": reconnect_id,
         "owner_id": owner_id,
+        "web": web,
         "ts": now,
     }
-    return url
+    return url, state
+
+
+_done: dict[str, dict[str, Any]] = {}  # state -> outcome, polled by the panel ("connecting…" screen)
+
+
+def oauth_outcome(state: str) -> dict[str, Any] | None:
+    return _done.get(state)
+
+
+def record_outcome(state: str, ok: bool, title: str = "", cid: str = "", error: str = "") -> None:
+    if state:
+        _done[state] = {"ok": ok, "title": title, "id": cid, "error": error, "ts": time.time()}
 
 
 def complete_web_oauth(code: str, state: str) -> Channel:
     p = _pending.pop(state, None)
     if not p or time.time() - p["ts"] > OAUTH_TTL_S:
-        raise ChannelError("Havola eskirgan. 'Kanal qo'shish' ni qaytadan bosing.")
+        raise ChannelError("Havola eskirgan. «Qayta ulash» ni yana bir bor bosing.")
     os.environ.setdefault("OAUTHLIB_RELAX_TOKEN_SCOPE", "1")
-    flow = _flow(state)
+    flow = _flow(state, web=p.get("web", False))
     flow.code_verifier = p["verifier"]
     flow.fetch_token(code=code)
     return _finish_connect(flow.credentials, p["local_id"], p.get("owner_id"))
@@ -240,7 +282,7 @@ def channel_stats(local_id: str) -> dict[str, Any] | None:
     cached = kv_get(key)
     if cached:
         d = json.loads(cached)
-        if time.time() - d.get("ts", 0) < 3600:
+        if time.time() - d.get("ts", 0) < (3600 if d.get("token_ok") else 120):
             return d
     try:
         from factory.youtube.auth import get_credentials

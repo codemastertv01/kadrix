@@ -1,0 +1,1365 @@
+<!doctype html>
+<html lang="uz" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kadrix Studio</title>
+<link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/fonts.css">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root {
+  --bg: #0B1220; --bg-2: #0E1729; --surface: #121C2E; --surface-2: #19253B; --surface-3: #213050;
+  --line: rgba(150, 175, 210, .13); --line-2: rgba(150, 175, 210, .22);
+  --text: #EAF0F7; --muted: #93A4BC; --dim: #7E90A9;
+  --accent: #1FB6C1; --accent-ink: #03161A; --accent-soft: rgba(31, 182, 193, .14);
+  --gold: #F4B740; --gold-ink: #241500; --gold-soft: rgba(244, 183, 64, .16);
+  --ok: #3DD68C; --bad: #FF6B6B; --info: #7AA7FF; --info-soft: rgba(122, 167, 255, .16);
+  --r: 14px; --r-sm: 10px; --r-lg: 18px;
+  --ease: cubic-bezier(.16, 1, .3, 1); --spring: cubic-bezier(.34, 1.56, .64, 1);
+  --shadow: 0 20px 50px -20px rgba(0, 0, 0, .7);
+  --lane: 44px; --lane-main: 66px; --lane-audio: 44px; --label-w: 76px;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
+body { font: 14px/1.45 Onest, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased;
+  background: radial-gradient(1100px 520px at 78% -12%, rgba(31, 182, 193, .13), transparent 62%),
+              radial-gradient(800px 460px at -8% 105%, rgba(244, 183, 64, .07), transparent 60%), var(--bg); }
+button, input, select { font: inherit; color: inherit; }
+::selection { background: var(--accent); color: var(--accent-ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+svg.i { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+::-webkit-scrollbar { width: 10px; height: 10px; } ::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+
+/* ---------- shell ---------- */
+.app { height: 100vh; height: 100dvh; display: grid; grid-template-rows: 58px minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); }
+.top { display: flex; align-items: center; gap: 10px; padding: 0 14px; border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 70%, transparent); backdrop-filter: blur(16px); position: relative; z-index: 20; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+.brand img { width: 32px; height: 32px; border-radius: 10px; box-shadow: 0 4px 12px -4px rgba(0, 0, 0, .6); }
+.brand b { font: 600 16px/1 Unbounded, Onest, sans-serif; letter-spacing: -.02em; }
+.brand b span { color: var(--accent); }
+.pname { background: transparent; border: 1px solid transparent; border-radius: 9px; padding: 6px 9px; font-weight: 650; width: min(300px, 26vw); }
+.pname:hover { border-color: var(--line); } .pname:focus { outline: none; border-color: var(--accent); background: var(--surface); }
+.saved { font-size: 12px; color: var(--dim); white-space: nowrap; }
+.saved.on::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); margin-right: 6px; }
+.spacer { flex: 1; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px; padding: 0 13px; border-radius: 11px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--text); font-weight: 650; font-size: 13px; cursor: pointer; white-space: nowrap;
+  transition: transform .18s var(--ease), border-color .2s, background .2s, box-shadow .25s var(--ease); text-decoration: none; }
+.btn:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line-2)); transform: translateY(-1px); }
+.btn:active { transform: scale(.96); }
+.btn.ghost { background: transparent; border-color: transparent; } .btn.ghost:hover { background: var(--surface); }
+.btn.accent { background: var(--accent); color: var(--accent-ink); border-color: transparent; box-shadow: 0 6px 16px -8px rgba(0, 0, 0, .7); }
+.btn.sm { height: 30px; padding: 0 10px; font-size: 12.5px; border-radius: 9px; }
+.btn.icon { width: 36px; padding: 0; } .btn.sm.icon { width: 30px; }
+.btn:disabled { opacity: .45; pointer-events: none; }
+.render { position: relative; overflow: hidden; height: 40px; padding: 0 18px; border-radius: 12px; border: 0; cursor: pointer; font-weight: 750; font-size: 14px;
+  color: var(--gold-ink); background: linear-gradient(110deg, #F4B740, #FFD27A 50%, #F4B740); background-size: 200% 100%;
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .35); display: inline-flex; align-items: center; gap: 8px;
+  transition: transform .2s var(--spring), box-shadow .25s; animation: sheen 6s linear infinite; }
+.render:hover { transform: translateY(-1px) scale(1.02); } .render:active { transform: scale(.97); }
+@keyframes sheen { to { background-position: -200% 0; } }
+.render .fill { position: absolute; inset: 0; width: var(--p, 0%); background: rgba(3, 22, 26, .22); transition: width .4s var(--ease); }
+.render > span, .render > svg { position: relative; }
+.render.busy { animation: none; background: linear-gradient(90deg, #F4B740, #F4B740); }
+
+.main { display: grid; grid-template-columns: 290px minmax(0, 1fr) 320px; min-height: 0; }
+.panel { min-height: 0; display: flex; flex-direction: column; border-right: 1px solid var(--line); background: color-mix(in srgb, var(--bg-2) 72%, transparent); }
+.panel.right { border-right: 0; border-left: 1px solid var(--line); }
+.phead { display: flex; align-items: center; gap: 8px; padding: 12px 14px 8px; }
+.phead h2 { margin: 0; font: 600 13px/1 Unbounded, Onest, sans-serif; letter-spacing: -.01em; flex: 1; }
+.pbody { flex: 1; min-height: 0; overflow: auto; padding: 4px 14px 14px; }
+.tabs { display: flex; gap: 3px; padding: 3px; background: var(--surface); border: 1px solid var(--line); border-radius: 11px; margin: 0 14px 10px; }
+.tabs button { flex: 1; border: 0; background: transparent; color: var(--muted); font-weight: 650; font-size: 12.5px; height: 28px; border-radius: 8px; cursor: pointer; transition: .2s var(--ease); }
+.tabs button.on { background: var(--surface-3); color: var(--text); box-shadow: 0 2px 10px -4px rgba(0, 0, 0, .6); }
+
+/* ---------- media bin ---------- */
+.drop { border: 1.5px dashed var(--line-2); border-radius: var(--r); padding: 16px 12px; text-align: center; cursor: pointer; color: var(--muted);
+  background: linear-gradient(180deg, var(--surface), transparent); transition: .25s var(--ease); font-size: 13px; }
+.drop b { display: block; color: var(--text); font-size: 14px; margin-bottom: 2px; }
+.drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); color: var(--text); transform: scale(1.01); }
+.drop .plus { width: 38px; height: 38px; border-radius: 12px; margin: 0 auto 8px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.uploads { margin-top: 10px; display: grid; gap: 6px; }
+.up { font-size: 12px; color: var(--muted); background: var(--surface); border-radius: 9px; padding: 7px 9px; position: relative; overflow: hidden; }
+.fastrow { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.fastrow .btn { flex: 1; justify-content: center; min-width: 0; }
+.fastnote { margin-top: 8px; font-size: 12px; line-height: 1.5; color: var(--text); background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 10px; padding: 8px 10px; }
+.fastnote b { color: var(--gold); }
+.lf-list { display: grid; gap: 4px; margin-top: 10px; max-height: 52vh; overflow: auto; }
+.lf-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--surface-2, rgba(255,255,255,.04)); cursor: pointer; font-size: 13px; }
+.lf-row:hover { outline: 1px solid var(--line-2); }
+.lf-row .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lf-row small { color: var(--muted); white-space: nowrap; }
+.lf-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.emb .brand { display: none; }
+.up i { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--accent); transition: width .2s; }
+.filters { display: flex; gap: 6px; margin: 12px 0 10px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 650; cursor: pointer; }
+.chip.on { color: var(--accent-ink); background: var(--accent); border-color: transparent; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.asset { position: relative; border-radius: 12px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); cursor: grab; aspect-ratio: 16 / 11;
+  transition: transform .25s var(--ease), border-color .2s, box-shadow .25s; animation: pop .35s var(--spring) both; }
+@keyframes pop { from { opacity: 0; transform: scale(.92); } }
+.asset:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); box-shadow: var(--shadow); }
+.asset img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.asset .wave { position: absolute; inset: 10px 8px 26px; display: flex; align-items: center; gap: 1px; }
+.asset .wave i { flex: 1; background: var(--info); border-radius: 2px; opacity: .8; }
+.asset .meta { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 7px 5px; background: linear-gradient(transparent, rgba(5, 10, 20, .88)); font-size: 11px; display: flex; gap: 5px; align-items: center; }
+.asset .meta span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.badge { font-size: 10px; font-weight: 750; padding: 1px 5px; border-radius: 5px; background: rgba(0, 0, 0, .55); color: #fff; }
+.badge.low { background: rgba(244, 183, 64, .9); color: var(--gold-ink); }
+.badge.used { position: absolute; top: 6px; left: 6px; background: var(--accent); color: var(--accent-ink); }
+.asset .acts { position: absolute; top: 5px; right: 5px; display: flex; gap: 4px; opacity: 0; transform: translateY(-4px); transition: .2s var(--ease); }
+.asset:hover .acts { opacity: 1; transform: none; }
+.asset .acts button { width: 26px; height: 26px; border-radius: 8px; border: 0; background: rgba(8, 14, 26, .82); color: #fff; display: grid; place-items: center; cursor: pointer; font-size: 12px; font-weight: 800; }
+.asset .acts button:hover { background: var(--accent); color: var(--accent-ink); }
+.empty { color: var(--dim); font-size: 13px; text-align: center; padding: 18px 6px; }
+
+/* ---------- stage ---------- */
+.center { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.stagewrap { flex: 1; min-height: 0; display: grid; place-items: center; padding: 16px; position: relative; }
+.stage { position: relative; background: #000; border-radius: 12px; overflow: hidden; box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .9), 0 0 0 1px var(--line); }
+.stage video.main, .stage img.main { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+.stage .ovl { position: absolute; transform-origin: center; will-change: transform, opacity; user-select: none; }
+.stage .ovl img, .stage .ovl video { width: 100%; height: 100%; display: block; object-fit: cover; pointer-events: none; }
+.stage .ovl.full { inset: 0; }
+.stage .ovl.sel { outline: 2px solid var(--gold); outline-offset: 0; cursor: move; }
+.stage .ovl .grip { position: absolute; right: -7px; bottom: -7px; width: 14px; height: 14px; border-radius: 50%; background: var(--gold); border: 2px solid #000; cursor: nwse-resize; display: none; }
+.stage .ovl.sel:not(.full) .grip { display: block; }
+.stage .hint { position: absolute; inset: 0; display: grid; place-items: center; color: var(--dim); text-align: center; font-size: 14px; padding: 20px; }
+.stage .hint b { display: block; font: 600 18px/1.3 Unbounded, Onest, sans-serif; color: var(--text); margin-bottom: 6px; }
+.safe { position: absolute; inset: 0; pointer-events: none; border: 1px dashed rgba(255, 255, 255, .0); }
+.transport { display: flex; align-items: center; gap: 10px; padding: 8px 16px 10px; justify-content: center; }
+.tc { font: 600 13px/1 Onest, sans-serif; font-variant-numeric: tabular-nums; color: var(--muted); min-width: 150px; text-align: center; }
+.tc b { color: var(--text); }
+.play { width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--text); color: var(--bg); display: grid; place-items: center; cursor: pointer; transition: transform .2s var(--spring); }
+.play:hover { transform: scale(1.07); } .play:active { transform: scale(.94); }
+.play svg { width: 20px; height: 20px; fill: currentColor; stroke: none; }
+
+/* ---------- inspector ---------- */
+.field { margin-bottom: 12px; }
+.field > label, .lbl { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); font-weight: 650; margin-bottom: 6px; }
+.field > label output { color: var(--text); font-variant-numeric: tabular-nums; }
+.inp { width: 100%; height: 34px; border-radius: 9px; border: 1px solid var(--line-2); background: var(--surface); padding: 0 10px; }
+.inp:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+input[type=range] { width: 100%; accent-color: var(--accent); height: 20px; }
+.seg { display: flex; gap: 3px; padding: 3px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); flex-wrap: wrap; }
+.seg button { flex: 1; min-width: 44px; border: 0; background: transparent; color: var(--muted); height: 28px; border-radius: 7px; font-weight: 700; font-size: 12px; cursor: pointer; transition: .18s var(--ease); }
+.seg button.on { background: var(--accent); color: var(--accent-ink); }
+.quick { display: flex; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
+.quick button { border: 1px solid var(--line-2); background: transparent; color: var(--muted); border-radius: 999px; padding: 2px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+.quick button:hover { color: var(--accent); border-color: var(--accent); }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 11px; border-radius: 11px; background: var(--surface); border: 1px solid var(--line); cursor: pointer; margin-bottom: 12px; font-weight: 650; font-size: 13px; }
+.switch small { display: block; color: var(--dim); font-weight: 500; font-size: 11.5px; }
+.switch input { appearance: none; width: 38px; height: 22px; border-radius: 99px; background: var(--surface-3); position: relative; cursor: pointer; transition: .25s; flex: none; }
+.switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .3s var(--spring); }
+.switch input:checked { background: var(--accent); } .switch input:checked::after { transform: translateX(16px); }
+.ihead { display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); margin-bottom: 14px; }
+.ihead img { width: 54px; height: 38px; object-fit: cover; border-radius: 7px; background: #000; }
+.ihead b { display: block; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ihead small { color: var(--dim); font-size: 11.5px; }
+.kind { font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 2px 6px; border-radius: 5px; }
+.kind.ov { background: var(--gold-soft); color: var(--gold); } .kind.clip { background: var(--accent-soft); color: var(--accent); } .kind.au { background: var(--info-soft); color: var(--info); }
+.row { display: flex; gap: 8px; align-items: center; } .row > * { flex: 1; }
+.note { font-size: 12px; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 11px; padding: 9px 11px; margin-bottom: 12px; }
+.note b { color: var(--text); }
+.caps { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.cap { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--dim); }
+.cap.yes { color: var(--ok); border-color: rgba(61, 214, 140, .35); }
+.sect { font: 600 11px/1 Unbounded, Onest, sans-serif; letter-spacing: .02em; color: var(--dim); margin: 18px 0 10px; text-transform: uppercase; }
+.render-item { border-radius: 12px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; margin-bottom: 12px; animation: pop .35s var(--spring) both; }
+.render-item video { width: 100%; display: block; background: #000; max-height: 260px; }
+.render-item .ri { padding: 9px 11px; font-size: 12px; color: var(--muted); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.render-item .ri b { color: var(--text); }
+
+/* ---------- timeline ---------- */
+.tl { border-top: 1px solid var(--line); background: color-mix(in srgb, var(--bg-2) 90%, transparent); display: flex; flex-direction: column; height: var(--tl-h, 300px); min-height: 190px; position: relative; min-width: 0; }
+.tl-resize { position: absolute; top: -4px; left: 0; right: 0; height: 8px; cursor: ns-resize; z-index: 5; }
+.tl-bar { display: flex; align-items: center; gap: 6px; padding: 7px 12px; border-bottom: 1px solid var(--line); }
+.tl-bar .add { background: var(--gold); color: var(--gold-ink); border: 0; box-shadow: 0 4px 12px -6px rgba(0, 0, 0, .7); }
+.tl-bar .add:hover { border: 0; filter: brightness(1.06); }
+.tl-bar .sep { width: 1px; height: 20px; background: var(--line-2); margin: 0 4px; }
+.zoom { display: flex; align-items: center; gap: 6px; color: var(--dim); font-size: 12px; }
+.zoom input { width: 110px; }
+.tl-body { flex: 1; min-height: 0; display: flex; }
+.tl-labels { width: var(--label-w); flex: none; border-right: 1px solid var(--line); padding-top: 26px; overflow: hidden; }
+.tl-labels div { display: flex; align-items: center; gap: 4px; padding: 0 8px; font-size: 11px; font-weight: 750; color: var(--dim); border-bottom: 1px solid var(--line); }
+.tl-labels .lab-ov { height: var(--lane); color: var(--gold); } .tl-labels .lab-main { height: var(--lane-main); color: var(--accent); } .tl-labels .lab-au { height: var(--lane-audio); color: var(--info); }
+.tl-labels button { margin-left: auto; width: 20px; height: 20px; border-radius: 6px; border: 0; background: var(--gold-soft); color: var(--gold); cursor: pointer; font-weight: 900; line-height: 1; }
+.tl-scroll { flex: 1; min-width: 0; overflow: auto; position: relative; }
+.tl-canvas { position: relative; min-height: 100%; }
+.ruler { position: sticky; top: 0; height: 26px; z-index: 4; background: color-mix(in srgb, var(--bg-2) 96%, transparent); border-bottom: 1px solid var(--line); cursor: ew-resize; }
+.ruler i { position: absolute; top: 15px; width: 1px; height: 10px; background: var(--line-2); }
+.ruler i.big { top: 9px; height: 16px; background: var(--dim); }
+.ruler span { position: absolute; top: 3px; font-size: 10px; color: var(--dim); transform: translateX(4px); font-variant-numeric: tabular-nums; }
+.lane { position: relative; border-bottom: 1px solid var(--line); }
+.lane.ov { height: var(--lane); background: repeating-linear-gradient(90deg, transparent 0 59px, rgba(150, 175, 210, .03) 59px 60px); }
+.lane.main { height: var(--lane-main); background: rgba(31, 182, 193, .03); }
+.lane.au { height: var(--lane-audio); background: rgba(122, 167, 255, .03); }
+.lane.dropok { background: rgba(31, 182, 193, .12); }
+.blk { position: absolute; top: 4px; bottom: 4px; border-radius: 9px; overflow: hidden; cursor: grab; display: flex; align-items: flex-end;
+  transition: box-shadow .2s, filter .2s; touch-action: none; user-select: none; }
+.blk:hover { filter: brightness(1.12); }
+.blk.drag { cursor: grabbing; z-index: 6; box-shadow: 0 14px 30px -10px rgba(0, 0, 0, .9); transition: none; }
+.blk .lab { position: relative; z-index: 2; font-size: 10.5px; font-weight: 750; padding: 2px 6px; margin: 3px; border-radius: 5px; background: rgba(5, 10, 20, .72); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(100% - 6px); }
+.blk.clip { background-color: #10343a; background-repeat: repeat-x; background-size: auto 100%; border: 1.5px solid rgba(31, 182, 193, .55); }
+.blk.ov { background: linear-gradient(135deg, rgba(244, 183, 64, .95), rgba(244, 140, 64, .9)); border: 1.5px solid rgba(255, 220, 140, .7); }
+.blk.ov .th { position: absolute; left: 0; top: 0; bottom: 0; width: 36px; background-size: cover; background-position: center; opacity: .95; }
+.blk.ov .lab { margin-left: 40px; background: rgba(36, 21, 0, .55); }
+.blk.ov.full .lab::before { content: "⛶ "; }
+.blk.au { background: linear-gradient(180deg, rgba(122, 167, 255, .35), rgba(122, 167, 255, .18)); border: 1.5px solid rgba(122, 167, 255, .6); align-items: center; }
+.blk.au .wv { position: absolute; inset: 4px 2px; display: flex; align-items: center; gap: 1px; }
+.blk.au .wv i { flex: 1; background: rgba(170, 200, 255, .75); border-radius: 1px; }
+.blk.sel { outline: 2px solid #fff; outline-offset: 1px; z-index: 5; }
+.blk .h { position: absolute; top: 0; bottom: 0; width: 9px; z-index: 3; cursor: ew-resize; }
+.blk .h::after { content: ""; position: absolute; top: 30%; bottom: 30%; left: 3px; width: 3px; border-radius: 2px; background: rgba(255, 255, 255, .85); opacity: 0; transition: opacity .15s; }
+.blk:hover .h::after, .blk.sel .h::after { opacity: 1; }
+.blk .h.l { left: 0; } .blk .h.r { right: 0; }
+.trn { position: absolute; top: 50%; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 8px; z-index: 7; cursor: pointer; display: grid; place-items: center;
+  background: var(--surface-3); border: 1.5px solid var(--line-2); color: var(--muted); font-size: 12px; font-weight: 900; transition: transform .2s var(--spring), background .2s; }
+.trn:hover { transform: scale(1.15); background: var(--accent); color: var(--accent-ink); }
+.trn.on { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--gold); z-index: 8; pointer-events: none; box-shadow: 1px 0 0 rgba(0, 0, 0, .55); }
+.playhead::before { content: ""; position: absolute; top: 0; left: -6px; width: 14px; height: 14px; background: var(--gold); clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%); }
+.addhere { position: absolute; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 6px; border-radius: 8px; border: 0; background: var(--gold); color: var(--gold-ink); font-weight: 900; cursor: pointer; z-index: 7;
+  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, .75); transition: transform .2s var(--spring); }
+.addhere:hover { transform: scale(1.15); }
+.snapline { position: absolute; top: 26px; bottom: 0; width: 1px; background: #fff; z-index: 9; pointer-events: none; opacity: 0; }
+.snapline.on { opacity: .85; }
+.tl-empty { position: absolute; left: 20px; top: 50%; color: var(--dim); font-size: 12.5px; pointer-events: none; transform: translateY(-50%); }
+
+/* ---------- popovers, modal, toasts ---------- */
+.pop { position: fixed; z-index: 60; min-width: 240px; max-width: 340px; max-height: 60vh; overflow: auto; background: var(--surface); border: 1px solid var(--line-2); border-radius: 14px; box-shadow: var(--shadow); padding: 8px;
+  animation: popin .22s var(--spring) both; }
+@keyframes popin { from { opacity: 0; transform: translateY(6px) scale(.97); } }
+.pop h4 { margin: 4px 6px 8px; font: 600 12px/1 Unbounded, Onest, sans-serif; color: var(--muted); }
+.pop .pgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pop .pgrid button { border: 1px solid var(--line); background: var(--bg-2); border-radius: 10px; padding: 0; overflow: hidden; cursor: pointer; aspect-ratio: 4/3; position: relative; }
+.pop .pgrid button img { width: 100%; height: 100%; object-fit: cover; }
+.pop .pgrid button:hover { border-color: var(--gold); transform: scale(1.04); }
+.pop .item { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; background: transparent; padding: 8px 9px; border-radius: 9px; cursor: pointer; text-align: left; font-weight: 600; font-size: 13px; }
+.pop .item:hover { background: var(--surface-2); } .pop .item.on { color: var(--accent); }
+.scrim { position: fixed; inset: 0; background: rgba(3, 7, 15, .6); backdrop-filter: blur(6px); z-index: 50; display: grid; place-items: center; animation: fade .2s both; }
+@keyframes fade { from { opacity: 0; } }
+.modal { width: min(760px, 94vw); max-height: 84vh; overflow: auto; background: var(--surface); border: 1px solid var(--line-2); border-radius: 20px; padding: 20px; box-shadow: var(--shadow); animation: popin .3s var(--spring) both; }
+.modal h3 { margin: 0 0 14px; font: 600 18px/1.2 Unbounded, Onest, sans-serif; display: flex; align-items: center; gap: 10px; }
+.plist { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.pcard { border-radius: 14px; overflow: hidden; background: var(--bg-2); border: 1px solid var(--line); cursor: pointer; transition: .25s var(--ease); position: relative; }
+.pcard:hover { transform: translateY(-3px); border-color: var(--accent); }
+.pcard .pt { aspect-ratio: 16/9; background: linear-gradient(135deg, var(--surface-2), var(--bg)); background-size: cover; background-position: center; }
+.pcard .pi { padding: 9px 11px; font-size: 12px; color: var(--muted); } .pcard .pi b { display: block; color: var(--text); font-size: 13.5px; margin-bottom: 2px; }
+.pcard .del { position: absolute; top: 8px; right: 8px; opacity: 0; }
+.pcard:hover .del { opacity: 1; }
+.pcard.new { display: grid; place-items: center; min-height: 160px; color: var(--accent); font-weight: 700; border-style: dashed; }
+.toasts { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 80; display: grid; gap: 8px; justify-items: center; pointer-events: none; }
+.toast { background: var(--surface-2); border: 1px solid var(--line-2); padding: 10px 16px; border-radius: 12px; box-shadow: var(--shadow); font-weight: 600; font-size: 13px; animation: popin .3s var(--spring) both; pointer-events: auto; }
+.toast.ok { border-color: rgba(61, 214, 140, .5); } .toast.bad { border-color: rgba(255, 107, 107, .6); color: #ffd0d0; }
+.dropall { position: fixed; inset: 0; z-index: 70; display: none; place-items: center; background: rgba(5, 12, 24, .72); backdrop-filter: blur(4px); }
+.dropall.on { display: grid; }
+.dropall div { border: 2px dashed var(--accent); border-radius: 24px; padding: 50px 70px; text-align: center; font: 600 22px/1.3 Unbounded, Onest, sans-serif; color: var(--text); background: var(--accent-soft); animation: popin .3s var(--spring) both; }
+.dropall small { display: block; font: 500 14px Onest, sans-serif; color: var(--muted); margin-top: 8px; }
+kbd { font: 700 10.5px/1 Onest, sans-serif; padding: 2px 5px; border-radius: 5px; background: var(--surface-3); color: var(--muted); border: 1px solid var(--line-2); }
+.addclip { position: absolute; top: 50%; height: 44px; min-width: 44px; margin-top: -22px; padding: 0 12px; border-radius: 11px; border: 1.5px dashed rgba(31, 182, 193, .7);
+  background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: 13px; cursor: pointer; z-index: 6; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.addclip:hover { background: var(--accent); color: var(--accent-ink); border-style: solid; }
+.addclip b { font-size: 20px; line-height: 1; }
+.tl-labels .lab-main button { background: var(--accent-soft); color: var(--accent); }
+.tl-labels .lab-au button { background: var(--info-soft); color: var(--info); }
+.hint { cursor: pointer; }
+.hint .big-add { margin: 12px auto 0; width: 54px; height: 54px; border-radius: 17px; border: 0; background: var(--accent); color: var(--accent-ink); font-size: 34px; font-weight: 700; cursor: pointer; display: grid; place-items: center; }
+.mbar, .sheet-head { display: none; }
+@media (hover: none) { .asset .acts { opacity: 1; transform: none; } .asset .acts button { width: 32px; height: 32px; } .blk .h { width: 16px; } .blk .h::after { opacity: 1; } }
+@media (max-width: 1180px) { .main { grid-template-columns: 240px minmax(0, 1fr) 280px; } .hide-md { display: none; } }
+@media (max-width: 860px) {
+  .app { grid-template-rows: 52px minmax(0, 1fr) auto auto; }
+  .top { padding: 0 10px; gap: 6px; } .brand b, .pname, .saved, #bProjects, #bMontaj, #bAuto { display: none; }
+  .top .spacer { display: block; } .render { height: 38px; padding: 0 14px; }
+  .main { grid-template-columns: 1fr; } .stagewrap { padding: 10px; }
+  .stage .hint { font-size: 12px; padding: 10px; } .stage .hint b { font-size: 15px; } .transport { padding: 4px 10px 6px; gap: 4px; } .tc { min-width: 0; font-size: 12px; }
+  .panel { display: none; }
+  .panel.show { display: flex; position: fixed; left: 0; right: 0; bottom: 0; height: 78vh; z-index: 45; border: 0; border-top: 1px solid var(--line-2);
+    border-radius: 20px 20px 0 0; background: var(--bg-2); box-shadow: 0 -20px 50px -10px rgba(0, 0, 0, .7); animation: sheetup .3s var(--ease) both; }
+  @keyframes sheetup { from { transform: translateY(40px); opacity: 0; } }
+  .sheet-head { display: flex; justify-content: center; padding: 8px 0 0; } .sheet-head i { width: 40px; height: 5px; border-radius: 9px; background: var(--line-2); }
+  .phead .x { display: inline-flex; }
+  .tl { --tl-h: 40vh; } .tl-resize { display: none; } .tl-bar { overflow-x: auto; } .tl-bar .zoom input, #snap, .tl-bar .switch { display: none; }
+  :root { --label-w: 54px; } .tl-labels div { padding: 0 5px; font-size: 10px; }
+  .mbar { display: flex; gap: 6px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--surface); }
+  .mbar button { flex: 1; height: 46px; border-radius: 13px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--text); font-weight: 700; font-size: 12px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; }
+  .mbar button svg { width: 18px; height: 18px; }
+  .mbar .addv { flex: 1.4; white-space: nowrap; flex-direction: row; gap: 8px; font-size: 14px; background: var(--accent); color: var(--accent-ink); border: 0; }
+  .grid { grid-template-columns: 1fr 1fr 1fr; }
+  .sheet-scrim { position: fixed; inset: 0; z-index: 44; background: rgba(3, 7, 15, .55); }
+}
+.phead .x { display: none; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="brand" href="/app" title="Kadrix panel"><img src="/static/logo.svg" alt=""><b>Kadrix <span>Studio</span></b></a>
+    <input class="pname" id="pname" placeholder="Loyiha nomi" aria-label="Loyiha nomi">
+    <span class="saved" id="saved"></span>
+    <div class="spacer"></div>
+    <button class="btn ghost" id="bProjects"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span class="hide-md">Loyihalar</span></button>
+    <button class="btn ghost" id="bMontaj" title="Montaj Pro: subtitr, uslublar, CTA, muqova muharriri"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><path d="m17 15 3 3-3 3"/></svg><span class="hide-md">Montaj Pro</span></button>
+    <button class="btn" id="bAI" title="AI montaj: kliplarni ko'rib, brif bo'yicha montaj qiladi (claude)"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/></svg><span class="hide-md">AI montaj</span></button>
+    <button class="btn ghost" id="bShorts" title="Uzun videodan Shorts: eng kuchli parchalar 9:16, subtitr bilan"><svg class="i" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M10 9l4 3-4 3Z"/></svg><span class="hide-md">Shorts</span></button>
+    <button class="btn" id="bAuto" title="Avto-montaj: tartiblash, qora kadrlarni kesish, o'tishlar, muqova"><svg class="i" viewBox="0 0 24 24"><path d="m12 3 1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8Z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9Z"/></svg>Avto-montaj</button>
+    <button class="render" id="bRender"><i class="fill"></i><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M5 21h14"/></svg><span id="renderTxt">Render</span></button>
+  </header>
+
+  <div class="main">
+    <aside class="panel" id="mediaPanel">
+      <div class="sheet-head"><i></i></div>
+      <div class="phead"><h2>Media</h2><span class="saved num" id="assetCount"></span><button class="btn sm icon ghost x" data-close>✕</button></div>
+      <div class="pbody">
+        <div class="drop" id="drop"><div class="plus"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><b>Fayllarni tashlang</b>video, rasm, musiqa — 30 ta ham, 300 ta ham</div>
+        <input type="file" id="file" multiple hidden accept="video/*,image/*,audio/*,.mkv,.mov">
+        <div class="fastrow"><button class="btn sm ghost" id="bFast" title="Internetsiz: telefon Wi-Fi orqali to'g'ridan noutbukka yuklaydi">📶 Wi-Fi orqali tez</button><button class="btn sm ghost" id="bLocal" hidden title="Noutbukdagi fayllarni yuklamasdan bir zumda qo'shish">💻 Noutbukdan olish</button></div>
+        <div class="fastnote" id="fastNote" hidden></div>
+        <label class="switch" style="margin-top:10px"><span>Videolarni avtomatik ulash<small>yuklangan videolar nomi bo'yicha timeline'ga qo'shiladi</small></span><input type="checkbox" id="autoAppend" checked></label>
+        <div class="uploads" id="uploads"></div>
+        <div class="filters" id="filters"></div>
+        <div class="grid" id="assets"></div>
+      </div>
+    </aside>
+
+    <section class="center">
+      <div class="stagewrap" id="stagewrap">
+        <div class="stage" id="stage">
+          <video class="main" id="vA" playsinline preload="auto"></video>
+          <video class="main" id="vB" playsinline preload="auto" style="visibility:hidden"></video>
+          <div id="ovls"></div>
+          <div class="hint" id="hint"><div><b>Videolarni qo'shing</b>＋ ni bosing yoki fayllarni shu yerga tashlang — ular avtomatik ketma-ket ulanadi.<br>Keyin pastdagi <span style="color:var(--gold);font-weight:800">＋ Ustiga qo'yish</span> bilan muqova yoki rasm qo'ying.<button class="big-add" data-addvideo aria-label="Video qo'shish">＋</button></div></div>
+        </div>
+      </div>
+      <div class="transport">
+        <button class="btn ghost icon" id="bStart" title="Boshiga (Home)"><svg class="i" viewBox="0 0 24 24"><path d="M6 5v14M18 6l-8 6 8 6Z"/></svg></button>
+        <button class="btn ghost icon" id="bBack" title="-1 kadr (←)"><svg class="i" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+        <button class="play" id="bPlay" title="Ijro (Space)"><svg viewBox="0 0 24 24" id="playIco"><path d="M8 5v14l11-7Z"/></svg></button>
+        <button class="btn ghost icon" id="bFwd" title="+1 kadr (→)"><svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+        <div class="tc" id="tc"><b>00:00.00</b> / 00:00.00</div>
+        <button class="btn ghost icon" id="bMute" title="Ovoz"><svg class="i" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4Z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></button>
+      </div>
+    </section>
+
+    <aside class="panel right" id="rightPanel">
+      <div class="sheet-head"><i></i></div>
+      <div class="phead" style="padding-bottom:10px"><h2 id="rTitle">Eksport</h2><button class="btn sm icon ghost x" data-close>✕</button></div>
+      <div class="tabs" id="rtabs"><button data-t="insp">Xususiyatlar</button><button data-t="export" class="on">Eksport</button><button data-t="renders">Natijalar</button></div>
+      <div class="pbody" id="rbody"></div>
+    </aside>
+  </div>
+
+  <section class="tl" id="tl">
+    <div class="tl-resize" id="tlResize"></div>
+    <div class="tl-bar">
+      <button class="btn sm add" id="bAddOv" title="Ustiga rasm/muqova yoki video qo'yish (O'yuvchi joyda)"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Ustiga qo'yish</button>
+      <button class="btn sm" id="bAddAu" title="Musiqa / ovoz qo'shish"><svg class="i" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span class="hide-md">Musiqa</span></button>
+      <button class="btn sm" id="bJoin" title="Ishlatilmagan barcha videolarni oxiriga ulash"><svg class="i" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg><span class="hide-md">Hammasini ulash</span></button>
+      <span class="sep"></span>
+      <button class="btn sm icon ghost" id="bSplit" title="Bo'lish (S)"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg></button>
+      <button class="btn sm icon ghost" id="bDup" title="Nusxa (D)"><svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg></button>
+      <button class="btn sm icon ghost" id="bDel" title="O'chirish (Del)"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+      <span class="sep"></span>
+      <button class="btn sm icon ghost" id="bUndo" title="Bekor (Ctrl+Z)"><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+      <button class="btn sm icon ghost" id="bRedo" title="Qaytarish (Ctrl+Shift+Z)"><svg class="i" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
+      <div class="spacer"></div>
+      <label class="switch" style="margin:0;padding:4px 9px;font-size:12px" title="Chegaralarga yopishish"><span>Magnit</span><input type="checkbox" id="snap" checked></label>
+      <div class="zoom"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="range" id="zoom" min="0" max="100" value="40"><button class="btn sm ghost" id="bFit">Moslash</button></div>
+    </div>
+    <div class="tl-body">
+      <div class="tl-labels" id="labels"></div>
+      <div class="tl-scroll" id="tlScroll"><div class="tl-canvas" id="canvas"></div></div>
+    </div>
+  </section>
+<nav class="mbar" id="mbar">
+  <button class="addv" data-addvideo><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Video</button>
+  <button data-sheet="mediaPanel"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Media</button>
+  <button data-sheet="rightPanel" data-tab="insp"><svg class="i" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Tahrir</button>
+  <button data-sheet="rightPanel" data-tab="export"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M5 21h14"/></svg>Eksport</button>
+</nav>
+</div>
+<div class="toasts" id="toasts"></div>
+<div class="dropall" id="dropall"><div>Fayllarni shu yerga tashlang<small>videolar ketma-ket ulanadi · rasmlar media'ga qo'shiladi</small></div></div>
+
+<script>
+"use strict";
+// ================================================================ boot & api
+// EMB: opened inside the Kadrix app (Montaj tab iframe): the app's tab bar and Telegram login are the parent's
+const EMB = window.parent !== window;
+const tg = (() => { try { if (EMB && parent.Telegram?.WebApp?.initData) return parent.Telegram.WebApp; } catch {} return window.Telegram?.WebApp; })();
+if (EMB) document.documentElement.classList.add("emb");
+else try { tg?.ready?.(); tg?.expand?.(); if (tg?.initData) { tg.BackButton.show(); tg.BackButton.onClick(() => { location.href = "/app"; }); } } catch {}
+const qs = new URLSearchParams(location.search);
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+if (qs.get("key")) store.set("panel_key", qs.get("key"));
+if (qs.get("kxt")) store.set("login_token", qs.get("kxt")); // Wi-Fi / localhost fast link
+if (qs.get("key") || qs.get("kxt")) history.replaceState(null, "", location.pathname + (qs.get("p") ? "?p=" + qs.get("p") : ""));
+const KEY = store.get("panel_key") || "";
+const LT = store.get("login_token") || "";
+const HDR = () => ({ "X-Panel-Key": KEY, "X-Telegram-Init-Data": tg?.initData || "", "X-Login-Token": LT });
+const DIRECT = location.protocol === "http:"; // served straight from the notebook: no tunnel in the way
+async function api(path, { method = "GET", body } = {}) {
+  const r = await fetch(path, { method, headers: { ...HDR(), ...(body ? { "Content-Type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  if (!r.ok) { let d = r.status; try { d = (await r.json()).detail || d; } catch {} throw new Error(typeof d === "string" ? d : JSON.stringify(d)); }
+  return r.json();
+}
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const r3 = (x) => Math.round(x * 1000) / 1000;
+const uid = (p) => p + Math.random().toString(36).slice(2, 10);
+const fmt = (t, cs = true) => { t = Math.max(0, t || 0); const m = Math.floor(t / 60), s = t - m * 60; return String(m).padStart(2, "0") + ":" + (cs ? s.toFixed(2).padStart(5, "0") : String(Math.floor(s + 1e-6)).padStart(2, "0")); };
+const fsize = (b) => b > 1e9 ? (b / 1e9).toFixed(2) + " GB" : (b / 1e6).toFixed(1) + " MB";
+const natural = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
+function toast(msg, kind = "") { const t = document.createElement("div"); t.className = "toast " + kind; t.textContent = msg; $("#toasts").append(t); setTimeout(() => { t.style.transition = "opacity .3s"; t.style.opacity = 0; setTimeout(() => t.remove(), 300); }, kind === "bad" ? 6000 : 3200); }
+
+// ================================================================ state
+let P = null, TL = null, A = {}, CAPS = {}, LAY = [], TOTAL = 0;
+let SEL = null;            // {kind: "clip"|"ov"|"au", id}
+let PPS = 40;              // pixels per second
+let RTAB = "export";
+let FILTER = "all";
+const UNDO = [], REDO = [];
+
+const ICON = {
+  play: '<path d="M8 5v14l11-7Z"/>', pause: '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>',
+};
+const TRANS_LABEL = { none: "Kesim", fade: "Fade", dissolve: "Erish", fadeblack: "Qora orqali", fadewhite: "Oq chaqnash", wipeleft: "Surish ←", wiperight: "Surish →",
+  slideleft: "Siljish ←", slideright: "Siljish →", slideup: "Siljish ↑", smoothleft: "Silliq ←", circleopen: "Doira", zoomin: "Zoom", pixelize: "Piksel", radial: "Radial" };
+const ANIM_IN = { none: "Yo'q", fade: "Paydo bo'lish", left: "Chapdan", right: "O'ngdan", up: "Tepadan", down: "Pastdan" };
+const ANIM_OUT = { none: "Yo'q", fade: "So'nish", left: "Chapga", right: "O'ngga", up: "Tepaga", down: "Pastga" };
+
+// ================================================================ model helpers (mirror of studio/timeline.py)
+function clipLen(c) { const a = A[c.asset]; if (!a || a.kind === "image") return c.still || 4; const end = Math.min(c.out > 0 ? c.out : a.dur, a.dur); return Math.max(0.05, (end - c.in) / (c.speed || 1)); }
+function computeLayout() {
+  let t = 0, prev = 0;
+  LAY = TL.clips.map((c, i) => {
+    const n = clipLen(c); let tr = 0;
+    if (i > 0 && c.transition.type !== "none") tr = r3(Math.max(0, Math.min(c.transition.dur, 0.4 * n, 0.4 * prev)));
+    const start = Math.max(0, t - tr); t = start + n; prev = n;
+    return { id: c.id, start, len: n, trans: tr };
+  });
+  const ends = [t, ...TL.overlays.map((o) => o.start + o.dur)];
+  TOTAL = Math.max(0, ...ends);
+}
+function outSize() { const o = TL.output; const [aw, ah] = o.aspect.split(":").map(Number); const s = { "720p": 720, "1080p": 1080, "1440p": 1440, "2160p": 2160 }[o.resolution];
+  let w, h; if (aw >= ah) { h = s; w = s * aw / ah; } else { w = s; h = s * ah / aw; } return [Math.round(w / 2) * 2, Math.round(h / 2) * 2]; }
+function find(kind, id) { const list = kind === "clip" ? TL.clips : kind === "ov" ? TL.overlays : TL.audio; return list.find((x) => x.id === id); }
+function selected() { return SEL ? find(SEL.kind, SEL.id) : null; }
+function snapshot() { UNDO.push(JSON.stringify(TL)); if (UNDO.length > 120) UNDO.shift(); REDO.length = 0; }
+function undo() { if (!UNDO.length) return; REDO.push(JSON.stringify(TL)); TL = JSON.parse(UNDO.pop()); changed(true); }
+function redo() { if (!REDO.length) return; UNDO.push(JSON.stringify(TL)); TL = JSON.parse(REDO.pop()); changed(true); }
+function newClip(asset) { return { id: uid("c"), asset: asset.id, in: 0, out: 0, volume: 1, speed: 1, still: 4, transition: { type: "none", dur: 0.5 } }; }
+function newOverlay(asset, start, lane = 0) {
+  const isVid = asset.kind === "video";
+  return { id: uid("o"), asset: asset.id, start: r3(start), dur: isVid ? Math.min(3, asset.dur || 3) : 0.5, in: 0, lane, full: !isVid, x: isVid ? 0.75 : 0.5, y: isVid ? 0.75 : 0.5,
+    w: isVid ? 0.35 : 0.45, opacity: 1, anim_in: isVid ? "fade" : "none", anim_out: "fade", anim_dur: 0.15, volume: 0 };
+}
+function newAudio(asset, start) { return { id: uid("a"), asset: asset.id, start: r3(start), in: 0, dur: 0, volume: 0.6, fade_in: 0.5, fade_out: 1, duck: true }; }
+
+// ================================================================ save
+let saveTimer = null, saving = false, saveAgain = false;
+function setSaved(txt, on = false) { const s = $("#saved"); s.textContent = txt; s.classList.toggle("on", on); }
+function queueSave() { setSaved("Saqlanmoqda…", true); clearTimeout(saveTimer); saveTimer = setTimeout(doSave, 550); }
+async function doSave() {
+  if (saving) { saveAgain = true; return; }
+  saving = true;
+  try {
+    const v = await api(`/api/studio/projects/${P.id}`, { method: "PATCH", body: { timeline: TL } });
+    mergeAssets(v.assets); setSaved("Saqlandi ✓");
+  } catch (e) { setSaved("Saqlanmadi"); toast("Saqlashda xato: " + e.message, "bad"); }
+  saving = false; if (saveAgain) { saveAgain = false; doSave(); }
+}
+function mergeAssets(as) { for (const [k, a] of Object.entries(as)) A[k] = { ...(A[k] || {}), ...a }; for (const k of Object.keys(A)) if (!as[k]) delete A[k]; }
+function changed(save = true) { computeLayout(); renderTimeline(); buildStage(); renderAssets(); if (SEL && !selected()) SEL = null; if (RTAB === "insp") renderInspector(); syncPreview(true); if (save) queueSave(); }
+
+// ================================================================ projects
+async function openProject(pid) {
+  const v = await api(`/api/studio/projects/${pid}`);
+  P = v; TL = v.timeline; A = {}; mergeAssets(v.assets); UNDO.length = REDO.length = 0; SEL = null;
+  store.set("studio_pid", pid); history.replaceState(null, "", "?p=" + pid);
+  $("#pname").value = v.name; setSaved("Saqlandi ✓");
+  PV.t = 0; computeLayout(); fitZoom(); renderAll();
+  if (v.job && (v.job.state === "running" || v.job.state === "queued")) pollJob();
+}
+async function newProject(name = "") { const v = await api("/api/studio/projects", { method: "POST", body: { name } }); await openProject(v.id); }
+async function projectsModal() {
+  const { projects } = await api("/api/studio/projects");
+  const sc = document.createElement("div"); sc.className = "scrim";
+  sc.innerHTML = `<div class="modal"><h3>Loyihalar <span class="spacer"></span><button class="btn sm ghost" data-x>✕</button></h3><div class="plist">
+    <div class="pcard new" data-new>＋ Yangi loyiha</div>
+    ${projects.map((p) => `<div class="pcard" data-id="${p.id}"><div class="pt" style="${p.thumb_url ? `background-image:url('${p.thumb_url}')` : ""}"></div>
+      <div class="pi"><b>${esc(p.name)}</b>${p.clips} klip · ${p.assets} fayl · ${p.renders} render</div>
+      <button class="btn sm icon del" data-del="${p.id}" title="O'chirish">✕</button></div>`).join("")}</div></div>`;
+  sc.onclick = async (e) => {
+    if (e.target === sc || e.target.closest("[data-x]")) return sc.remove();
+    const del = e.target.closest("[data-del]");
+    if (del) { e.stopPropagation(); if (!confirm("Loyiha va uning barcha fayllari o'chirilsinmi?")) return; await api(`/api/studio/projects/${del.dataset.del}`, { method: "DELETE" }); del.closest(".pcard").remove(); if (P?.id === del.dataset.del) await newProject(); return; }
+    if (e.target.closest("[data-new]")) { sc.remove(); return newProject(); }
+    const c = e.target.closest("[data-id]"); if (c) { sc.remove(); openProject(c.dataset.id); }
+  };
+  document.body.append(sc);
+}
+
+// ================================================================ media bin
+function renderAssets() {
+  const list = Object.values(A).sort((a, b) => natural(a.name, b.name));
+  const used = new Set([...TL.clips, ...TL.overlays, ...TL.audio].map((x) => x.asset));
+  const counts = { all: list.length, video: 0, image: 0, audio: 0 }; list.forEach((a) => counts[a.kind]++);
+  $("#filters").innerHTML = [["all", "Hammasi"], ["video", "Video"], ["image", "Rasm"], ["audio", "Audio"]].map(([k, l]) => `<button class="chip ${FILTER === k ? "on" : ""}" data-f="${k}">${l} ${counts[k] || ""}</button>`).join("");
+  $("#assetCount").textContent = list.length ? list.length + " fayl" : "";
+  const [W, H] = outSize(); const short = Math.min(W, H);
+  const shown = list.filter((a) => FILTER === "all" || a.kind === FILTER);
+  $("#assets").innerHTML = shown.length ? shown.map((a) => {
+    const res = a.w ? Math.min(a.w, a.h) : 0; const low = res && res < short;
+    const vis = a.kind === "audio" ? `<div class="wave">${(a.wave || []).filter((_, i) => i % 4 === 0).map((v) => `<i style="height:${Math.max(6, v * 100)}%"></i>`).join("")}</div>` : `<img src="${a.thumb_url}" alt="" loading="lazy">`;
+    return `<div class="asset" draggable="true" data-a="${a.id}" title="${esc(a.name)}">${vis}
+      ${used.has(a.id) ? '<span class="badge used">✓</span>' : ""}
+      <div class="acts">${a.kind !== "audio" ? `<button data-act="ov" title="Ustiga qo'yish (o'ynash joyida)">＋</button>` : ""}${a.kind === "video" || a.kind === "image" ? `<button data-act="main" title="Asosiy qatorga qo'shish">▸</button>` : ""}${a.kind === "audio" ? `<button data-act="au" title="Audio qatorga">♪</button>` : ""}${a.kind === "image" ? `<button data-act="hd" title="Sifatini oshirish (HD)">HD</button>` : ""}<button data-act="rm" title="O'chirish">✕</button></div>
+      <div class="meta"><span>${esc(a.name)}</span>${res ? `<span class="badge ${low ? "low" : ""}" title="${low ? `${short}p ga sifatli kattalashtiriladi` : ""}">${res}p${low ? "↑" : ""}</span>` : ""}${a.dur ? `<span class="badge">${fmt(a.dur, false)}</span>` : ""}</div></div>`;
+  }).join("") : `<div class="empty" style="grid-column:1/-1">${list.length ? "Bu turda fayl yo'q" : "Hali fayl yo'q"}</div>`;
+}
+$("#filters").onclick = (e) => { const b = e.target.closest("[data-f]"); if (b) { FILTER = b.dataset.f; renderAssets(); } };
+$("#assets").onclick = async (e) => {
+  const b = e.target.closest("[data-act]"); const card = e.target.closest("[data-a]"); if (!card) return;
+  const a = A[card.dataset.a];
+  if (!b) { if (a.kind !== "audio") { /* quick preview: jump to first use */ const c = TL.clips.find((x) => x.asset === a.id); if (c) { select("clip", c.id); seek(LAY[TL.clips.indexOf(c)].start); } } return; }
+  const act = b.dataset.act;
+  if (act === "main") { snapshot(); TL.clips.push(newClip(a)); changed(); toast("Asosiy qatorga qo'shildi"); }
+  if (act === "ov") { addOverlay(a); }
+  if (act === "au") { snapshot(); const it = newAudio(a, 0); TL.audio.push(it); select("au", it.id); changed(); }
+  if (act === "hd") { b.textContent = "…"; try { const r = await api(`/api/studio/projects/${P.id}/assets/${a.id}/enhance`, { method: "POST", body: { scale: 2 } }); A[r.asset.id] = r.asset; renderAssets(); toast(`HD nusxa tayyor (${r.asset.w}×${r.asset.h}, ${r.method === "realesrgan" ? "AI Real-ESRGAN" : "lanczos + sharpen"})`, "ok"); } catch (err) { toast("HD xato: " + err.message, "bad"); } }
+  if (act === "rm") { if (!confirm(`"${a.name}" o'chirilsinmi? Timeline'dagi joylari ham o'chadi.`)) return; const v = await api(`/api/studio/projects/${P.id}/assets/${a.id}`, { method: "DELETE" }); TL = v.timeline; mergeAssets(v.assets); changed(false); }
+};
+$("#assets").addEventListener("dragstart", (e) => { const c = e.target.closest("[data-a]"); if (c) { e.dataTransfer.setData("text/x-asset", c.dataset.a); e.dataTransfer.effectAllowed = "copy"; } });
+
+// ---------------------------------------------------------------- uploads
+const upQueue = []; let upActive = 0; let upBatch = [];
+const UP_PARALLEL = DIRECT ? 6 : 4; // several streams fill a slow line better than one; local disk takes many
+function enqueueFiles(files) {
+  const list = [...files].filter((f) => /^(video|image|audio)\//.test(f.type) || /\.(mkv|mov|mts|m4a|flac|opus|webm)$/i.test(f.name)).sort((a, b) => natural(a.name, b.name));
+  if (!list.length) return toast("Video, rasm yoki audio fayl tanlang", "bad");
+  list.forEach((f, i) => upQueue.push({ f, order: upBatch.length + i }));
+  upBatch.push(...list.map((f) => ({ name: f.name, asset: null })));
+  pumpUploads();
+}
+function pumpUploads() {
+  while (upActive < UP_PARALLEL && upQueue.length) { const job = upQueue.shift(); upActive++; uploadOne(job).finally(() => { upActive--; pumpUploads(); if (!upActive && !upQueue.length) finishBatch(); }); }
+}
+// Chunk size adapts to the real speed: Cloudflare cuts any request the notebook has not answered within
+// ~100 s (HTTP 524), and on a slow home line a big chunk is still trickling from Cloudflare to the
+// notebook long after the phone shows 100 %. Target ~20 s per request.
+const MB = 1024 * 1024, CHUNK_MIN = 1 * MB, CHUNK_MAX = 48 * MB, CHUNK_TARGET_S = 20;
+let upSpeed = 0; // bytes/s the server really receives (shared by parallel uploads)
+const nextChunk = () => upSpeed ? Math.max(CHUNK_MIN, Math.min(CHUNK_MAX, Math.round(upSpeed * CHUNK_TARGET_S / Math.max(1, upActive) / MB) * MB)) : 4 * MB;
+const human = (b) => b >= MB ? (b / MB).toFixed(1) + " MB" : Math.round(b / 1024) + " KB";
+const eta = (s) => s >= 90 ? Math.round(s / 60) + " daq" : Math.max(1, Math.round(s)) + " s";
+function sendPart(url, blob, onProg) {
+  return new Promise((res, rej) => {
+    const xhr = new XMLHttpRequest(); xhr.open("PUT", url);
+    Object.entries(HDR()).forEach(([k, v]) => xhr.setRequestHeader(k, v));
+    xhr.upload.onprogress = (e) => e.lengthComputable && onProg(e.loaded);
+    xhr.onload = () => { if (xhr.status < 300) res(JSON.parse(xhr.responseText)); else { let d = xhr.status; try { d = JSON.parse(xhr.responseText).detail; } catch {} const er = new Error(d); er.status = xhr.status; rej(er); } };
+    xhr.onerror = () => { const er = new Error("tarmoq xatosi"); er.status = 0; rej(er); };
+    xhr.send(blob);
+  });
+}
+async function findUploaded(id) {
+  for (let k = 0; k < 20; k++) {
+    try {
+      const v = await api(`/api/studio/projects/${P.id}`);
+      const a = Object.values(v.assets || {}).find((x) => x.upload === id);
+      if (a) return a;
+    } catch {}
+    await new Promise((ok) => setTimeout(ok, 3000));
+  }
+  return null;
+}
+async function uploadOne({ f, order }) {
+  const row = document.createElement("div"); row.className = "up"; row.innerHTML = `<span>${esc(f.name)}</span> · <b class="num">0%</b><i style="width:0"></i>`; $("#uploads").append(row);
+  const id = (uid("u").replace(/[^a-z0-9]/gi, "") + Date.now().toString(36)).slice(0, 40);
+  const transient = (e) => !e.status || e.status === 502 || e.status === 503 || e.status === 504 || e.status >= 520;
+  const label = (t) => { row.querySelector("b").textContent = t; };
+  const bar = (done) => { row.querySelector("i").style.width = Math.round(done / (f.size || 1) * 100) + "%"; };
+  try {
+    let r, off = 0, part = 0;
+    while (true) {
+      const size = Math.min(nextChunk(), f.size - off), last = off + size >= f.size;
+      const url = `/api/studio/projects/${P.id}/assets?name=${encodeURIComponent(f.name)}&upload=${id}&part=${part}&last=${last ? 1 : 0}&at=${off}`;
+      for (let tries = 0; ; tries++) {
+        const t0 = performance.now();
+        try {
+          // progress shown = bytes the notebook confirmed, not what the phone handed to Cloudflare
+          r = await sendPart(url, f.slice(off, off + size), (x) => { if (x >= size) label(last && f.type.startsWith("video") ? "tahlil…" : Math.round(off / (f.size || 1) * 100) + "% · serverga yetmoqda…"); });
+          const s = (performance.now() - t0) / 1000, sp = size / Math.max(s, 0.2) * Math.max(1, upActive);
+          upSpeed = upSpeed ? upSpeed * 0.5 + sp * 0.5 : sp;
+          slowHint();
+          break;
+        } catch (e) {
+          if (!transient(e)) throw e;
+          upSpeed = upSpeed ? upSpeed / 3 : 300 * 1024; // smaller chunks after a timeout
+          if (last) { label("tekshirilmoqda…"); const got = await findUploaded(id); if (got) { r = { asset: got }; break; } }
+          if (tries >= 4) throw e;
+          label("qayta urinish…"); await new Promise((ok) => setTimeout(ok, 1500 * (tries + 1)));
+        }
+      }
+      off += size; part++; bar(off);
+      if (last) break;
+      const rate = upSpeed / Math.max(1, upActive);
+      label(`${Math.round(off / f.size * 100)}% · ${human(rate)}/s · ~${eta((f.size - off) / Math.max(rate, 1))}`);
+    }
+    A[r.asset.id] = r.asset; upBatch[order].asset = r.asset; row.remove(); renderAssets();
+  } catch (e) { label("xato: " + e.message); row.style.color = "var(--bad)"; setTimeout(() => row.remove(), 8000); }
+}
+function finishBatch() {
+  const got = upBatch.map((x) => x.asset).filter(Boolean); upBatch = [];
+  if (!got.length) return;
+  const vids = got.filter((a) => a.kind === "video");
+  if ($("#autoAppend").checked && vids.length) {
+    snapshot(); vids.forEach((a) => TL.clips.push(newClip(a)));
+    if (TL.clips.length === vids.length) { // first batch: pick output shape from the clips
+      const vert = vids.filter((a) => a.h > a.w).length; TL.output.aspect = vert * 2 > vids.length ? "9:16" : "16:9";
+    }
+    changed(); fitZoom(); renderTimeline();
+    toast(`${vids.length} ta video ulandi — jami ${fmt(TOTAL, false)}`, "ok");
+  } else toast(`${got.length} ta fayl qo'shildi`, "ok");
+}
+// ---------------------------------------------------------------- fast upload (no tunnel)
+// Through the internet the file leaves the home line at its upload speed (often ~0.2 MB/s) and comes back
+// to the notebook. Two ways around it: the Wi-Fi/localhost address of the same Studio, or taking the files
+// straight from the notebook's disk.
+let FAST = null, slowShown = false;
+async function loadFast() {
+  try { FAST = await api(`/api/studio/fastlink?pid=${P?.id || ""}`); } catch { FAST = null; }
+  $("#bLocal").hidden = !FAST?.local_files;
+  if (DIRECT) { $("#bFast").textContent = "⚡ To'g'ridan ulangan"; $("#bFast").disabled = true; }
+}
+function slowHint() {
+  if (DIRECT || slowShown || !upSpeed || upSpeed > 1.5 * MB) return;
+  const left = upQueue.reduce((n, j) => n + j.f.size, 0);
+  if (left < 30 * MB) return;
+  slowShown = true;
+  const n = $("#fastNote"); n.hidden = false;
+  n.innerHTML = `Internet orqali yuklash sekin: <b>${human(upSpeed)}/s</b>, navbatda yana <b>${human(left)}</b> (~${eta(left / upSpeed)}). ` +
+    `Tezroq: <b>📶 Wi-Fi orqali tez</b> (telefon shu Wi-Fi'da bo'lsa)${FAST?.local_files ? " yoki <b>💻 Noutbukdan olish</b> (fayllar noutbukda bo'lsa — bir zumda)" : ""}.`;
+}
+function openOut(url) { if (tg?.openLink) tg.openLink(url); else window.open(url, "_blank"); }
+$("#bFast").onclick = async () => {
+  if (!FAST) await loadFast();
+  if (!FAST) return toast("Havola olinmadi", "bad");
+  const withP = (u) => u && P ? (/[?&]p=/.test(u) ? u.replace(/([?&]p=)[^&]*/, "$1" + P.id) : u + "&p=" + P.id) : u;
+  const lan = withP(FAST.lan), loc = withP(FAST.local);
+  const sc = document.createElement("div"); sc.className = "scrim";
+  sc.innerHTML = `<div class="modal" style="max-width:520px"><h3>📶 Tez yuklash <span class="spacer"></span><button class="btn sm ghost" data-x>✕</button></h3>
+    <p style="color:var(--muted);margin-top:0;line-height:1.55">Internet orqali har bir fayl uyingizdagi internetning <b>yuklash</b> tezligida ketadi — 20–30 video soatlab cho'ziladi. Quyidagi havolalar shu Studio'ni <b>internetsiz, to'g'ridan noutbukdan</b> ochadi: yuklash Wi-Fi tezligida (10–50 baravar tez). Loyiha o'sha — yuklanganlar shu yerda ham ko'rinadi.</p>
+    ${lan ? `<div class="card" style="padding:12px;border:1px solid var(--line-2);border-radius:12px;margin-bottom:10px"><b>📱 Telefon (noutbuk bilan bir Wi-Fi'da)</b><div style="font-size:12px;color:var(--muted);margin:4px 0 8px;word-break:break-all">${esc(lan.split("?")[0])}</div><div style="display:flex;gap:8px"><button class="btn accent" data-lan>Brauzerda ochish</button><button class="btn ghost" data-copy>Havolani nusxalash</button></div></div>` : `<p class="fastnote">Noutbuk hozir Wi-Fi'ga ulanmagan — telefon uchun havola yo'q.</p>`}
+    <div class="card" style="padding:12px;border:1px solid var(--line-2);border-radius:12px"><b>💻 Shu noutbukning o'zida</b><div style="font-size:12px;color:var(--muted);margin:4px 0 8px">Fayllar noutbukda bo'lsa — eng tez yo'l: ${FAST.local_files ? "«💻 Noutbukdan olish» (yuklamasdan bir zumda) yoki " : ""}shu havola.</div><button class="btn ghost" data-loc>Noutbukda ochish</button></div>
+    <p style="font-size:12px;color:var(--muted);margin:10px 0 0">Havola 12 soat amal qiladi, faqat sizni kiritadi. Brauzer «xavfsiz emas» desa — bu uy tarmog'i ichidagi oddiy http, normal holat.</p></div>`;
+  sc.onclick = async (e) => {
+    if (e.target === sc || e.target.closest("[data-x]")) sc.remove();
+    if (e.target.closest("[data-lan]")) openOut(lan);
+    if (e.target.closest("[data-loc]")) openOut(loc);
+    if (e.target.closest("[data-copy]")) { try { await navigator.clipboard.writeText(lan); toast("Nusxalandi", "ok"); } catch { prompt("Havola:", lan); } }
+  };
+  document.body.append(sc);
+};
+$("#bLocal").onclick = () => localPicker("");
+async function localPicker(dir) {
+  let L; try { L = await api(`/api/studio/local-files?dir=${encodeURIComponent(dir)}`); } catch (e) { return toast("Papka ochilmadi: " + e.message, "bad"); }
+  $$(".scrim[data-lf]").forEach((x) => x.remove());
+  const pick = new Set();
+  const sc = document.createElement("div"); sc.className = "scrim"; sc.dataset.lf = "1";
+  const day = (t) => new Date(t * 1000).toLocaleString("uz", { timeZone: "Asia/Tashkent", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  const kindIc = { video: "🎬", image: "🖼", audio: "♪" };
+  sc.innerHTML = `<div class="modal" style="max-width:640px"><h3>💻 Noutbukdan olish <span class="spacer"></span><button class="btn sm ghost" data-x>✕</button></h3>
+    <div class="lf-chips">${L.roots.map((r) => `<button class="btn sm ${r.path === L.dir ? "accent" : "ghost"}" data-dir="${esc(r.path)}">${esc(r.name)}</button>`).join("")}</div>
+    <div style="font-size:12px;color:var(--muted);margin-top:8px;word-break:break-all">${L.up ? `<button class="btn sm ghost" data-dir="${esc(L.up)}">↑ Yuqoriga</button> ` : ""}${esc(L.dir)}</div>
+    <div class="lf-list">${L.dirs.map((d) => `<div class="lf-row" data-dir="${esc(d.path)}">📁 <span class="n">${esc(d.name)}</span></div>`).join("")}
+      ${L.files.map((f, i) => `<label class="lf-row"><input type="checkbox" data-i="${i}"> ${kindIc[f.kind] || ""} <span class="n">${esc(f.name)}</span><small>${human(f.size)} · ${day(f.mtime)}</small></label>`).join("") || (L.dirs.length ? "" : `<div style="color:var(--muted);padding:12px">Bu papkada video/rasm/audio yo'q</div>`)}</div>
+    <div style="display:flex;gap:8px;margin-top:14px;align-items:center">${L.files.some((f) => f.kind === "video") ? `<button class="btn ghost" data-allv>Hamma videolar</button>` : ""}<span style="flex:1"></span><button class="btn accent" data-go disabled>Qo'shish</button></div></div>`;
+  const go = sc.querySelector("[data-go]");
+  const sync = () => { go.disabled = !pick.size; go.textContent = pick.size ? `Qo'shish (${pick.size})` : "Qo'shish"; };
+  sc.addEventListener("change", (e) => { const i = e.target.dataset?.i; if (i == null) return; e.target.checked ? pick.add(+i) : pick.delete(+i); sync(); });
+  sc.onclick = async (e) => {
+    if (e.target === sc || e.target.closest("[data-x]")) return sc.remove();
+    const d = e.target.closest("[data-dir]"); if (d) return localPicker(d.dataset.dir);
+    if (e.target.closest("[data-allv]")) { L.files.forEach((f, i) => { if (f.kind === "video") pick.add(i); }); sc.querySelectorAll("[data-i]").forEach((c) => { c.checked = pick.has(+c.dataset.i); }); return sync(); }
+    if (e.target.closest("[data-go]")) {
+      const files = [...pick].map((i) => L.files[i]).sort((a, b) => natural(a.name, b.name));
+      go.disabled = true; go.textContent = `Qo'shilmoqda… (${files.length})`;
+      try {
+        const r = await api(`/api/studio/projects/${P.id}/import-local`, { method: "POST", body: { paths: files.map((f) => f.path) } });
+        r.assets.forEach((a) => { A[a.id] = a; upBatch.push({ name: a.name, asset: a }); });
+        renderAssets(); sc.remove(); finishBatch();
+        if (r.errors.length) toast(`${r.errors.length} ta fayl qo'shilmadi: ${r.errors[0].error}`, "bad");
+      } catch (err) { toast("Qo'shish xato: " + err.message, "bad"); sync(); }
+    }
+  };
+  document.body.append(sc);
+}
+$("#drop").onclick = () => $("#file").click();
+// "+" buttons everywhere (phones cannot drag files): videos go to the end of the main track
+function pickFiles(accept) { const inp = $("#file"); inp.accept = accept; inp.click(); }
+document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-addvideo]")) { e.preventDefault(); closeSheets(); pickFiles("video/*,image/*,.mkv,.mov"); }
+  else if (e.target.closest("[data-addaudio]")) { e.preventDefault(); pickFiles("audio/*,video/*"); }
+  const sh = e.target.closest("[data-sheet]"); if (sh) openSheet(sh.dataset.sheet, sh.dataset.tab);
+  if (e.target.closest("[data-close]") || e.target.classList.contains("sheet-scrim")) closeSheets();
+});
+$("#hint").addEventListener("click", (e) => { if (!e.target.closest("[data-addvideo]")) pickFiles("video/*,image/*,.mkv,.mov"); });
+const isPhone = () => matchMedia("(max-width: 860px)").matches;
+function openSheet(id, tab) {
+  closeSheets(); if (tab) { RTAB = tab; renderRight(); }
+  $("#" + id).classList.add("show"); const sc = document.createElement("div"); sc.className = "sheet-scrim"; document.body.append(sc);
+}
+function closeSheets() { $$(".panel.show").forEach((p) => p.classList.remove("show")); $$(".sheet-scrim").forEach((x) => x.remove()); }
+$("#file").onchange = (e) => { enqueueFiles(e.target.files); e.target.value = ""; e.target.accept = "video/*,image/*,audio/*,.mkv,.mov"; };
+let dragDepth = 0;
+window.addEventListener("dragenter", (e) => { if (e.dataTransfer?.types?.includes("Files")) { dragDepth++; $("#dropall").classList.add("on"); } });
+window.addEventListener("dragleave", () => { if (--dragDepth <= 0) { dragDepth = 0; $("#dropall").classList.remove("on"); } });
+window.addEventListener("dragover", (e) => e.preventDefault());
+window.addEventListener("drop", (e) => { e.preventDefault(); dragDepth = 0; $("#dropall").classList.remove("on"); if (e.dataTransfer.files?.length) enqueueFiles(e.dataTransfer.files); });
+
+// ================================================================ preview player
+const vA = $("#vA"), vB = $("#vB"), imgMain = document.createElement("img");
+imgMain.className = "main"; imgMain.alt = ""; imgMain.style.display = "none"; vB.after(imgMain);
+const PV = { t: 0, playing: false, act: vA, idle: vB, clip: -1, last: 0, muted: false };
+function stageFit() {
+  if (!TL) return;
+  const [W, H] = outSize(); const box = $("#stagewrap"); const bw = box.clientWidth - 32, bh = box.clientHeight - 32;
+  const k = Math.max(0.05, Math.min(bw / W, bh / H)); const st = $("#stage"); st.style.width = Math.round(W * k) + "px"; st.style.height = Math.round(H * k) + "px";
+  layoutOverlays();
+}
+new ResizeObserver(stageFit).observe($("#stagewrap"));
+function clipAt(t) { let idx = -1; for (let i = 0; i < LAY.length; i++) { if (LAY[i].start <= t + 1e-6) idx = i; else break; } if (idx >= 0 && t > LAY[idx].start + LAY[idx].len + 1e-3) return -1; return idx; }
+function loadInto(v, a) { if (v.dataset.asset !== a.id) { v.dataset.asset = a.id; v.src = a.url; } }
+function syncPreview(force = false) {
+  $("#hint").style.display = TL.clips.length ? "none" : "";
+  const i = clipAt(PV.t);
+  if (i < 0) { vA.style.visibility = vB.style.visibility = "hidden"; imgMain.style.display = "none"; vA.pause(); vB.pause(); PV.clip = -1; drawOverlays(); return; }
+  const c = TL.clips[i], a = A[c.asset], L = LAY[i];
+  if (!a) return;
+  if (a.kind === "image") {
+    imgMain.src !== a.url && (imgMain.src = a.url); imgMain.style.display = ""; vA.style.visibility = vB.style.visibility = "hidden"; vA.pause(); vB.pause();
+  } else {
+    imgMain.style.display = "none";
+    if (PV.clip !== i || force) {
+      if (PV.idle.dataset.asset === a.id && PV.act.dataset.asset !== a.id) { const t = PV.act; PV.act = PV.idle; PV.idle = t; }
+      loadInto(PV.act, a);
+    }
+    const v = PV.act;
+    const target = c.in + (PV.t - L.start) * c.speed;
+    if (force || PV.clip !== i || Math.abs(v.currentTime - target) > 0.3) { try { v.currentTime = target; } catch {} }
+    v.playbackRate = c.speed; v.muted = PV.muted || c.volume === 0; v.volume = clamp(c.volume, 0, 1);
+    v.style.visibility = "visible"; PV.idle.style.visibility = "hidden"; PV.idle.pause();
+    if (PV.playing && v.paused) v.play().catch(() => {}); if (!PV.playing && !v.paused) v.pause();
+    const n = TL.clips[i + 1]; const na = n && A[n.asset];       // preload the next clip in the hidden element
+    if (na && na.kind === "video" && na.id !== a.id && PV.idle.dataset.asset !== na.id) { loadInto(PV.idle, na); try { PV.idle.currentTime = n.in; } catch {} }
+  }
+  PV.clip = i; drawOverlays();
+}
+function tick(now) {
+  if (PV.playing) {
+    const dt = Math.min(0.1, (now - PV.last) / 1000); PV.last = now;
+    const i = PV.clip, c = TL.clips[i], a = c && A[c.asset];
+    if (a && a.kind === "video" && !PV.act.paused && PV.act.readyState >= 2) PV.t = LAY[i].start + (PV.act.currentTime - c.in) / c.speed; else PV.t += dt;
+    if (i >= 0 && PV.t >= LAY[i].start + LAY[i].len) PV.t = Math.max(PV.t, LAY[i].start + LAY[i].len);
+    if (PV.t >= TOTAL) { PV.t = TOTAL; setPlaying(false); }
+    if (clipAt(PV.t) !== PV.clip) syncPreview(); else drawOverlays();
+    syncSide(); updatePlayhead(true);
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+function setPlaying(on) {
+  if (on && PV.t >= TOTAL - 0.02) PV.t = 0;
+  PV.playing = on && TOTAL > 0; PV.last = performance.now();
+  $("#playIco").innerHTML = PV.playing ? ICON.pause : ICON.play;
+  syncPreview(true); syncSide();
+}
+function seek(t) { PV.t = clamp(t, 0, Math.max(TOTAL, 0)); syncPreview(true); syncSide(); updatePlayhead(); }
+
+// overlays & side media on the stage
+let OVEL = {}, SIDE = {};
+function buildStage() {
+  const box = $("#ovls"); box.innerHTML = ""; OVEL = {};
+  for (const o of [...TL.overlays].sort((x, y) => x.lane - y.lane)) {
+    const a = A[o.asset]; if (!a) continue;
+    const el = document.createElement("div"); el.className = "ovl" + (o.full ? " full" : ""); el.dataset.id = o.id;
+    el.innerHTML = a.kind === "video" ? `<video src="${a.url}" muted playsinline preload="auto"></video><i class="grip"></i>` : `<img src="${a.url}" alt=""><i class="grip"></i>`;
+    box.append(el); OVEL[o.id] = el;
+  }
+  for (const s of Object.values(SIDE)) { s.pause(); s.remove(); } SIDE = {};
+  for (const it of TL.audio) { const a = A[it.asset]; if (!a) continue; const au = new Audio(a.url); au.preload = "auto"; SIDE[it.id] = au; }
+  layoutOverlays(); drawOverlays();
+}
+function layoutOverlays() {
+  const st = $("#stage"); const W = st.clientWidth, H = st.clientHeight;
+  for (const o of TL.overlays) {
+    const el = OVEL[o.id]; if (!el) continue; const a = A[o.asset];
+    el.classList.toggle("full", !!o.full); el.classList.toggle("sel", SEL?.kind === "ov" && SEL.id === o.id);
+    const st2 = el.style;
+    if (o.full) { st2.left = st2.top = "0"; st2.width = st2.height = "100%"; continue; }
+    const w = o.w * W, h = w * (a.h || 9) / (a.w || 16);
+    st2.left = o.x * W - w / 2 + "px"; st2.top = o.y * H - h / 2 + "px"; st2.width = w + "px"; st2.height = h + "px";
+  }
+  drawOverlays();
+}
+function drawOverlays() {
+  const st = $("#stage"); const W = st.clientWidth, H = st.clientHeight; const t = PV.t;
+  for (const o of TL.overlays) {
+    const el = OVEL[o.id]; if (!el) continue;
+    const on = t >= o.start && t < o.start + o.dur;
+    const isSel = SEL?.kind === "ov" && SEL.id === o.id;
+    if (!on) { el.style.display = "none"; const v = el.querySelector("video"); if (v && !v.paused) v.pause(); continue; }
+    el.style.display = "";
+    const d = Math.max(Math.min(o.anim_dur, o.dur / 2), 0.01);
+    const kin = clamp((t - o.start) / d, 0, 1), kout = clamp((o.start + o.dur - t) / d, 0, 1);
+    let alpha = o.opacity; if (o.anim_in !== "none") alpha *= kin; if (o.anim_out !== "none") alpha *= kout;
+    const a = A[o.asset]; const w = o.full ? W : o.w * W, h = o.full ? H : w * (a.h || 9) / (a.w || 16);
+    const X = o.full ? 0 : o.x * W - w / 2, Y = o.full ? 0 : o.y * H - h / 2;
+    const edge = { left: [-(X + w), 0], right: [W - X, 0], up: [0, -(Y + h)], down: [0, H - Y] };
+    const pin = Math.pow(1 - kin, 3), pout = Math.pow(1 - kout, 3);
+    const [xi, yi] = o.full ? [0, 0] : edge[o.anim_in] || [0, 0], [xo, yo] = o.full ? [0, 0] : edge[o.anim_out] || [0, 0];
+    el.style.opacity = alpha; el.style.transform = `translate(${xi * pin + xo * pout}px, ${yi * pin + yo * pout}px)`;
+    const v = el.querySelector("video");
+    if (v) { const target = o.in + (t - o.start); if (Math.abs(v.currentTime - target) > 0.3) try { v.currentTime = target; } catch {} v.muted = PV.muted || !o.volume; v.volume = clamp(o.volume, 0, 1);
+      if (PV.playing && v.paused) v.play().catch(() => {}); if (!PV.playing && !v.paused) v.pause(); }
+  }
+}
+function syncSide() {
+  for (const it of TL.audio) {
+    const au = SIDE[it.id]; if (!au) continue; const a = A[it.asset];
+    const span = it.dur || Math.max(0.1, (a.dur || TOTAL) - it.in); const local = PV.t - it.start;
+    if (PV.playing && local >= 0 && local < span) { const target = it.in + local; if (Math.abs(au.currentTime - target) > 0.35) try { au.currentTime = target; } catch {} au.volume = clamp(it.volume, 0, 1); au.muted = PV.muted; if (au.paused) au.play().catch(() => {}); }
+    else if (!au.paused) au.pause();
+  }
+}
+// drag / resize overlays directly on the stage
+$("#ovls").addEventListener("pointerdown", (e) => {
+  const el = e.target.closest(".ovl"); if (!el) return; const o = find("ov", el.dataset.id); if (!o) return;
+  select("ov", o.id); if (o.full) return;
+  e.preventDefault(); snapshot();
+  const st = $("#stage").getBoundingClientRect(); const grip = e.target.classList.contains("grip");
+  const x0 = e.clientX, y0 = e.clientY, ox = o.x, oy = o.y, ow = o.w;
+  const mv = (ev) => {
+    if (grip) { o.w = clamp(ow + (ev.clientX - x0) / st.width * 2, 0.03, 2); }
+    else { o.x = clamp(ox + (ev.clientX - x0) / st.width, -0.5, 1.5); o.y = clamp(oy + (ev.clientY - y0) / st.height, -0.5, 1.5);
+      if (Math.abs(o.x - 0.5) < 0.012) o.x = 0.5; if (Math.abs(o.y - 0.5) < 0.012) o.y = 0.5; }
+    o.x = r3(o.x); o.y = r3(o.y); o.w = r3(o.w); layoutOverlays(); drawOverlays(); if (RTAB === "insp") syncInspectorValues();
+  };
+  const up = () => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); queueSave(); };
+  addEventListener("pointermove", mv); addEventListener("pointerup", up);
+});
+
+// ================================================================ timeline
+const canvas = $("#canvas"), scroller = $("#tlScroll");
+function lanesOv() { return Math.max(1, ...TL.overlays.map((o) => o.lane + 2)); }
+function laneTop(kind, lane = 0) { const n = lanesOv(); const lh = 44; if (kind === "ov") return 26 + (n - 1 - lane) * lh; if (kind === "clip") return 26 + n * lh; return 26 + n * lh + 66; }
+function renderTimeline() {
+  const n = lanesOv(); const width = Math.max(scroller.clientWidth, (TOTAL + 8) * PPS);
+  canvas.style.width = width + "px";
+  // ruler ticks
+  const steps = [0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300]; const step = steps.find((s) => s * PPS >= 70) || 600; const minor = step / 5;
+  let rul = ""; for (let k = 0; k * minor * PPS < width; k++) { const t = k * minor, big = k % 5 === 0; rul += `<i class="${big ? "big" : ""}" style="left:${t * PPS}px"></i>${big ? `<span style="left:${t * PPS}px">${fmt(t, step < 1)}</span>` : ""}`; }
+  let html = `<div class="ruler" id="ruler">${rul}</div>`;
+  for (let l = n - 1; l >= 0; l--) {
+    html += `<div class="lane ov" data-lane="${l}">`;
+    for (const o of TL.overlays.filter((x) => x.lane === l)) {
+      const a = A[o.asset]; const sel = SEL?.kind === "ov" && SEL.id === o.id;
+      html += `<div class="blk ov ${o.full ? "full" : ""} ${sel ? "sel" : ""}" data-k="ov" data-id="${o.id}" style="left:${o.start * PPS}px;width:${Math.max(6, o.dur * PPS)}px">
+        <span class="th" style="background-image:url('${a?.thumb_url || ""}')"></span><span class="lab">${o.dur.toFixed(2)}s · ${esc(a?.name || "?")}</span><i class="h l"></i><i class="h r"></i></div>`;
+    }
+    html += `</div>`;
+  }
+  html += `<div class="lane main" data-main>`;
+  TL.clips.forEach((c, i) => {
+    const a = A[c.asset], L = LAY[i]; const sel = SEL?.kind === "clip" && SEL.id === c.id;
+    const bg = a?.kind === "image" ? a.thumb_url : a?.strip_url;
+    html += `<div class="blk clip ${sel ? "sel" : ""}" data-k="clip" data-id="${c.id}" style="left:${L.start * PPS}px;width:${Math.max(6, L.len * PPS)}px;background-image:url('${bg || ""}')">
+      <span class="lab">${i + 1}. ${esc(a?.name || "?")} · ${L.len.toFixed(1)}s${c.speed !== 1 ? ` · ${c.speed}×` : ""}</span><i class="h l"></i><i class="h r"></i></div>`;
+    if (i > 0) html += `<button class="trn ${c.transition.type !== "none" ? "on" : ""}" data-tr="${c.id}" style="left:${(L.start + L.trans / 2) * PPS}px" title="O'tish: ${TRANS_LABEL[c.transition.type]}">${c.transition.type !== "none" ? "⧓" : "|"}</button>`;
+  });
+  html += `<button class="addclip" data-addvideo style="left:${(LAY.length ? LAY[LAY.length - 1].start + LAY[LAY.length - 1].len : 0) * PPS + 8}px" title="Video qo'shish (oxiriga ulanadi)"><b>＋</b>${TL.clips.length ? "" : "Video qo'shish"}</button>`;
+  html += `</div><div class="lane au" data-au>`;
+  for (const it of TL.audio) {
+    const a = A[it.asset]; const span = it.dur || Math.max(0.1, Math.min((a?.dur || TOTAL) - it.in, Math.max(TOTAL - it.start, 0.1)));
+    const sel = SEL?.kind === "au" && SEL.id === it.id; const wv = (a?.wave || []);
+    const bars = Math.max(4, Math.min(160, Math.floor(span * PPS / 4)));
+    html += `<div class="blk au ${sel ? "sel" : ""}" data-k="au" data-id="${it.id}" style="left:${it.start * PPS}px;width:${Math.max(6, span * PPS)}px"><span class="wv">${Array.from({ length: bars }, (_, k) => `<i style="height:${Math.max(8, (wv[Math.floor(k / bars * wv.length)] || 0.3) * 100)}%"></i>`).join("")}</span><span class="lab">♪ ${esc(a?.name || "?")}</span><i class="h l"></i><i class="h r"></i></div>`;
+  }
+  html += `</div><div class="playhead" id="ph"></div><div class="snapline" id="snapline"></div>`;
+  html += `<button class="addhere" id="addHere" title="Shu joyga ustiga qo'yish">＋</button>`;
+  canvas.innerHTML = html;
+  $("#labels").innerHTML = Array.from({ length: n }, (_, k) => n - 1 - k).map((l) => `<div class="lab-ov">V${l + 2}${l === n - 1 ? `<button data-addlane title="Ustiga qo'yish">＋</button>` : ""}</div>`).join("") + `<div class="lab-main">V1<button data-addvideo title="Video qo'shish">＋</button></div><div class="lab-au">A1<button data-addaudio title="Musiqa qo'shish">＋</button></div>`;
+  updatePlayhead();
+}
+function updatePlayhead(follow = false) {
+  const x = PV.t * PPS; const ph = $("#ph"); if (ph) ph.style.left = x + "px";
+  const add = $("#addHere"); if (add) { add.style.left = x + "px"; add.style.top = laneTop("ov", lanesOv() - 1) + 22 + "px"; }
+  $("#tc").innerHTML = `<b>${fmt(PV.t)}</b> / ${fmt(TOTAL)}`;
+  if (follow) { const vw = scroller.clientWidth; if (x > scroller.scrollLeft + vw - 60 || x < scroller.scrollLeft) scroller.scrollLeft = Math.max(0, x - 80); }
+}
+function fitZoom() { const w = Math.max(300, scroller.clientWidth - 40); PPS = clamp(w / Math.max(TOTAL, 5), 2, 400); $("#zoom").value = zoomToSlider(PPS); }
+const sliderToZoom = (v) => 2 * Math.pow(200, v / 100); const zoomToSlider = (z) => Math.round(Math.log(z / 2) / Math.log(200) * 100);
+$("#zoom").oninput = (e) => { const c = (scroller.scrollLeft + scroller.clientWidth / 2) / PPS; PPS = sliderToZoom(+e.target.value); renderTimeline(); scroller.scrollLeft = c * PPS - scroller.clientWidth / 2; };
+$("#bFit").onclick = () => { fitZoom(); renderTimeline(); scroller.scrollLeft = 0; };
+scroller.addEventListener("wheel", (e) => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); const r = scroller.getBoundingClientRect(); const t = (e.clientX - r.left + scroller.scrollLeft) / PPS;
+  PPS = clamp(PPS * (e.deltaY < 0 ? 1.15 : 1 / 1.15), 2, 400); $("#zoom").value = zoomToSlider(PPS); renderTimeline(); scroller.scrollLeft = t * PPS - (e.clientX - r.left); }, { passive: false });
+
+function snapPoints(exceptId) {
+  const pts = [0, PV.t]; LAY.forEach((L) => pts.push(L.start, L.start + L.len));
+  TL.overlays.forEach((o) => { if (o.id !== exceptId) pts.push(o.start, o.start + o.dur); }); TL.audio.forEach((a) => { if (a.id !== exceptId) pts.push(a.start); });
+  return pts;
+}
+function snapT(t, exceptId, show = true) {
+  if (!$("#snap").checked) return t; const th = 8 / PPS; let best = t, bd = th;
+  for (const p of snapPoints(exceptId)) { const d = Math.abs(p - t); if (d < bd) { bd = d; best = p; } }
+  const sl = $("#snapline"); if (sl) { sl.classList.toggle("on", best !== t && show); sl.style.left = best * PPS + "px"; }
+  return best;
+}
+function timeAtClient(x) { const r = scroller.getBoundingClientRect(); return Math.max(0, (x - r.left + scroller.scrollLeft) / PPS); }
+
+canvas.addEventListener("pointerdown", (e) => {
+  if (e.button !== 0 || e.target.closest("[data-addvideo]")) return;
+  const tr = e.target.closest("[data-tr]"); if (tr) { transitionPop(tr); return; }
+  if (e.target.closest("#addHere")) { addOverlayPop(e.target.closest("#addHere")); return; }
+  if (e.target.closest("#ruler")) { scrub(e); return; }
+  const blk = e.target.closest(".blk");
+  if (!blk) { seek(timeAtClient(e.clientX)); select(null); if (e.pointerType !== "touch") scrub(e); return; }
+  const kind = blk.dataset.k, id = blk.dataset.id, item = find(kind, id); if (!item) return;
+  select(kind, id, false);
+  const handle = e.target.classList.contains("h") ? (e.target.classList.contains("l") ? "l" : "r") : null;
+  dragBlock(e, blk, kind, item, handle);
+});
+function scrub(e) {
+  const wasPlaying = PV.playing; if (wasPlaying) setPlaying(false);
+  seek(timeAtClient(e.clientX));
+  const mv = (ev) => seek(timeAtClient(ev.clientX));
+  const up = () => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); };
+  addEventListener("pointermove", mv); addEventListener("pointerup", up); addEventListener("pointercancel", up);
+}
+function dragBlock(e, blk, kind, item, handle) {
+  e.preventDefault();
+  const x0 = e.clientX, y0 = e.clientY; let moved = false; const orig = JSON.parse(JSON.stringify(item)); const before = JSON.stringify(TL);
+  const idx = kind === "clip" ? TL.clips.indexOf(item) : -1; const L0 = idx >= 0 ? { ...LAY[idx] } : null;
+  const mv = (ev) => {
+    const dx = ev.clientX - x0, dy = ev.clientY - y0; if (!moved && Math.abs(dx) < 3 && Math.abs(dy) < 3) return;
+    moved = true; blk.classList.add("drag"); const dt = dx / PPS;
+    if (kind === "ov" || kind === "au") {
+      const dur = kind === "ov" ? orig.dur : (orig.dur || null);
+      if (!handle) {
+        let s = Math.max(0, orig.start + dt); const s2 = snapT(s, item.id); const e2 = dur ? snapT(s + dur, item.id) : s;
+        s = s2 !== s ? s2 : (dur && e2 !== s + dur ? e2 - dur : s); item.start = r3(Math.max(0, s));
+        if (kind === "ov") { const r = scroller.getBoundingClientRect(); const y = ev.clientY - r.top + scroller.scrollTop; const n = lanesOv(); item.lane = clamp(n - 1 - Math.floor((y - 26) / 44), 0, n); }
+      } else if (handle === "r") {
+        const base = kind === "ov" ? orig.dur : (orig.dur || ((A[item.asset].dur || TOTAL) - orig.in));
+        const end = snapT(orig.start + base + dt, item.id); item.dur = r3(Math.max(0.05, end - item.start));
+        if (kind === "au") { const max = (A[item.asset].dur || 1e9) - item.in; item.dur = Math.min(item.dur, r3(max)); }
+      } else {
+        const end = orig.start + (kind === "ov" ? orig.dur : (orig.dur || ((A[item.asset].dur || TOTAL) - orig.in)));
+        let s = clamp(snapT(orig.start + dt, item.id), 0, end - 0.05); if (kind === "au") s = Math.max(s, orig.start - orig.in);
+        item.start = r3(s); item.dur = r3(end - s); if (kind === "au" || A[item.asset]?.kind === "video") item.in = r3(Math.max(0, orig.in + (s - orig.start)));
+      }
+      blk.style.left = item.start * PPS + "px"; if (kind === "ov" || item.dur) blk.style.width = Math.max(6, item.dur * PPS) + "px";
+      if (kind === "ov") blk.style.transform = `translateY(${(lanesOv() - 1 - item.lane) * 44 - (lanesOv() - 1 - orig.lane) * 44}px)`;
+    } else if (kind === "clip") {
+      const a = A[item.asset];
+      if (!handle) { blk.style.transform = `translateX(${dx}px)`; }
+      else if (handle === "r") {
+        const newLen = Math.max(0.1, snapT(L0.start + L0.len + dt, item.id) - L0.start);
+        if (a.kind === "image") item.still = r3(newLen); else item.out = r3(Math.min(a.dur, item.in + newLen * item.speed));
+        if (a.kind !== "image" && item.out >= a.dur - 0.01) item.out = 0;
+        blk.style.width = Math.max(6, clipLen(item) * PPS) + "px";
+      } else {
+        if (a.kind === "image") { item.still = r3(Math.max(0.1, orig.still - dt)); }
+        else { const maxIn = (orig.out > 0 ? orig.out : a.dur) - 0.1; item.in = r3(clamp(orig.in + dt * item.speed, 0, maxIn)); }
+        blk.style.width = Math.max(6, clipLen(item) * PPS) + "px";
+      }
+    }
+    if (kind === "ov" && OVEL[item.id]) drawOverlays();
+    if (RTAB === "insp") syncInspectorValues();
+  };
+  const up = (ev) => {
+    removeEventListener("pointermove", mv); removeEventListener("pointerup", up); $("#snapline")?.classList.remove("on");
+    if (!moved) { if (kind !== "clip" || !handle) seek(timeAtClient(ev.clientX)); renderTimeline(); return; }
+    if (kind === "clip" && !handle) {    // reorder by drop position
+      const t = timeAtClient(ev.clientX); const from = TL.clips.indexOf(item); let to = 0;
+      LAY.forEach((L, i) => { if (i !== from && t > L.start + L.len / 2) to = i + (i < from ? 1 : 0); });
+      if (to > from) to = Math.min(to, TL.clips.length - 1);
+      TL.clips.splice(from, 1); TL.clips.splice(to, 0, item); if (to === 0) item.transition.type = "none";
+    }
+    UNDO.push(before); REDO.length = 0; changed();
+  };
+  addEventListener("pointermove", mv); addEventListener("pointerup", up);
+}
+// drop media from the bin onto tracks
+scroller.addEventListener("dragover", (e) => { if (!e.dataTransfer.types.includes("text/x-asset")) return; e.preventDefault(); $$(".lane").forEach((l) => l.classList.remove("dropok")); e.target.closest(".lane")?.classList.add("dropok"); });
+scroller.addEventListener("dragleave", () => $$(".lane").forEach((l) => l.classList.remove("dropok")));
+scroller.addEventListener("drop", (e) => {
+  const id = e.dataTransfer.getData("text/x-asset"); if (!id) return; e.preventDefault(); e.stopPropagation(); $$(".lane").forEach((l) => l.classList.remove("dropok"));
+  const a = A[id]; const lane = e.target.closest(".lane"); const t = snapT(timeAtClient(e.clientX), null, false); if (!a || !lane) return;
+  snapshot();
+  if (lane.dataset.lane !== undefined && a.kind !== "audio") { const o = newOverlay(a, t, +lane.dataset.lane); TL.overlays.push(o); select("ov", o.id, false); }
+  else if (lane.hasAttribute("data-au")) { const it = newAudio(a, t); TL.audio.push(it); select("au", it.id, false); }
+  else if (lane.hasAttribute("data-main") && a.kind !== "audio") { let to = TL.clips.length; LAY.forEach((L, i) => { if (t < L.start + L.len / 2 && to === TL.clips.length) to = i; }); const c = newClip(a); TL.clips.splice(to, 0, c); select("clip", c.id, false); }
+  else if (a.kind === "audio") { const it = newAudio(a, t); TL.audio.push(it); select("au", it.id, false); }
+  changed();
+});
+// resizable timeline height
+$("#tlResize").addEventListener("pointerdown", (e) => { const y0 = e.clientY, h0 = $("#tl").offsetHeight;
+  const mv = (ev) => { const h = clamp(h0 - (ev.clientY - y0), 190, innerHeight * 0.7); $("#tl").style.setProperty("--tl-h", h + "px"); stageFit(); };
+  const up = () => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); store.set("tl_h", $("#tl").offsetHeight); };
+  addEventListener("pointermove", mv); addEventListener("pointerup", up); });
+
+// ================================================================ popovers
+let POP = null;
+function closePop() { POP?.remove(); POP = null; }
+function openPop(anchor, html, onClick) {
+  closePop(); const p = document.createElement("div"); p.className = "pop"; p.innerHTML = html; document.body.append(p); POP = p;
+  const r = anchor.getBoundingClientRect(); const pw = p.offsetWidth, ph = p.offsetHeight;
+  p.style.left = clamp(r.left, 8, innerWidth - pw - 8) + "px"; p.style.top = (r.top - ph - 8 > 8 ? r.top - ph - 8 : r.bottom + 8) + "px";
+  p.onclick = (e) => onClick(e, p);
+}
+document.addEventListener("pointerdown", (e) => { if (POP && !POP.contains(e.target) && !e.target.closest("#bAddOv,#addHere,[data-tr],[data-addlane],#bAddAu")) closePop(); });
+function addOverlayPop(anchor) {
+  const imgs = Object.values(A).filter((a) => a.kind === "image").sort((a, b) => natural(a.name, b.name));
+  const vids = Object.values(A).filter((a) => a.kind === "video").sort((a, b) => natural(a.name, b.name));
+  const tile = (a) => `<button data-pick="${a.id}" title="${esc(a.name)}"><img src="${a.thumb_url}" alt=""></button>`;
+  openPop(anchor, `<h4>Rasm / muqova · ${fmt(PV.t)} da</h4>${imgs.length ? `<div class="pgrid">${imgs.map(tile).join("")}</div>` : `<div class="empty">Rasm yo'q</div>`}
+    ${vids.length ? `<h4 style="margin-top:12px">Video (PiP / B-roll)</h4><div class="pgrid">${vids.slice(0, 30).map(tile).join("")}</div>` : ""}
+    <button class="item" data-upload style="margin-top:8px">＋ Kompyuterdan rasm yuklash…</button>`, (e) => {
+    const b = e.target.closest("[data-pick]"); if (b) { closePop(); addOverlay(A[b.dataset.pick]); }
+    if (e.target.closest("[data-upload]")) { closePop(); pickAndOverlay(); }
+  });
+}
+function pickAndOverlay() {
+  const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*,video/*"; inp.multiple = true;
+  inp.onchange = async () => { const files = [...inp.files]; const t0 = PV.t; for (const f of files) { await new Promise((res) => { upQueue.push({ f, order: upBatch.length }); upBatch.push({ name: f.name, asset: null, ov: t0 }); pumpUploads(); const chk = setInterval(() => { const b = upBatch.find((x) => x.name === f.name && x.asset); if (b || !upBatch.length) { clearInterval(chk); res(); } }, 200); }); }
+    const last = Object.values(A).filter((a) => files.some((f) => a.name === f.name.replace(/[^\w.\- ]+/g, "_"))); last.forEach((a) => addOverlay(a, t0)); };
+  inp.click();
+}
+function addOverlay(a, at = PV.t) {
+  snapshot(); let lane = 0; const o = newOverlay(a, at, 0);
+  while (TL.overlays.some((x) => x.lane === lane && x.start < o.start + o.dur && o.start < x.start + x.dur)) lane++;
+  o.lane = lane; TL.overlays.push(o); select("ov", o.id, false); changed();
+  toast(a.kind === "image" ? `Muqova qo'yildi: ${fmt(at)} — ${o.dur}s (o'ngdagi panelda o'zgartiring)` : "Video ustiga qo'yildi");
+}
+function transitionPop(btn) {
+  const c = find("clip", btn.dataset.tr); if (!c) return;
+  openPop(btn, `<h4>O'tish</h4>${Object.entries(TRANS_LABEL).map(([k, l]) => `<button class="item ${c.transition.type === k ? "on" : ""}" data-t="${k}">${l}</button>`).join("")}
+    <div class="field" style="padding:6px 8px 2px"><label>Davomiyligi <output>${c.transition.dur.toFixed(2)}s</output></label><input type="range" min="0.1" max="2" step="0.05" value="${c.transition.dur}" data-dur></div>`, (e, p) => {
+    const b = e.target.closest("[data-t]"); if (b) { snapshot(); c.transition.type = b.dataset.t; changed(); closePop(); }
+  });
+  POP.querySelector("[data-dur]").oninput = (e) => { c.transition.dur = +e.target.value; POP.querySelector("output").textContent = c.transition.dur.toFixed(2) + "s"; computeLayout(); renderTimeline(); queueSave(); };
+}
+$("#bAddOv").onclick = (e) => addOverlayPop(e.currentTarget);
+$("#labels").onclick = (e) => { const b = e.target.closest("[data-addlane]"); if (b) addOverlayPop(b); };
+$("#bAddAu").onclick = (e) => {
+  const aus = Object.values(A).filter((a) => a.kind === "audio");
+  openPop(e.currentTarget, `<h4>Musiqa / ovoz</h4>${aus.map((a) => `<button class="item" data-pick="${a.id}">♪ ${esc(a.name)} <span class="saved">${fmt(a.dur, false)}</span></button>`).join("") || `<div class="empty">Audio fayl yo'q</div>`}<button class="item" data-upload>＋ Yuklash…</button>`, (ev) => {
+    const b = ev.target.closest("[data-pick]"); if (b) { closePop(); snapshot(); const it = newAudio(A[b.dataset.pick], 0); TL.audio.push(it); select("au", it.id, false); changed(); }
+    if (ev.target.closest("[data-upload]")) { closePop(); $("#file").click(); }
+  });
+};
+$("#bJoin").onclick = () => {
+  const used = new Set(TL.clips.map((c) => c.asset)); const vids = Object.values(A).filter((a) => a.kind === "video" && !used.has(a.id)).sort((a, b) => natural(a.name, b.name));
+  if (!vids.length) return toast("Hamma videolar allaqachon timeline'da");
+  snapshot(); vids.forEach((a) => TL.clips.push(newClip(a))); changed(); fitZoom(); renderTimeline(); toast(`${vids.length} ta video ulandi`, "ok");
+};
+
+// ================================================================ edit actions
+function select(kind, id, scrollIns = true) {
+  SEL = kind ? { kind, id } : null;
+  $$(".blk.sel").forEach((b) => b.classList.remove("sel")); if (SEL) $(`.blk[data-id="${id}"]`)?.classList.add("sel");
+  layoutOverlays();
+  if (SEL) { RTAB = "insp"; } else if (RTAB === "insp") RTAB = "export";
+  renderRight();
+}
+function delSel() {
+  if (!SEL) return; snapshot();
+  const k = SEL.kind; const list = k === "clip" ? TL.clips : k === "ov" ? TL.overlays : TL.audio; const i = list.findIndex((x) => x.id === SEL.id);
+  if (i >= 0) list.splice(i, 1); if (k === "clip" && TL.clips[0]) TL.clips[0].transition.type = "none";
+  SEL = null; RTAB = "export"; changed(); renderRight();
+}
+function dupSel() {
+  const it = selected(); if (!it) return; snapshot(); const k = SEL.kind; const copy = JSON.parse(JSON.stringify(it)); copy.id = uid(k === "clip" ? "c" : k === "ov" ? "o" : "a");
+  if (k === "clip") TL.clips.splice(TL.clips.indexOf(it) + 1, 0, copy); else if (k === "ov") { copy.start = r3(it.start + it.dur); TL.overlays.push(copy); } else { TL.audio.push(copy); }
+  select(k, copy.id, false); changed();
+}
+function split() {
+  let it = selected(), k = SEL?.kind;
+  if (!it || k === "au") { const i = clipAt(PV.t); if (i < 0) return; it = TL.clips[i]; k = "clip"; }
+  if (k === "clip") {
+    const i = TL.clips.indexOf(it), L = LAY[i]; const local = PV.t - L.start; if (local < 0.05 || local > L.len - 0.05) return toast("O'ynash chizig'ini klip ichiga qo'ying");
+    snapshot(); const a = A[it.asset]; const b = JSON.parse(JSON.stringify(it)); b.id = uid("c"); b.transition = { type: "none", dur: 0.5 };
+    if (a.kind === "image") { b.still = r3(it.still - local); it.still = r3(local); } else { const cut = r3(it.in + local * it.speed); b.in = cut; it.out = cut; }
+    TL.clips.splice(i + 1, 0, b); select("clip", b.id, false); changed();
+  } else if (k === "ov") {
+    const local = PV.t - it.start; if (local < 0.05 || local > it.dur - 0.05) return;
+    snapshot(); const b = JSON.parse(JSON.stringify(it)); b.id = uid("o"); b.start = r3(PV.t); b.dur = r3(it.dur - local); b.in = r3(it.in + local); it.dur = r3(local); TL.overlays.push(b); select("ov", b.id, false); changed();
+  }
+}
+$("#bDel").onclick = delSel; $("#bDup").onclick = dupSel; $("#bSplit").onclick = split; $("#bUndo").onclick = undo; $("#bRedo").onclick = redo;
+$("#bPlay").onclick = () => setPlaying(!PV.playing);
+$("#bStart").onclick = () => seek(0);
+$("#bBack").onclick = () => seek(PV.t - 1 / TL.output.fps); $("#bFwd").onclick = () => seek(PV.t + 1 / TL.output.fps);
+$("#bMute").onclick = (e) => { PV.muted = !PV.muted; e.currentTarget.style.opacity = PV.muted ? 0.45 : 1; syncPreview(); syncSide(); };
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest("input, select, textarea")) return;
+  const k = e.key.toLowerCase();
+  if (k === " ") { e.preventDefault(); setPlaying(!PV.playing); }
+  else if ((e.ctrlKey || e.metaKey) && k === "z") { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+  else if ((e.ctrlKey || e.metaKey) && k === "y") { e.preventDefault(); redo(); }
+  else if (k === "delete" || k === "backspace") { e.preventDefault(); delSel(); }
+  else if (k === "s" && !e.ctrlKey) split();
+  else if (k === "d" && !e.ctrlKey) dupSel();
+  else if (k === "arrowleft") { e.preventDefault(); seek(PV.t - (e.shiftKey ? 1 : 1 / TL.output.fps)); }
+  else if (k === "arrowright") { e.preventDefault(); seek(PV.t + (e.shiftKey ? 1 : 1 / TL.output.fps)); }
+  else if (k === "home") seek(0); else if (k === "end") seek(TOTAL);
+  else if (k === "+" || k === "=") { PPS = clamp(PPS * 1.25, 2, 400); $("#zoom").value = zoomToSlider(PPS); renderTimeline(); }
+  else if (k === "-") { PPS = clamp(PPS / 1.25, 2, 400); $("#zoom").value = zoomToSlider(PPS); renderTimeline(); }
+  else if (k === "o") addOverlayPop($("#bAddOv"));
+  else if (k === "escape") { closePop(); select(null); }
+});
+
+// ================================================================ right panel
+$("#rtabs").onclick = (e) => { const b = e.target.closest("[data-t]"); if (!b) return; RTAB = b.dataset.t; renderRight(); };
+function renderRight() {
+  $$("#rtabs button").forEach((b) => b.classList.toggle("on", b.dataset.t === RTAB));
+  $("#rTitle").textContent = { insp: "Xususiyatlar", export: "Eksport", renders: "Natijalar" }[RTAB];
+  if (RTAB === "insp") renderInspector(); else if (RTAB === "export") renderExport(); else renderRenders();
+}
+const num = (k, label, v, step = 0.05, min = 0, max = 9999, unit = "s") => `<div class="field"><label>${label}</label><input class="inp num" type="number" data-k="${k}" value="${(+v).toFixed(step < 0.1 ? 2 : 1)}" step="${step}" min="${min}" max="${max}"></div>`;
+const rng = (k, label, v, min, max, step, show = (x) => x) => `<div class="field"><label>${label} <output data-o="${k}">${show(+v)}</output></label><input type="range" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${v}"></div>`;
+const sel = (k, label, v, opts) => `<div class="field"><label>${label}</label><select class="inp" data-k="${k}">${Object.entries(opts).map(([x, l]) => `<option value="${x}" ${x === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>`;
+const tog = (k, label, sub, v) => `<label class="switch"><span>${label}${sub ? `<small>${sub}</small>` : ""}</span><input type="checkbox" data-k="${k}" ${v ? "checked" : ""}></label>`;
+const pct = (x) => Math.round(x * 100) + "%";
+function renderInspector() {
+  const it = selected(); const box = $("#rbody");
+  if (!it) { box.innerHTML = `<div class="empty">Timeline'dan biror element tanlang.<br><br><kbd>Space</kbd> ijro · <kbd>S</kbd> bo'lish · <kbd>D</kbd> nusxa · <kbd>Del</kbd> o'chirish · <kbd>O</kbd> ustiga qo'yish · <kbd>Ctrl+Z</kbd> bekor</div>`; return; }
+  const a = A[it.asset] || {}; const k = SEL.kind;
+  const head = `<div class="ihead">${a.thumb_url ? `<img src="${a.thumb_url}" alt="">` : ""}<div style="min-width:0;flex:1"><b>${esc(a.name)}</b><small>${a.w ? `${a.w}×${a.h}` : ""} ${a.dur ? "· " + fmt(a.dur) : ""}</small></div><span class="kind ${k === "clip" ? "clip" : k}">${k === "clip" ? "Klip" : k === "ov" ? "Ustki" : "Audio"}</span></div>`;
+  let body = "";
+  if (k === "ov") {
+    body = `${tog("full", "To'liq ekran (muqova)", "kadrni butunlay qoplaydi", it.full)}
+      <div class="two">${num("start", "Boshlanishi", it.start)}${num("dur", "Davomiyligi", it.dur, 0.05, 0.05)}</div>
+      <div class="quick">${[0.3, 0.5, 1, 2, 3, 5].map((d) => `<button data-q="${d}">${d}s</button>`).join("")}<button data-ph>▸ o'ynash joyiga</button></div><div style="height:12px"></div>
+      ${it.full ? "" : `${rng("w", "O'lcham", it.w, 0.05, 1.5, 0.01, pct)}<div class="two">${rng("x", "X", it.x, 0, 1, 0.005, pct)}${rng("y", "Y", it.y, 0, 1, 0.005, pct)}</div>
+      <div class="quick" style="margin:-4px 0 12px">${[["↖", 0.2, 0.2], ["↑", 0.5, 0.15], ["↗", 0.8, 0.2], ["•", 0.5, 0.5], ["↙", 0.2, 0.8], ["↓", 0.5, 0.85], ["↘", 0.8, 0.8]].map(([l, x, y]) => `<button data-pos="${x},${y}">${l}</button>`).join("")}</div>`}
+      ${rng("opacity", "Shaffoflik", it.opacity, 0, 1, 0.01, pct)}
+      <div class="two">${sel("anim_in", "Kirish", it.anim_in, ANIM_IN)}${sel("anim_out", "Chiqish", it.anim_out, ANIM_OUT)}</div>
+      ${rng("anim_dur", "Animatsiya", it.anim_dur, 0, 1, 0.05, (x) => x.toFixed(2) + "s")}
+      ${a.kind === "video" ? `${num("in", "Manbadan boshlab", it.in, 0.05, 0, a.dur)}${rng("volume", "Ovozi", it.volume, 0, 2, 0.05, pct)}` : ""}`;
+  } else if (k === "clip") {
+    const i = TL.clips.indexOf(it); const L = LAY[i];
+    body = `<div class="note">#${i + 1} · <b>${fmt(L.start)}</b> → <b>${fmt(L.start + L.len)}</b> · ${L.len.toFixed(2)}s</div>
+      ${a.kind === "image" ? num("still", "Ko'rinish vaqti", it.still, 0.1, 0.1) : `<div class="two">${num("in", "Kirish (trim)", it.in, 0.05, 0, a.dur)}${num("out", "Chiqish (0 = oxiri)", it.out, 0.05, 0, a.dur)}</div>
+      <div class="field"><label>Tezlik</label><div class="seg" data-seg="speed">${[0.5, 0.75, 1, 1.25, 1.5, 2].map((s) => `<button data-v="${s}" class="${it.speed === s ? "on" : ""}">${s}×</button>`).join("")}</div></div>
+      ${rng("volume", "Ovoz balandligi", it.volume, 0, 2, 0.05, pct)}`}
+      ${i > 0 ? `<div class="two">${sel("transition.type", "Oldingisidan o'tish", it.transition.type, TRANS_LABEL)}${num("transition.dur", "O'tish (s)", it.transition.dur, 0.05, 0.1, 3)}</div>` : ""}
+      <div class="row"><button class="btn sm" data-do="split">✂ Bo'lish</button><button class="btn sm" data-do="dup">⧉ Nusxa</button><button class="btn sm" data-do="del" style="color:var(--bad)">✕</button></div>`;
+  } else {
+    body = `<div class="two">${num("start", "Boshlanishi", it.start)}${num("dur", "Uzunligi (0 = oxirigacha)", it.dur)}</div>${num("in", "Fayldan boshlab", it.in, 0.1, 0, a.dur)}
+      ${rng("volume", "Balandlik", it.volume, 0, 2, 0.05, pct)}<div class="two">${num("fade_in", "Fade in", it.fade_in, 0.1)}${num("fade_out", "Fade out", it.fade_out, 0.1)}</div>
+      ${tog("duck", "Ovoz kelganda pasaytirish", "asosiy ovoz ustida musiqa avtomatik pasayadi (ducking)", it.duck)}`;
+  }
+  if (k !== "clip") body += `<div class="row"><button class="btn sm" data-do="dup">⧉ Nusxa</button><button class="btn sm" data-do="del" style="color:var(--bad)">✕ O'chirish</button></div>`;
+  box.innerHTML = head + body;
+}
+function getPath(o, p) { return p.split(".").reduce((x, k) => x?.[k], o); }
+function setPath(o, p, v) { const ks = p.split("."); const last = ks.pop(); ks.reduce((x, k) => x[k], o)[last] = v; }
+let insDirty = false;
+$("#rbody").addEventListener("input", (e) => {
+  const k = e.target.dataset.k; if (!k) return;
+  if (RTAB === "export") return exportInput(e);
+  const it = selected(); if (!it) return; if (!insDirty) { snapshot(); insDirty = true; }
+  const v = e.target.type === "checkbox" ? e.target.checked : e.target.tagName === "SELECT" ? e.target.value : +e.target.value;
+  if (typeof v === "number" && Number.isNaN(v)) return;
+  setPath(it, k, v);
+  const o = $(`[data-o="${k}"]`); if (o) o.textContent = k === "anim_dur" ? (+v).toFixed(2) + "s" : pct(v);
+  if (k === "full" && v) { it.anim_in = "none"; }
+  computeLayout(); renderTimeline(); layoutOverlays(); drawOverlays(); queueSave();
+  if (e.target.type === "checkbox" || e.target.tagName === "SELECT") { renderInspector(); if (k === "full") buildStage(); }
+});
+$("#rbody").addEventListener("change", () => { insDirty = false; });
+$("#rbody").addEventListener("click", (e) => {
+  if (RTAB === "export") return exportClick(e);
+  if (RTAB === "renders") return;
+  const it = selected(); if (!it) return;
+  const q = e.target.closest("[data-q]"); if (q) { snapshot(); it.dur = +q.dataset.q; changed(); return; }
+  if (e.target.closest("[data-ph]")) { snapshot(); it.start = r3(PV.t); changed(); return; }
+  const pos = e.target.closest("[data-pos]"); if (pos) { snapshot(); [it.x, it.y] = pos.dataset.pos.split(",").map(Number); changed(); return; }
+  const sg = e.target.closest("[data-seg] button"); if (sg) { snapshot(); setPath(it, sg.parentElement.dataset.seg, +sg.dataset.v); changed(); return; }
+  const d = e.target.closest("[data-do]"); if (d) ({ split, dup: dupSel, del: delSel })[d.dataset.do]();
+});
+function syncInspectorValues() { const it = selected(); if (!it) return; $$("#rbody [data-k]").forEach((el) => { const v = getPath(it, el.dataset.k); if (el.type === "checkbox") el.checked = !!v; else if (document.activeElement !== el) el.value = el.type === "number" ? (+v).toFixed(2) : v; const o = $(`[data-o="${el.dataset.k}"]`); if (o && typeof v === "number") o.textContent = el.dataset.k === "anim_dur" ? v.toFixed(2) + "s" : pct(v); }); }
+
+// ---------------------------------------------------------------- export settings
+const ENH = { off: ["O'chiq", "faqat o'lchamga keltirish"], fast: ["Tez", "lanczos kattalashtirish"], hq: ["Sifatli", "shovqin tozalash + lanczos + aqlli sharpen"], ultra: ["Ultra (GPU)", "libplacebo ewa_lanczossharp — eng tiniq, sekinroq"] };
+function renderExport() {
+  const o = TL.output; const [W, H] = outSize(); const short = Math.min(W, H);
+  const srcs = Object.values(A).filter((a) => a.kind === "video" && TL.clips.some((c) => c.asset === a.id));
+  const minRes = srcs.length ? Math.min(...srcs.map((a) => Math.min(a.w, a.h))) : 0;
+  const segBtns = (key, opts) => `<div class="seg" data-ex="${key}">${opts.map(([v, l]) => `<button data-v="${v}" class="${String(o[key]) === String(v) ? "on" : ""}">${l}</button>`).join("")}</div>`;
+  $("#rbody").innerHTML = `
+    <div class="caps"><span class="cap ${CAPS.nvenc ? "yes" : ""}">${CAPS.nvenc ? "✓" : "✗"} NVENC GPU</span><span class="cap ${CAPS.gpu_scaler ? "yes" : ""}">${CAPS.gpu_scaler ? "✓" : "✗"} GPU upscale</span><span class="cap ${CAPS.ai_images ? "yes" : ""}" title="${CAPS.ai_images ? "" : "realesrgan-ncnn-vulkan o'rnatilsa rasmlar AI bilan kattalashtiriladi"}">${CAPS.ai_images ? "✓" : "✗"} AI rasm</span></div>
+    <div class="note">Natija: <b>${W}×${H}</b> · ${o.fps} fps · ${fmt(TOTAL)} · ${TL.clips.length} klip, ${TL.overlays.length} ustki${minRes && minRes < short ? `<br>Eng past manba <b>${minRes}p</b> → <b>${short}p</b> ga ${(short / minRes).toFixed(2)}× sifatli kattalashtiriladi` : ""}</div>
+    <div class="field"><div class="lbl">Format</div>${segBtns("aspect", [["16:9", "16:9"], ["9:16", "9:16"], ["1:1", "1:1"], ["4:5", "4:5"]])}</div>
+    <div class="field"><div class="lbl">Sifat (o'lcham)</div>${segBtns("resolution", [["720p", "720p"], ["1080p", "1080p"], ["1440p", "2K"], ["2160p", "4K"]])}</div>
+    <div class="field"><div class="lbl">Kadr tezligi</div>${segBtns("fps", [[24, "24"], [25, "25"], [30, "30"], [60, "60"]])}</div>
+    <div class="field"><div class="lbl">Kadrga joylash</div>${segBtns("fit", [["blur", "Xira fon"], ["cover", "To'ldirish"], ["fit", "Qora chiziq"]])}</div>
+    <div class="sect">Sifatni oshirish</div>
+    <div class="field">${segBtns("enhance", Object.entries(ENH).map(([k, [l]]) => [k, l]))}<div class="lbl" style="margin-top:6px;font-weight:500">${ENH[o.enhance][1]}</div></div>
+    ${o.enhance !== "off" ? `${rng("denoise", "Shovqin tozalash", o.denoise, 0, 1, 0.05, pct)}${rng("sharpen", "Tiniqlik (sharpen)", o.sharpen, 0, 1, 0.05, pct)}` : ""}
+    ${rng("color", "Rang jonliligi", o.color, 0, 1, 0.05, pct)}
+    <div class="sect">Kodlash</div>
+    <div class="field"><div class="lbl">Fayl sifati</div>${segBtns("quality", [["balanced", "Muvozanat"], ["high", "Yuqori"], ["max", "Maksimal"]])}</div>
+    <div class="field"><div class="lbl">Enkoder</div>${segBtns("encoder", [["auto", "Avto"], ["gpu", "GPU (tez)"], ["cpu", "CPU x264"]])}</div>
+    ${tog("loudnorm", "Ovozni tekislash (−14 LUFS)", "YouTube/Instagram standart balandligi", o.loudnorm)}
+    <button class="render" style="width:100%;justify-content:center;margin-top:4px" data-render>Render ${W}×${H}</button>`;
+}
+function exportClick(e) {
+  const b = e.target.closest("[data-ex] button"); if (b) { snapshot(); const key = b.parentElement.dataset.ex; TL.output[key] = key === "fps" ? +b.dataset.v : b.dataset.v; computeLayout(); stageFit(); renderExport(); renderAssets(); queueSave(); }
+  if (e.target.closest("[data-render]")) startRender();
+}
+function exportInput(e) { const k = e.target.dataset.k; TL.output[k] = e.target.type === "checkbox" ? e.target.checked : +e.target.value; const o = $(`[data-o="${k}"]`); if (o) o.textContent = pct(+e.target.value); queueSave(); }
+
+// ---------------------------------------------------------------- render
+let pollT = null;
+async function startRender() {
+  if (!TL.clips.length) return toast("Avval videolarni qo'shing", "bad");
+  clearTimeout(saveTimer); await doSave();
+  try { await api(`/api/studio/projects/${P.id}/render`, { method: "POST" }); toast("Render boshlandi — kliplar parallel tayyorlanmoqda"); pollJob(); }
+  catch (e) { toast("Render xato: " + e.message, "bad"); }
+}
+async function pollJob() {
+  clearTimeout(pollT);
+  let r; try { r = await api(`/api/studio/projects/${P.id}/job`); } catch { pollT = setTimeout(pollJob, 2000); return; }
+  const j = r.job; const btn = $("#bRender");
+  if (!j) return;
+  if (j.state === "running" || j.state === "queued") {
+    btn.classList.add("busy"); btn.style.setProperty("--p", j.progress + "%"); $("#renderTxt").textContent = `${Math.round(j.progress)}% · ${j.phase}`;
+    btn.onclick = cancelRender; pollT = setTimeout(pollJob, 900); return;
+  }
+  btn.classList.remove("busy"); btn.style.setProperty("--p", "0%"); $("#renderTxt").textContent = "Render"; btn.onclick = startRender;
+  if (j.state === "done" && r.renders) { P.renders = r.renders; if (!pollJob.seenDone) { const x = j.result; toast(`Tayyor: ${x.w}×${x.h}, ${fmt(x.duration)} · ${x.seconds}s da (${x.encoder})`, "ok"); RTAB = "renders"; renderRight(); } pollJob.seenDone = true; }
+  if (j.state === "error") toast("Render xato: " + j.error, "bad");
+}
+async function cancelRender() { if (!confirm("Render to'xtatilsinmi?")) return; await api(`/api/studio/projects/${P.id}/cancel`, { method: "POST" }); pollJob(); }
+$("#bRender").onclick = startRender;
+function renderRenders() {
+  const list = P.renders || [];
+  $("#rbody").innerHTML = list.length ? list.map((r) => `<div class="render-item"><video src="${r.url}" controls preload="metadata"></video>
+    <div class="ri"><b>#${r.n} · ${r.w}×${r.h}</b> ${fmt(r.duration)} · ${fsize(r.size)}<span class="spacer"></span><a class="btn sm accent" href="${r.url}&dl=1" download>Yuklab olish</a></div>
+    <div class="ri" style="padding-top:0">${r.clips} klip · ${r.overlays} ustki · ${r.encoder} · ${r.scaler} · ${r.seconds}s da</div></div>`).join("")
+    : `<div class="empty">Hali render yo'q.<br>Yuqoridagi <b style="color:var(--gold)">Render</b> tugmasini bosing.</div>`;
+}
+
+// ================================================================ misc top bar
+$("#pname").onchange = async (e) => { try { await api(`/api/studio/projects/${P.id}`, { method: "PATCH", body: { name: e.target.value } }); setSaved("Saqlandi ✓"); } catch (err) { toast(err.message, "bad"); } };
+$("#bProjects").onclick = projectsModal;
+$("#bMontaj").onclick = async () => { try { const { url } = await api("/api/montaj/launch"); const abs = new URL(url, location.href).href;
+  if (tg?.initData) (EMB ? top : window).location.href = abs; else window.open(abs, "_blank"); } catch (e) { toast("Montaj Pro ochilmadi: " + e.message, "bad"); } };
+$("#bAuto").onclick = async (e) => {
+  if (!Object.values(A).some((a) => a.kind === "video")) return toast("Avval videolarni yuklang", "bad");
+  if (TL.clips.length && !confirm("Avto-montaj asosiy qatorni qaytadan quradi: videolar nomi bo'yicha tartiblanadi, boshi/oxiridagi qora kadrlar kesiladi, o'tishlar va boshiga 0.5s muqova qo'yiladi. Davom etilsinmi?")) return;
+  const b = e.currentTarget; b.disabled = true; b.lastChild.textContent = "Tahlil…";
+  try { snapshot(); const v = await api(`/api/studio/projects/${P.id}/auto`, { method: "POST", body: { transition: "auto", trim_black: true, cover_s: 0.5 } }); TL = v.timeline; mergeAssets(v.assets); changed(false); fitZoom(); renderTimeline(); toast(`Avto-montaj: ${TL.clips.length} klip, ${fmt(TOTAL)}`, "ok"); }
+  catch (err) { toast("Avto-montaj xato: " + err.message, "bad"); }
+  b.disabled = false; b.lastChild.textContent = "Avto-montaj";
+};
+
+// ================================================================ AI montage + long -> Shorts
+function aiModal(title, inner, onGo) {
+  const sc = document.createElement("div"); sc.className = "scrim";
+  sc.innerHTML = `<div class="modal"><h3>${title} <span class="spacer"></span><button class="btn sm ghost" data-x>✕</button></h3>${inner}
+    <div style="display:flex;gap:8px;margin-top:14px"><span class="spacer" style="flex:1"></span><button class="btn accent" data-go>Boshlash</button></div></div>`;
+  sc.onclick = (e) => { if (e.target === sc || e.target.closest("[data-x]")) sc.remove(); if (e.target.closest("[data-go]")) { onGo(sc); sc.remove(); } };
+  document.body.append(sc); return sc;
+}
+async function aiPoll(btn, label, done) {
+  const t0 = Date.now();
+  for (;;) {
+    await new Promise((r) => setTimeout(r, 2500));
+    let st; try { st = await api(`/api/studio/projects/${P.id}/ai`); } catch { continue; }
+    const j = st.ai || {};
+    btn.lastChild.textContent = `${label} ${Math.round((Date.now() - t0) / 1000)}s…`;
+    if (j.state === "done") return done(st, j);
+    if (j.state === "error") throw new Error(j.error || "xato");
+    if (Date.now() - t0 > 20 * 60 * 1000) throw new Error("juda uzoq davom etdi");
+  }
+}
+function notesModal(title, notes, extra = "") {
+  const sc = document.createElement("div"); sc.className = "scrim";
+  sc.innerHTML = `<div class="modal"><h3>${title} <span class="spacer"></span><button class="btn sm ghost" data-x>✕</button></h3>
+    <ul style="margin:0;padding-left:18px;line-height:1.6">${(notes || []).map((n) => `<li>${esc(n)}</li>`).join("")}</ul>${extra}</div>`;
+  sc.onclick = (e) => { if (e.target === sc || e.target.closest("[data-x]")) sc.remove(); };
+  document.body.append(sc); return sc;
+}
+$("#bAI").onclick = (e) => {
+  if (!Object.values(A).some((a) => a.kind === "video")) return toast("Avval videolarni yuklang", "bad");
+  const b = e.currentTarget;
+  aiModal("🤖 AI montaj", `<p style="color:var(--muted);margin-top:0">AI har bir klipning kadrlarini ko'rib chiqadi va montaj qiladi: tartib, kesish, o'tishlar, hook yozuvi, musiqa, SFX. Natijani qoidalar bilan tekshirib tuzatadi. Avvalgi timeline saqlanadi — «Qaytarish» bilan qaytasiz.</p>
+    <div class="field"><div class="lbl">Brif (ixtiyoriy)</div><textarea id="aiBrief" rows="4" style="width:100%" placeholder="Masalan: 30 soniyalik Shorts, eng mazali kadr bilan boshlansin, tez kesish, oxirida taom yaqindan">${esc(P.ai_brief || "")}</textarea></div>
+    <div class="field"><div class="lbl">Uzunlik, soniya (0 = AI o'zi tanlaydi)</div><input id="aiTarget" type="number" min="0" max="3600" value="0" style="width:120px"></div>`,
+    async (sc) => {
+      const brief = sc.querySelector("#aiBrief").value, target_s = +sc.querySelector("#aiTarget").value || 0;
+      b.disabled = true;
+      try {
+        await api(`/api/studio/projects/${P.id}/ai`, { method: "POST", body: { brief, target_s } });
+        await aiPoll(b, "AI", (st) => {
+          snapshot(); P.ai_brief = brief; TL = st.project.timeline; mergeAssets(st.project.assets); changed(false); fitZoom(); renderTimeline();
+          const m = notesModal("🤖 AI montaj tayyor", st.notes, `<div style="display:flex;gap:8px;margin-top:14px"><button class="btn ghost" data-undo>↩ Qaytarish</button><span style="flex:1"></span><button class="btn accent" data-x>Yaxshi</button></div>`);
+          m.querySelector("[data-undo]").onclick = async () => { try { const v = await api(`/api/studio/projects/${P.id}/ai/undo`, { method: "POST" }); snapshot(); TL = v.timeline; mergeAssets(v.assets); changed(false); renderTimeline(); m.remove(); toast("Avvalgi timeline qaytarildi", "ok"); } catch (err) { toast(err.message, "bad"); } };
+        });
+      } catch (err) { toast("AI montaj xato: " + err.message, "bad"); }
+      b.disabled = false; b.lastChild.textContent = "AI montaj";
+    });
+};
+$("#bShorts").onclick = (e) => {
+  const vids = Object.values(A).filter((a) => a.kind === "video" && (a.dur || 0) >= 20).sort((x, y) => (y.dur || 0) - (x.dur || 0));
+  if (!vids.length) return toast("Uzun video yuklang (kamida 20 soniya)", "bad");
+  const b = e.currentTarget;
+  aiModal("✂️ Uzun videodan Shorts", `<p style="color:var(--muted);margin-top:0">Video matnga aylantiriladi (bepul, lokal), AI eng kuchli parchalarni tanlaydi (15–58 s, boshida hook), har biri 9:16 ga, subtitr va hook yozuvi bilan kesiladi. Natija — alohida Studio loyihasi.</p>
+    <div class="field"><div class="lbl">Video</div><select id="shSrc" style="width:100%">${vids.map((a) => `<option value="${a.id}">${esc(a.name)} · ${fmt(a.dur, false)}</option>`).join("")}</select></div>
+    <div class="field"><div class="lbl">Nechta Shorts</div><input id="shN" type="number" min="1" max="6" value="3" style="width:90px"></div>
+    <div class="field"><div class="lbl">Izoh (ixtiyoriy)</div><input id="shBrief" style="width:100%" placeholder="Masalan: eng kulgili joylar"></div>`,
+    async (sc) => {
+      const body = { asset: sc.querySelector("#shSrc").value, n: +sc.querySelector("#shN").value || 3, brief: sc.querySelector("#shBrief").value };
+      b.disabled = true;
+      try {
+        await api(`/api/studio/projects/${P.id}/shorts`, { method: "POST", body });
+        await aiPoll(b, "Shorts", (st, j) => {
+          const m = notesModal(`✂️ ${j.shorts.length} ta Shorts tayyor`, j.shorts.map((x) => `#${x.n} · ${x.seconds}s · ${x.hook || ""} — ${x.title || ""}`),
+            `<div style="display:flex;gap:8px;margin-top:14px"><span style="flex:1"></span><button class="btn accent" data-open>Loyihani ochish</button></div>`);
+          m.querySelector("[data-open]").onclick = () => { m.remove(); openProject(j.project_id); };
+        });
+      } catch (err) { toast("Shorts xato: " + err.message, "bad"); }
+      b.disabled = false; b.lastChild.textContent = "Shorts";
+    });
+};
+
+function renderAll() { computeLayout(); stageFit(); renderAssets(); renderTimeline(); buildStage(); renderRight(); syncPreview(true); }
+(async function init() {
+  const h = +store.get("tl_h"); if (h) $("#tl").style.setProperty("--tl-h", h + "px");
+  try { CAPS = await api("/api/studio/caps"); } catch (e) {
+    document.body.innerHTML = `<div style="display:grid;place-items:center;height:100vh;text-align:center;padding:20px"><div><img src="/static/logo.svg" width="56" alt=""><h2 style="font-family:Unbounded">Kirish kerak</h2><p style="color:#93A4BC">Panel havolasini <b>?key=…</b> bilan oching (terminalda <code>factory panel</code> chiqaradi).</p></div></div>`; return; }
+  const pid = qs.get("p") || store.get("studio_pid");
+  try { if (pid) await openProject(pid); else throw 0; }
+  catch { const { projects } = await api("/api/studio/projects"); if (projects.length) await openProject(projects[0].id); else await newProject("Birinchi montaj"); }
+  loadFast();
+})();
+</script>
+</body>
+</html>

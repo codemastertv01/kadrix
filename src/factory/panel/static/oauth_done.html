@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0B1220">
+<title>Kadrix · {{title}}</title>
+<link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/fonts.css">
+<style>
+:root { --bg: #0B1220; --surface: #121C2E; --line: rgba(150, 175, 210, .14); --text: #EAF0F7; --muted: #93A4BC;
+  --accent: #1FB6C1; --accent-ink: #03161A; --gold: #F4B740; --ok: #3DD68C; --bad: #FF6B6B; --ease: cubic-bezier(.16, 1, .3, 1); }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); }
+body { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px; overflow: hidden;
+  font: 16px/1.5 Onest, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+.tiles { position: fixed; inset: -10%; z-index: 0; opacity: .5;
+  background-image: linear-gradient(rgba(150, 175, 210, .06) 1px, transparent 1px), linear-gradient(90deg, rgba(150, 175, 210, .06) 1px, transparent 1px);
+  background-size: 44px 44px; mask-image: radial-gradient(closest-side, #000 30%, transparent); animation: drift 30s linear infinite; }
+@keyframes drift { to { transform: translate(44px, 44px); } }
+.card { position: relative; z-index: 1; width: min(420px, 100%); text-align: center; padding: 34px 26px 26px; border-radius: 26px;
+  background: linear-gradient(180deg, #152238, var(--surface)); border: 1px solid var(--line); box-shadow: 0 40px 90px -40px rgba(0, 0, 0, .9);
+  animation: rise .7s var(--ease) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(24px) scale(.97); } }
+.brand { display: inline-flex; align-items: center; gap: 8px; font: 600 13px/1 Unbounded, Onest, sans-serif; color: var(--muted); margin-bottom: 26px; }
+.brand img { width: 22px; height: 22px; border-radius: 7px; }
+.badge { position: relative; width: 112px; height: 112px; margin: 0 auto 22px; }
+.badge svg { width: 100%; height: 100%; }
+.ring { fill: none; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 302; stroke-dashoffset: 302; animation: draw 1s .15s var(--ease) forwards; transform: rotate(-90deg); transform-origin: center; }
+.mark { fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 80; stroke-dashoffset: 80; animation: draw .5s .9s var(--ease) forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.ok .ring, .ok .mark { stroke: var(--ok); } .bad .ring, .bad .mark { stroke: var(--bad); }
+.bad .m-ok, .ok .m-bad { display: none; }
+.av { position: absolute; right: -6px; bottom: -6px; width: 44px; height: 44px; border-radius: 50%; border: 3px solid #152238; object-fit: cover;
+  opacity: 0; animation: pop .5s 1.2s cubic-bezier(.34, 1.56, .64, 1) forwards; }
+@keyframes pop { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+.spark { position: absolute; width: 8px; height: 8px; border-radius: 2px; left: 50%; top: 50%; opacity: 0; }
+.ok .spark { animation: burst 1s 1s var(--ease) forwards; }
+@keyframes burst { 0% { opacity: 1; transform: translate(-50%, -50%) rotate(0) scale(1); } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(200deg) scale(.4); } }
+h1 { margin: 0 0 8px; font: 600 24px/1.2 Unbounded, Onest, sans-serif; letter-spacing: -.02em; }
+.msg { margin: 0 0 22px; color: var(--muted); word-break: break-word; }
+.ok .msg b { color: var(--text); }
+.hint { font-size: 13px; color: var(--muted); background: rgba(31, 182, 193, .08); border: 1px solid rgba(31, 182, 193, .22); border-radius: 14px; padding: 10px 12px; margin-bottom: 18px; }
+.bad .hint { display: none; }
+.btns { display: grid; gap: 10px; }
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 50px; border-radius: 15px; font-weight: 700; text-decoration: none; font-size: 15px;
+  border: 1px solid var(--line); color: var(--text); background: rgba(255, 255, 255, .03); transition: transform .2s var(--ease), filter .2s; }
+.btn:active { transform: scale(.97); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border: 0; }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn[href=""] { display: none; }
+.count { margin-top: 14px; font-size: 12.5px; color: var(--muted); min-height: 18px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; } .ring, .mark { stroke-dashoffset: 0; } .av { opacity: 1; } }
+</style>
+</head>
+<body class="{{state}}">
+<div class="tiles" aria-hidden="true"></div>
+<main class="card">
+  <div class="brand"><img src="/static/logo.svg" alt="">Kadrix</div>
+  <div class="badge" aria-hidden="true">
+    <svg viewBox="0 0 112 112"><circle class="ring" cx="56" cy="56" r="48"/>
+      <path class="mark m-ok" d="M36 57l13 13 27-28"/><path class="mark m-bad" d="M40 40l32 32M72 40 40 72"/></svg>
+    {{avatar}}
+    <i class="spark" style="--x:-70px;--y:-40px;background:#1FB6C1"></i><i class="spark" style="--x:64px;--y:-52px;background:#F4B740"></i>
+    <i class="spark" style="--x:-58px;--y:48px;background:#F4B740"></i><i class="spark" style="--x:70px;--y:36px;background:#3DD68C"></i>
+    <i class="spark" style="--x:6px;--y:-78px;background:#3DD68C"></i><i class="spark" style="--x:-4px;--y:76px;background:#1FB6C1"></i>
+  </div>
+  <h1>{{title}}</h1>
+  <p class="msg"><b>{{msg}}</b></p>
+  <div class="hint">Panel o'zi yangilandi — ilovaga qaytishingiz mumkin.</div>
+  <div class="btns">
+    <a class="btn primary" href="{{tg}}">Telegram'ga qaytish</a>
+    <a class="btn" href="/app">Panelni ochish</a>
+  </div>
+  <div class="count" id="count"></div>
+</main>
+<script>
+// Success: try to close this tab after a moment (it was opened only for Google sign-in).
+if (document.body.classList.contains("ok")) {
+  let n = 5; const el = document.getElementById("count");
+  const tick = () => { if (n <= 0) { window.close(); el.textContent = ""; return; } el.textContent = `Bu oyna ${n} soniyada yopiladi`; n--; setTimeout(tick, 1000); };
+  setTimeout(tick, 1500);
+}
+</script>
+</body>
+</html>

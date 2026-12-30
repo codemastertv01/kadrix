@@ -119,15 +119,30 @@ class TelegramClient:
             raise TelegramError(f"Telegram fayl yuklanmadi: {type(e).__name__}") from None
         return out
 
+    def edit_text(
+        self, message_id: int, text: str, buttons: list[list[tuple[str, str]]] | None = None
+    ) -> dict | None:
+        if not self.enabled:
+            return None
+        params: dict[str, Any] = {
+            "chat_id": self.chat_id, "message_id": message_id, "text": text[:4096], "parse_mode": "HTML",
+        }  # fmt: skip
+        if buttons:
+            params["reply_markup"] = _kb(buttons)
+        return self._call("editMessageText", params)
+
     def answer_callback(self, callback_id: str, text: str) -> None:
         if self.enabled:
             self._call("answerCallbackQuery", {"callback_query_id": callback_id, "text": text})
 
 
 def _kb(buttons: list[list[tuple[str, str]]]) -> dict:
-    """(text, data) -> callback button; data starting with https:// -> Mini App button."""
+    """(text, data) -> callback button; data starting with https:// -> Mini App button;
+    "url:https://…" -> an ordinary link button (opens YouTube etc. outside the Mini App)."""
 
     def btn(t: str, d: str) -> dict:
+        if d.startswith("url:"):
+            return {"text": t, "url": d[4:]}
         return (
             {"text": t, "web_app": {"url": d}}
             if d.startswith("https://")
